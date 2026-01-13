@@ -194,7 +194,7 @@ class TestMessageEndpoints:
     @pytest.fixture(scope="class")
     def auth_and_chat(self):
         """Get auth token and create chat"""
-        email = f"msg_test_{uuid.uuid4().hex[:8]}@robotica.test"
+        email = f"msg_test_{uuid.uuid4().hex[:8]}@example.com"
         response = requests.post(f"{BASE_URL}/api/auth/register", json={
             "email": email,
             "password": TEST_PASSWORD,
