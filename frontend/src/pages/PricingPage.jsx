@@ -395,12 +395,12 @@ export default function PricingPage() {
                   a: "Los créditos se usan para generar contenido con IA. Cada generación de imagen, video o conversación consume créditos según su complejidad."
                 },
                 {
-                  q: "¿Puedo cambiar de plan?",
-                  a: "Sí, puedes actualizar tu plan en cualquier momento. Los créditos no utilizados se transfieren al nuevo plan."
+                  q: "¿Puedo pagar con criptomonedas?",
+                  a: "¡Sí! Aceptamos USDC y otras stablecoins a través de Stripe. Simplemente selecciona 'Crypto' como método de pago en el checkout."
                 },
                 {
                   q: "¿Cómo funciona el pago?",
-                  a: "Procesamos pagos de forma segura con Stripe. Aceptamos tarjetas de crédito/débito y otros métodos de pago."
+                  a: "Procesamos pagos de forma segura con Stripe. Aceptamos tarjetas de crédito/débito y criptomonedas (USDC, stablecoins)."
                 },
                 {
                   q: "¿Puedo cancelar cuando quiera?",
