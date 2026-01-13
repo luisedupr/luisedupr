@@ -153,7 +153,7 @@ export default function ProfilePage() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center">
               <Cpu className="w-6 h-6 text-white" />
             </div>
-            <span className="text-lg font-bold text-white font-['Outfit']">Robotica AI</span>
+            <span className="text-lg font-bold text-white font-['Outfit']">Robotica-AI</span>
           </Link>
         </div>
 

@@ -30,7 +30,7 @@ export default function LandingPage({ user }) {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center">
               <Cpu className="w-6 h-6 text-white" />
             </div>
-            <span className="text-xl font-bold text-white font-['Outfit']">Robotica AI</span>
+            <span className="text-xl font-bold text-white font-['Outfit']">Robotica-AI</span>
           </Link>
           <div className="flex items-center gap-3">
             <Link to="/explore">
@@ -192,7 +192,7 @@ export default function LandingPage({ user }) {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Cpu className="w-6 h-6 text-purple-500" />
-            <span className="font-semibold text-white">Robotica AI</span>
+            <span className="font-semibold text-white">Robotica-AI</span>
           </div>
           <p className="text-gray-500 text-sm">
             {t("landing.footer")}

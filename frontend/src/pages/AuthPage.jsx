@@ -65,7 +65,7 @@ export default function AuthPage({ login }) {
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center">
               <Cpu className="w-7 h-7 text-white" />
             </div>
-            <span className="text-2xl font-bold text-white font-['Outfit']">Robotica AI</span>
+            <span className="text-2xl font-bold text-white font-['Outfit']">Robotica-AI</span>
           </Link>
           
           <h1 className="text-4xl lg:text-5xl font-bold text-white font-['Outfit'] leading-tight mb-6">
@@ -98,7 +98,7 @@ export default function AuthPage({ login }) {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center">
               <Cpu className="w-6 h-6 text-white" />
             </div>
-            <span className="text-xl font-bold text-white font-['Outfit']">Robotica AI</span>
+            <span className="text-xl font-bold text-white font-['Outfit']">Robotica-AI</span>
           </div>
 
           <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 font-['Outfit']">

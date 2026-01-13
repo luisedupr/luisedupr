@@ -304,7 +304,7 @@ export default function ChatPage() {
           </div>
           <div>
             <h1 className="text-white font-semibold font-['Outfit']">
-              {currentChat?.title || "Robotica AI"}
+              {currentChat?.title || "Robotica-AI"}
             </h1>
             <p className="text-gray-500 text-sm">Powered by GPT-5.2</p>
           </div>
