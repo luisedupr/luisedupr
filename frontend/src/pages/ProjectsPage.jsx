@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { 
   Cpu, Code, Globe, Gamepad2, Smartphone, Plus, Trash2, 
   ArrowLeft, Folder, Clock, Search, LogOut
@@ -14,19 +15,23 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from "../components/ui/select";
 import { Textarea } from "../components/ui/textarea";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { useAuth } from "../App";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-const projectTypes = [
-  { value: "website", label: "Sitio Web", icon: Globe, color: "blue" },
-  { value: "app", label: "Aplicación", icon: Smartphone, color: "green" },
-  { value: "game", label: "Juego", icon: Gamepad2, color: "yellow" }
-];
-
-export default function ProjectsPage({ user, token, logout }) {
+export default function ProjectsPage() {
+  const { t } = useTranslation();
+  const { user, token, logout } = useAuth();
   const navigate = useNavigate();
+
+  const projectTypes = [
+    { value: "website", label: t("projects.website"), icon: Globe, color: "blue" },
+    { value: "app", label: t("projects.app"), icon: Smartphone, color: "green" },
+    { value: "game", label: t("projects.game"), icon: Gamepad2, color: "yellow" }
+  ];
   const [searchParams] = useSearchParams();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -67,7 +72,7 @@ export default function ProjectsPage({ user, token, logout }) {
 
   const createProject = async () => {
     if (!newProject.name.trim()) {
-      toast.error("El nombre es requerido");
+      toast.error(t("projects.nameRequired"));
       return;
     }
 
@@ -84,7 +89,7 @@ export default function ProjectsPage({ user, token, logout }) {
 
       if (res.ok) {
         const project = await res.json();
-        toast.success("Proyecto creado");
+        toast.success(t("projects.projectCreated"));
         navigate(`/editor/${project.id}`);
       } else {
         throw new Error("Error al crear proyecto");
@@ -106,7 +111,7 @@ export default function ProjectsPage({ user, token, logout }) {
         headers: { Authorization: `Bearer ${token}` }
       });
       setProjects(projects.filter(p => p.id !== projectId));
-      toast.success("Proyecto eliminado");
+      toast.success(t("dashboard.projectDeleted"));
     } catch (e) {
       toast.error("Error al eliminar");
     }
@@ -154,20 +159,21 @@ export default function ProjectsPage({ user, token, logout }) {
           <Link to="/dashboard">
             <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
               <ArrowLeft className="w-5 h-5" />
-              Dashboard
+              {t("chat.dashboard")}
             </Button>
           </Link>
 
           <Link to="/chat">
             <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
               <Code className="w-5 h-5" />
-              Chat IA
+              {t("dashboard.chatAI")}
             </Button>
           </Link>
         </nav>
 
         <div className="p-4 border-t border-[#27272a]">
-          <div className="flex items-center gap-3 mb-4">
+          <LanguageSwitcher variant="compact" />
+          <div className="flex items-center gap-3 my-4">
             <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
               <span className="text-purple-400 font-medium">
                 {user?.name?.charAt(0).toUpperCase()}
@@ -185,7 +191,7 @@ export default function ProjectsPage({ user, token, logout }) {
             data-testid="projects-logout-btn"
           >
             <LogOut className="w-4 h-4" />
-            Cerrar Sesión
+            {t("dashboard.logout")}
           </Button>
         </div>
       </aside>
@@ -199,8 +205,8 @@ export default function ProjectsPage({ user, token, logout }) {
           >
             <div className="flex items-center justify-between mb-8">
               <div>
-                <h1 className="text-3xl font-bold text-white font-['Outfit']">Mis Proyectos</h1>
-                <p className="text-gray-400 mt-1">{projects.length} proyectos</p>
+                <h1 className="text-3xl font-bold text-white font-['Outfit']">{t("projects.title")}</h1>
+                <p className="text-gray-400 mt-1">{projects.length} {t("projects.projectsCount")}</p>
               </div>
               <Button 
                 onClick={() => setShowCreateModal(true)}
@@ -208,7 +214,7 @@ export default function ProjectsPage({ user, token, logout }) {
                 data-testid="header-new-project-btn"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Nuevo Proyecto
+                {t("projects.newProject")}
               </Button>
             </div>
 
@@ -218,7 +224,7 @@ export default function ProjectsPage({ user, token, logout }) {
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar proyectos..."
+                placeholder={t("projects.searchPlaceholder")}
                 className="pl-12 bg-[#121217] border-[#27272a] text-white h-12"
                 data-testid="search-projects-input"
               />
