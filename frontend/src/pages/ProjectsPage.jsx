@@ -194,7 +194,10 @@ export default function ProjectsPage() {
         </nav>
 
         <div className="p-4 border-t border-[#27272a]">
-          <LanguageSwitcher variant="compact" />
+          <div className="flex items-center gap-2 mb-4">
+            <LanguageSwitcher variant="compact" />
+            <NotificationBell />
+          </div>
           <div className="flex items-center gap-3 my-4">
             <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
               <span className="text-purple-400 font-medium">
