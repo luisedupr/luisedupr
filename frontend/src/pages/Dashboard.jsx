@@ -3,11 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { 
   Cpu, MessageSquare, Code, Plus, LogOut, ChevronRight, 
-  Trash2, Folder, Clock, Sparkles, Image, Layout, Users, CreditCard 
+  Trash2, Folder, Clock, Sparkles, Image, Layout, Users, CreditCard, User 
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { NotificationBell } from "../components/NotificationBell";
+import { CreditsDisplay } from "../components/CreditsDisplay";
 import { useAuth } from "../App";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
