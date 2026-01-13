@@ -172,6 +172,7 @@ Backend (FastAPI + MongoDB)
 - **Project Publishing** - Toggle projects between public/private
 - **Clone Projects** - One-click clone of any public project to your own account
 - **Project Stats** - Track clone counts for each project
+- **Notification System** - Creators get notified when someone clones their project
 
 **New API Endpoints:**
 | Method | Endpoint | Description |
@@ -180,6 +181,15 @@ Backend (FastAPI + MongoDB)
 | GET | /api/explore | Get all public projects |
 | GET | /api/explore/{id} | Get single public project |
 | POST | /api/projects/{id}/clone | Clone a public project |
+| GET | /api/notifications | Get user notifications |
+| GET | /api/notifications/unread-count | Get unread notification count |
+| PUT | /api/notifications/{id}/read | Mark notification as read |
+| PUT | /api/notifications/read-all | Mark all notifications as read |
+| DELETE | /api/notifications/{id} | Delete a notification |
+
+**New Components:**
+- `NotificationBell.jsx` - Notification bell with badge and dropdown
 
 **Database Updates:**
 - Projects now include: `is_public`, `author_name`, `clone_count` fields
+- New `notifications` collection: `{id, user_id, type, message, data, read, created_at}`
