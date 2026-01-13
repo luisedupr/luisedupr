@@ -1765,6 +1765,216 @@ async def delete_notification(notification_id: str, user: dict = Depends(get_cur
         raise HTTPException(status_code=404, detail="Notificación no encontrada")
     return {"message": "Notificación eliminada"}
 
+# ==================== PAYMENTS / SUBSCRIPTIONS ====================
+
+@api_router.get("/pricing")
+async def get_pricing_plans():
+    """Get all pricing plans"""
+    return {"plans": PRICING_PLANS}
+
+@api_router.get("/subscription")
+async def get_user_subscription(user: dict = Depends(get_current_user)):
+    """Get user's current subscription"""
+    subscription = await db.subscriptions.find_one({"user_id": user["id"]}, {"_id": 0})
+    
+    if not subscription:
+        # Return free plan by default
+        return UserSubscription(
+            plan_id="free",
+            plan_name="Free",
+            credits=50,
+            credits_used=0,
+            expires_at=None
+        )
+    
+    return UserSubscription(**subscription)
+
+@api_router.post("/checkout")
+async def create_checkout_session(request: Request, data: CheckoutRequest, user: dict = Depends(get_current_user)):
+    """Create a Stripe checkout session for a plan"""
+    plan_id = data.plan_id
+    origin_url = data.origin_url
+    
+    if plan_id not in PRICING_PLANS:
+        raise HTTPException(status_code=400, detail="Plan inválido")
+    
+    plan = PRICING_PLANS[plan_id]
+    
+    if plan["price"] == 0:
+        raise HTTPException(status_code=400, detail="El plan gratuito no requiere pago")
+    
+    # Initialize Stripe
+    host_url = str(request.base_url).rstrip('/')
+    webhook_url = f"{host_url}/api/webhook/stripe"
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+    
+    # Create checkout session
+    success_url = f"{origin_url}/pricing?session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = f"{origin_url}/pricing"
+    
+    checkout_request = CheckoutSessionRequest(
+        amount=float(plan["price"]),
+        currency="usd",
+        success_url=success_url,
+        cancel_url=cancel_url,
+        metadata={
+            "user_id": user["id"],
+            "user_email": user["email"],
+            "plan_id": plan_id,
+            "plan_name": plan["name"]
+        }
+    )
+    
+    session = await stripe_checkout.create_checkout_session(checkout_request)
+    
+    # Create payment transaction record
+    transaction = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "user_email": user["email"],
+        "plan_id": plan_id,
+        "amount": float(plan["price"]),
+        "currency": "usd",
+        "session_id": session.session_id,
+        "status": "pending",
+        "payment_status": "initiated",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.payment_transactions.insert_one(transaction)
+    
+    return {"url": session.url, "session_id": session.session_id}
+
+@api_router.get("/checkout/status/{session_id}")
+async def get_checkout_status(request: Request, session_id: str, user: dict = Depends(get_current_user)):
+    """Get checkout session status and update subscription if paid"""
+    # Find transaction
+    transaction = await db.payment_transactions.find_one({"session_id": session_id, "user_id": user["id"]})
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transacción no encontrada")
+    
+    # If already processed, return current status
+    if transaction.get("payment_status") == "paid":
+        return {
+            "status": "complete",
+            "payment_status": "paid",
+            "plan_id": transaction["plan_id"],
+            "message": "Pago ya procesado"
+        }
+    
+    # Initialize Stripe and check status
+    host_url = str(request.base_url).rstrip('/')
+    webhook_url = f"{host_url}/api/webhook/stripe"
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+    
+    try:
+        status = await stripe_checkout.get_checkout_status(session_id)
+        
+        # Update transaction status
+        await db.payment_transactions.update_one(
+            {"session_id": session_id},
+            {"$set": {"status": status.status, "payment_status": status.payment_status}}
+        )
+        
+        # If paid, activate subscription
+        if status.payment_status == "paid":
+            plan = PRICING_PLANS[transaction["plan_id"]]
+            now = datetime.now(timezone.utc)
+            
+            # Calculate expiration (30 days from now)
+            from datetime import timedelta
+            expires_at = (now + timedelta(days=30)).isoformat()
+            
+            subscription = {
+                "user_id": user["id"],
+                "plan_id": transaction["plan_id"],
+                "plan_name": plan["name"],
+                "credits": plan["credits"],
+                "credits_used": 0,
+                "expires_at": expires_at,
+                "updated_at": now.isoformat()
+            }
+            
+            # Upsert subscription
+            await db.subscriptions.update_one(
+                {"user_id": user["id"]},
+                {"$set": subscription},
+                upsert=True
+            )
+            
+            return {
+                "status": status.status,
+                "payment_status": status.payment_status,
+                "plan_id": transaction["plan_id"],
+                "plan_name": plan["name"],
+                "message": "¡Suscripción activada exitosamente!"
+            }
+        
+        return {
+            "status": status.status,
+            "payment_status": status.payment_status,
+            "plan_id": transaction["plan_id"]
+        }
+        
+    except Exception as e:
+        logger.error(f"Error checking checkout status: {e}")
+        raise HTTPException(status_code=500, detail="Error verificando estado del pago")
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    """Handle Stripe webhooks"""
+    try:
+        body = await request.body()
+        signature = request.headers.get("Stripe-Signature")
+        
+        host_url = str(request.base_url).rstrip('/')
+        webhook_url = f"{host_url}/api/webhook/stripe"
+        stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+        
+        webhook_response = await stripe_checkout.handle_webhook(body, signature)
+        
+        if webhook_response.payment_status == "paid":
+            # Find and update transaction
+            transaction = await db.payment_transactions.find_one({"session_id": webhook_response.session_id})
+            if transaction and transaction.get("payment_status") != "paid":
+                await db.payment_transactions.update_one(
+                    {"session_id": webhook_response.session_id},
+                    {"$set": {"status": "complete", "payment_status": "paid"}}
+                )
+                
+                # Activate subscription
+                plan = PRICING_PLANS.get(transaction["plan_id"])
+                if plan:
+                    from datetime import timedelta
+                    now = datetime.now(timezone.utc)
+                    expires_at = (now + timedelta(days=30)).isoformat()
+                    
+                    await db.subscriptions.update_one(
+                        {"user_id": transaction["user_id"]},
+                        {"$set": {
+                            "plan_id": transaction["plan_id"],
+                            "plan_name": plan["name"],
+                            "credits": plan["credits"],
+                            "credits_used": 0,
+                            "expires_at": expires_at,
+                            "updated_at": now.isoformat()
+                        }},
+                        upsert=True
+                    )
+        
+        return {"status": "ok"}
+    except Exception as e:
+        logger.error(f"Webhook error: {e}")
+        return {"status": "error", "message": str(e)}
+
+@api_router.get("/payments/history")
+async def get_payment_history(user: dict = Depends(get_current_user)):
+    """Get user's payment history"""
+    transactions = await db.payment_transactions.find(
+        {"user_id": user["id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(50)
+    return {"transactions": transactions}
+
 # ==================== ROOT ENDPOINT ====================
 
 @api_router.get("/")
