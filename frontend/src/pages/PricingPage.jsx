@@ -1,0 +1,408 @@
+import { useState, useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { 
+  Cpu, Check, Sparkles, Zap, Crown, ArrowLeft, 
+  CreditCard, Loader2, CheckCircle, XCircle
+} from "lucide-react";
+import { Button } from "../components/ui/button";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { useAuth } from "../App";
+import { toast } from "sonner";
+import { motion } from "framer-motion";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const planIcons = {
+  free: Sparkles,
+  pro: Zap,
+  enterprise: Crown
+};
+
+const planColors = {
+  free: "from-gray-500 to-gray-600",
+  pro: "from-purple-500 to-pink-500",
+  enterprise: "from-amber-500 to-orange-500"
+};
+
+export default function PricingPage() {
+  const { t } = useTranslation();
+  const { user, token } = useAuth();
+  const [searchParams] = useSearchParams();
+  
+  const [plans, setPlans] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [processingPlan, setProcessingPlan] = useState(null);
+  const [currentSubscription, setCurrentSubscription] = useState(null);
+  const [paymentStatus, setPaymentStatus] = useState(null);
+  const [checkingPayment, setCheckingPayment] = useState(false);
+
+  useEffect(() => {
+    fetchPlans();
+    if (token) {
+      fetchSubscription();
+    }
+  }, [token]);
+
+  // Check for payment session return
+  useEffect(() => {
+    const sessionId = searchParams.get("session_id");
+    if (sessionId && token) {
+      pollPaymentStatus(sessionId);
+    }
+  }, [searchParams, token]);
+
+  const fetchPlans = async () => {
+    try {
+      const res = await fetch(`${API}/pricing`);
+      if (res.ok) {
+        const data = await res.json();
+        setPlans(data.plans);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchSubscription = async () => {
+    try {
+      const res = await fetch(`${API}/subscription`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCurrentSubscription(data);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const pollPaymentStatus = async (sessionId, attempts = 0) => {
+    const maxAttempts = 10;
+    const pollInterval = 2000;
+
+    if (attempts >= maxAttempts) {
+      setPaymentStatus({ type: "error", message: "Tiempo de espera agotado. Verifica tu email para confirmación." });
+      setCheckingPayment(false);
+      return;
+    }
+
+    setCheckingPayment(true);
+
+    try {
+      const res = await fetch(`${API}/checkout/status/${sessionId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (!res.ok) throw new Error("Error verificando pago");
+
+      const data = await res.json();
+
+      if (data.payment_status === "paid") {
+        setPaymentStatus({ 
+          type: "success", 
+          message: `¡Pago exitoso! Tu plan ${data.plan_name} ha sido activado.` 
+        });
+        setCheckingPayment(false);
+        fetchSubscription();
+        // Clear URL params
+        window.history.replaceState({}, document.title, "/pricing");
+        return;
+      } else if (data.status === "expired") {
+        setPaymentStatus({ type: "error", message: "La sesión de pago expiró. Intenta de nuevo." });
+        setCheckingPayment(false);
+        return;
+      }
+
+      // Continue polling
+      setTimeout(() => pollPaymentStatus(sessionId, attempts + 1), pollInterval);
+    } catch (error) {
+      console.error(error);
+      setPaymentStatus({ type: "error", message: "Error verificando el pago." });
+      setCheckingPayment(false);
+    }
+  };
+
+  const handleSubscribe = async (planId) => {
+    if (!token) {
+      toast.error("Debes iniciar sesión para suscribirte");
+      return;
+    }
+
+    if (planId === "free") {
+      toast.info("Ya tienes acceso al plan gratuito");
+      return;
+    }
+
+    setProcessingPlan(planId);
+
+    try {
+      const res = await fetch(`${API}/checkout`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          plan_id: planId,
+          origin_url: window.location.origin
+        })
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.detail || "Error al crear sesión de pago");
+      }
+
+      const data = await res.json();
+      
+      // Redirect to Stripe
+      window.location.href = data.url;
+    } catch (e) {
+      toast.error(e.message);
+      setProcessingPlan(null);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#050505]" data-testid="pricing-page">
+      {/* Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-[#27272a]">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center">
+              <Cpu className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-lg font-bold text-white font-['Outfit']">Robotica AI</span>
+          </Link>
+
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher variant="compact" />
+            {user ? (
+              <Link to="/dashboard">
+                <Button variant="outline" className="border-[#27272a] text-white hover:bg-[#1e1e24]">
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Dashboard
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/auth">
+                <Button className="btn-primary">Get Started</Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="pt-24 pb-16 px-6">
+        <div className="max-w-6xl mx-auto">
+          {/* Payment Status Alert */}
+          {(paymentStatus || checkingPayment) && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`mb-8 p-4 rounded-xl flex items-center gap-3 ${
+                checkingPayment 
+                  ? "bg-blue-500/20 border border-blue-500/30" 
+                  : paymentStatus?.type === "success" 
+                    ? "bg-green-500/20 border border-green-500/30"
+                    : "bg-red-500/20 border border-red-500/30"
+              }`}
+            >
+              {checkingPayment ? (
+                <>
+                  <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
+                  <span className="text-blue-400">Verificando pago...</span>
+                </>
+              ) : paymentStatus?.type === "success" ? (
+                <>
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span className="text-green-400">{paymentStatus.message}</span>
+                </>
+              ) : (
+                <>
+                  <XCircle className="w-5 h-5 text-red-400" />
+                  <span className="text-red-400">{paymentStatus?.message}</span>
+                </>
+              )}
+            </motion.div>
+          )}
+
+          {/* Hero */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center mb-16"
+          >
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 font-['Outfit']">
+              Planes y Precios
+            </h1>
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+              Elige el plan perfecto para potenciar tu creatividad con IA
+            </p>
+          </motion.div>
+
+          {/* Current Plan Badge */}
+          {currentSubscription && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center mb-8"
+            >
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 text-purple-400 text-sm">
+                <Crown className="w-4 h-4" />
+                Tu plan actual: <strong>{currentSubscription.plan_name}</strong>
+                {currentSubscription.credits && (
+                  <span className="text-gray-400">
+                    ({currentSubscription.credits - currentSubscription.credits_used} créditos restantes)
+                  </span>
+                )}
+              </span>
+            </motion.div>
+          )}
+
+          {/* Pricing Cards */}
+          {loading ? (
+            <div className="flex justify-center py-16">
+              <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-8">
+              {Object.entries(plans).map(([planId, plan], index) => {
+                const Icon = planIcons[planId] || Sparkles;
+                const isCurrentPlan = currentSubscription?.plan_id === planId;
+                const isPopular = planId === "pro";
+                
+                return (
+                  <motion.div
+                    key={planId}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className={`relative glass rounded-2xl p-8 border ${
+                      isPopular 
+                        ? "border-purple-500/50 shadow-lg shadow-purple-500/20" 
+                        : "border-[#27272a]"
+                    } ${isCurrentPlan ? "ring-2 ring-green-500/50" : ""}`}
+                    data-testid={`plan-card-${planId}`}
+                  >
+                    {isPopular && (
+                      <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                        <span className="px-4 py-1 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-semibold">
+                          Más Popular
+                        </span>
+                      </div>
+                    )}
+
+                    {isCurrentPlan && (
+                      <div className="absolute -top-3 right-4">
+                        <span className="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-semibold">
+                          Plan Actual
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Plan Header */}
+                    <div className="text-center mb-6">
+                      <div className={`w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br ${planColors[planId]} flex items-center justify-center mb-4`}>
+                        <Icon className="w-8 h-8 text-white" />
+                      </div>
+                      <h3 className="text-2xl font-bold text-white mb-2">{plan.name}</h3>
+                      <div className="flex items-baseline justify-center gap-1">
+                        <span className="text-4xl font-bold text-white">
+                          ${plan.price}
+                        </span>
+                        {plan.price > 0 && (
+                          <span className="text-gray-400">/mes</span>
+                        )}
+                      </div>
+                      <p className="text-purple-400 mt-2">
+                        {plan.credits.toLocaleString()} créditos/mes
+                      </p>
+                    </div>
+
+                    {/* Features */}
+                    <ul className="space-y-3 mb-8">
+                      {plan.features.map((feature, i) => (
+                        <li key={i} className="flex items-start gap-3">
+                          <Check className="w-5 h-5 text-green-400 shrink-0 mt-0.5" />
+                          <span className="text-gray-300 text-sm">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* CTA Button */}
+                    <Button
+                      onClick={() => handleSubscribe(planId)}
+                      disabled={processingPlan === planId || isCurrentPlan}
+                      className={`w-full h-12 ${
+                        isPopular 
+                          ? "btn-primary" 
+                          : planId === "enterprise"
+                            ? "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
+                            : "bg-[#1e1e24] hover:bg-[#27272a] text-white border border-[#27272a]"
+                      }`}
+                      data-testid={`subscribe-${planId}`}
+                    >
+                      {processingPlan === planId ? (
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      ) : isCurrentPlan ? (
+                        "Plan Actual"
+                      ) : plan.price === 0 ? (
+                        "Comenzar Gratis"
+                      ) : (
+                        <>
+                          <CreditCard className="w-4 h-4 mr-2" />
+                          Suscribirse
+                        </>
+                      )}
+                    </Button>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* FAQ Section */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="mt-20"
+          >
+            <h2 className="text-2xl font-bold text-white text-center mb-8">Preguntas Frecuentes</h2>
+            <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+              {[
+                {
+                  q: "¿Qué son los créditos de IA?",
+                  a: "Los créditos se usan para generar contenido con IA. Cada generación de imagen, video o conversación consume créditos según su complejidad."
+                },
+                {
+                  q: "¿Puedo cambiar de plan?",
+                  a: "Sí, puedes actualizar tu plan en cualquier momento. Los créditos no utilizados se transfieren al nuevo plan."
+                },
+                {
+                  q: "¿Cómo funciona el pago?",
+                  a: "Procesamos pagos de forma segura con Stripe. Aceptamos tarjetas de crédito/débito y otros métodos de pago."
+                },
+                {
+                  q: "¿Puedo cancelar cuando quiera?",
+                  a: "Sí, puedes cancelar tu suscripción en cualquier momento. Mantendrás acceso hasta el final del período pagado."
+                }
+              ].map((faq, i) => (
+                <div key={i} className="glass rounded-xl p-6 border border-[#27272a]">
+                  <h4 className="text-white font-semibold mb-2">{faq.q}</h4>
+                  <p className="text-gray-400 text-sm">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </main>
+    </div>
+  );
+}
