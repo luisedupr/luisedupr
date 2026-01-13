@@ -102,6 +102,9 @@ class ProjectResponse(BaseModel):
     js_code: str
     created_at: str
     updated_at: str
+    is_public: bool = False
+    author_name: Optional[str] = None
+    clone_count: int = 0
 
 class CodeGenerateRequest(BaseModel):
     project_id: str
