@@ -10,6 +10,8 @@ import ChatPage from "./pages/ChatPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import CodeEditorPage from "./pages/CodeEditorPage";
 import ImageGeneratorPage from "./pages/ImageGeneratorPage";
+import StudioPage from "./pages/StudioPage";
+import TemplatesPage from "./pages/TemplatesPage";
 import "./App.css";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -148,6 +150,22 @@ function AppContent() {
             element={
               <ProtectedRoute>
                 <ImageGeneratorPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/studio" 
+            element={
+              <ProtectedRoute>
+                <StudioPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/templates" 
+            element={
+              <ProtectedRoute>
+                <TemplatesPage />
               </ProtectedRoute>
             } 
           />

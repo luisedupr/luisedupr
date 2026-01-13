@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { 
   Cpu, MessageSquare, Code, Plus, LogOut, ChevronRight, 
-  Trash2, Folder, Clock, Sparkles, Image 
+  Trash2, Folder, Clock, Sparkles, Image, Layout 
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
@@ -143,7 +143,21 @@ export default function Dashboard() {
           <Link to="/images">
             <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
               <Image className="w-5 h-5" />
-              {t("imageGen.title")}
+              {t("studio.title")}
+            </Button>
+          </Link>
+
+          <Link to="/studio">
+            <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
+              <Sparkles className="w-5 h-5" />
+              {t("dashboard.studio")}
+            </Button>
+          </Link>
+
+          <Link to="/templates">
+            <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
+              <Layout className="w-5 h-5" />
+              {t("dashboard.templates")}
             </Button>
           </Link>
         </nav>
@@ -186,7 +200,7 @@ export default function Dashboard() {
             <p className="text-gray-400 mb-8">{t("dashboard.whatCreate")}</p>
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-12">
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -231,7 +245,7 @@ export default function Dashboard() {
                 </motion.div>
               </Link>
 
-              <Link to="/images">
+              <Link to="/studio">
                 <motion.div
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -241,8 +255,23 @@ export default function Dashboard() {
                   <div className="w-12 h-12 rounded-lg bg-pink-500/10 flex items-center justify-center mb-4 group-hover:bg-pink-500/20 transition-colors">
                     <Image className="w-6 h-6 text-pink-400" />
                   </div>
-                  <h3 className="text-white font-semibold mb-1">{t("imageGen.title")}</h3>
-                  <p className="text-gray-500 text-sm">GPT Image 1</p>
+                  <h3 className="text-white font-semibold mb-1">{t("dashboard.studio")}</h3>
+                  <p className="text-gray-500 text-sm">{t("dashboard.studioDesc")}</p>
+                </motion.div>
+              </Link>
+
+              <Link to="/templates">
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="glass rounded-xl p-6 text-left hover:border-cyan-500/30 transition-colors group h-full"
+                  data-testid="quick-templates-btn"
+                >
+                  <div className="w-12 h-12 rounded-lg bg-cyan-500/10 flex items-center justify-center mb-4 group-hover:bg-cyan-500/20 transition-colors">
+                    <Layout className="w-6 h-6 text-cyan-400" />
+                  </div>
+                  <h3 className="text-white font-semibold mb-1">{t("dashboard.templates")}</h3>
+                  <p className="text-gray-500 text-sm">{t("dashboard.templatesDesc")}</p>
                 </motion.div>
               </Link>
             </div>
