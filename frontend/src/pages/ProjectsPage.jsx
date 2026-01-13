@@ -117,6 +117,27 @@ export default function ProjectsPage() {
     }
   };
 
+  const togglePublish = async (projectId, e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    try {
+      const res = await fetch(`${API}/projects/${projectId}/publish`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setProjects(projects.map(p => 
+          p.id === projectId ? { ...p, is_public: data.is_public } : p
+        ));
+        toast.success(data.is_public ? "¡Proyecto publicado!" : "Proyecto ahora es privado");
+      }
+    } catch (e) {
+      toast.error("Error al cambiar visibilidad");
+    }
+  };
+
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
     return date.toLocaleDateString('es-ES', { 
