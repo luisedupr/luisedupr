@@ -188,6 +188,28 @@ class NotificationResponse(BaseModel):
     read: bool = False
     created_at: str
 
+class CheckoutRequest(BaseModel):
+    plan_id: str
+    origin_url: str
+
+class PaymentTransactionResponse(BaseModel):
+    id: str
+    user_id: str
+    plan_id: str
+    amount: float
+    currency: str
+    session_id: str
+    status: str
+    payment_status: str
+    created_at: str
+
+class UserSubscription(BaseModel):
+    plan_id: str
+    plan_name: str
+    credits: int
+    credits_used: int
+    expires_at: Optional[str] = None
+
 # ==================== AUTH HELPERS ====================
 
 def hash_password(password: str) -> str:
