@@ -1840,6 +1840,9 @@ async def generate_3d_model(data: Model3DGenerateRequest, user: dict = Depends(g
 
 @api_router.post("/images/generate")
 async def generate_image(data: ImageGenerateRequest, user: dict = Depends(get_current_user)):
+    # Check and consume credits
+    await consume_credits(user["id"], "image_generation", {"prompt": data.prompt})
+    
     try:
         image_gen = OpenAIImageGeneration(api_key=EMERGENT_LLM_KEY)
         
@@ -1855,6 +1858,8 @@ async def generate_image(data: ImageGenerateRequest, user: dict = Depends(get_cu
         else:
             raise HTTPException(status_code=500, detail="No image was generated")
             
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Image Generation Error: {e}")
         raise HTTPException(status_code=500, detail=f"Error generating image: {str(e)}")
