@@ -354,6 +354,9 @@ async def create_project(data: ProjectCreate, user: dict = Depends(get_current_u
         "html_code": template["html"],
         "css_code": template["css"],
         "js_code": template["js"],
+        "is_public": False,
+        "author_name": user["name"],
+        "clone_count": 0,
         "created_at": now,
         "updated_at": now
     }
