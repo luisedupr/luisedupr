@@ -1,0 +1,139 @@
+<analysis>**original_problem_statement:**
+The user wants to build a comprehensive AI application named Robotica AI. The initial request was for an app similar to ChatGPT that could also create websites, applications, and games. This has evolved through several iterations to include:
+-   A core AI chat functionality with streaming responses.
+-   A code generation feature.
+-   An AI Studio for content creation:
+    -   Image generation
+    -   Video generation
+    -   3D and 4D model generation
+    -   Audio (Text-to-Speech) generation
+-   A library of code templates.
+-   Multi-language support, with the ability to switch between languages.
+-   The user explicitly requested to use the  for all applicable integrations.
+
+**User's preferred language**: Spanish (español). The agent MUST continue to respond in Spanish, even though the application's default language has been set to English per the user's request.
+
+**what currently exists?**
+A functional full-stack application, Robotica AI, built with a FastAPI backend, React frontend, and MongoDB.
+-   **Core Features:** User authentication (JWT), a ChatGPT-like interface with real-time streaming responses, and a basic code project generator.
+-   **AI Studio:** A dedicated page for generative AI that includes functionality for Image Generation (via Gemini Nano Banana) and Video Generation (via Sora 2).
+-   **Internationalization (i18n):** The app supports multiple languages (English, Spanish, French, German, etc.) with a language switcher component, using .
+-   **Templates:** A page exists for code templates, though it's currently being expanded.
+
+**Last working item**:
+-   Last item agent was working: The agent was performing a large, multi-part update based on the user's request to add audio generation, 3D/4D capabilities, and more code templates. The agent had successfully added the backend endpoint for audio generation and was in the process of updating the frontend  to add the UI for audio generation and improve the progress indicator for long-running tasks like video generation.
+-   Status: **IN PROGRESS**
+-   Agent Testing Done: N
+-   Which testing method agent to use?: **both**. Once the current set of features (audio generation, 3D generation, new templates) is implemented, the agent must call the testing agent () to perform a full end-to-end test of the backend logic and the new frontend components in the .
+-   User Testing Done: N
+
+**All Pending/In progress Issue list**:
+-   Issue 1: An ESLint error occurred in  due to a React hook being called inside a callback. This was fixed by refactoring the code to call the hook at the top level of the component.
+    -   Status: **RESOLVED**
+
+**In progress Task List**:
+-   Task 1: **Complete the implementation of the AI Studio and Template Library enhancements (P0)**
+    -   Where to resume: The agent needs to continue editing . The immediate next step is to add the frontend UI for the new audio generation feature (which already has a backend endpoint) and a better progress/loading indicator for the video generation feature.
+    -   What will be achieved with this?: This will complete the user's request for audio generation and provide a better user experience for long-running generative tasks.
+    -   Status: **IN PROGRESS**
+    -   Should Test frontend/backend/both after fix?: both
+    -   Blocked on something: No
+
+**Upcoming and Future Tasks**
+-   **Upcoming Tasks:**
+    -   **Implement 3D Generation (P1):** Integrate the  playbook to add text-to-3D model generation capabilities to the .
+    -   **Expand Code Template Library (P1):** Continue adding the new code templates to  as requested.
+    -   **Clarify 4D Generation Requirement (P1):** The user mentioned 4D generation. This is an ambiguous term. The agent must use  to clarify what the user means by this before attempting implementation.
+-   **Future Tasks:**
+    -   **Advanced Internationalization (P2):** The current  file will become very large. Refactor to a more scalable solution, such as loading language files dynamically.
+    -   **Refactor StudioPage.jsx (P2):** This component is becoming large and complex. It should be broken down into smaller, more manageable child components (e.g., , , ).
+    -   **Integrate Audio Narration/Music (P2):** The agent previously suggested integrating OpenAI TTS for voice narration or music generation. This can be explored further.
+
+**Completed work in this session**
+-   Phase 1: Initial MVP of Robotica AI with user authentication, chat (GPT-5.2), and code generation.
+-   Phase 2: Added Image Generation (Gemini Nano Banana) and a full internationalization (i18n) system with a language switcher. Implemented streaming for chat responses.
+-   Phase 3: Added Video Generation (Sora 2), a code template library, and a unified AI Studio page. Resolved a critical ESLint bug that was breaking a page.
+
+**Earlier issues found/mentioned but not fixed**
+-   None. The agent has successfully addressed all issues identified so far.
+
+**Known issue recurrence from previous fork**
+-   None.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+-   **Backend:** FastAPI, MongoDB (via Pydantic models), JWT for authentication.
+-   **Frontend:** React, Tailwind CSS, Shadcn/UI components.
+-   **Integrations:**  library for handling LLM calls,  for internationalization.
+-   **Real-time:** Server-Sent Events (SSE) for streaming chat responses.
+
+**key DB schema**
+-   **users:** 
+-   **chats:** 
+-   **messages:** 
+-   **projects:** 
+
+**changes in tech stack**
+-   None.
+
+**All files of reference**
+-   : The single source for all backend logic, including all API endpoints, database models, and integration calls.
+-   : The primary workspace for current and upcoming tasks. It will house the UI for all generative AI features.
+-   : Contains all text strings for the multi-language feature. It is being frequently updated.
+-   : Defines the application's routes. It's updated whenever a new page is added.
+-   : Contains the evolving product requirements and a log of completed work.
+
+**Areas that need refactoring**:
+-   ****: This file is becoming a monolith for all generative features. It should be refactored into smaller components for each type of generator (Image, Video, Audio, 3D) to improve maintainability.
+-   ****: As more languages and features are added, this file will become unmanageably large. It should be split into separate files per language or feature, and loaded dynamically.
+
+**key api endpoints**
+-   , 
+-   : (GET, POST) for managing chats.
+-   : (POST) for sending a message, supports streaming.
+-   : (POST) for image generation.
+-   : (POST) for video generation.
+-   : (POST) for audio generation.
+-   : (GET, POST) for managing code projects.
+
+**Critical Info for New Agent**
+-   The user adds features in large batches. It is critical to get all integration playbooks first, plan the implementation, and then execute in parallel where possible.
+-   The user has an undefined requirement for **4D generation**. You must ask for clarification before proceeding with any implementation for this.
+-   All AI/LLM integrations must use the **Emergent LLM Key**.
+-   After every major feature implementation, you must run the  to ensure no regressions have been introduced.
+
+**documents and test reports created in this job**
+-   
+-   
+-   
+-   
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **User (Msg 155):** yes make the next actions item - User agrees to the agent's suggestion to implement the next set of features (audio, 3D/4D, UI polish). **Status: IN PROGRESS**
+2.  **User (Msg 114):** add all language, add streaming response for real-time chat and implement code template library also that I can create image or video and 3d or 4D - This large request was mostly completed in Phase 3, but the 3D/4D part is still pending. **Status: PARTIALLY COMPLETE**
+3.  **User (Msg 48):** si hasle todo eso y hasmela en ingles y se pueda cambiar a todos los idiomas - Request for image generation and multi-language support. **Status: COMPLETED**
+
+**Project Health Check:**
+-   **Functional:** The application is fully functional with the features implemented up to the end of Phase 3.
+-   **Mocked:** No features are mocked.
+
+**3rd Party Integrations**
+-   **OpenAI GPT-5.2 (Text Generation)** — uses Emergent LLM Key
+-   **Gemini Nano Banana (Image Generation)** — uses Emergent LLM Key
+-   **Sora 2 (Video Generation)** — uses Emergent LLM Key
+-   **OpenAI TTS (Audio Generation)** — uses Emergent LLM Key (Implementation in progress)
+-   **fal.ai (3D Generation)** — uses Emergent LLM Key (Integration planned)
+
+**Testing status**
+-   Testing agent used after significant changes: **YES**. It has been run 3 times successfully after each major phase.
+-   Troubleshoot agent used after agent stuck in loop: NO
+-   Test files created: None, testing was performed by .
+-   Known regressions: None.
+
+**Credentials to test flow:**
+-   N/A. The application uses self-registration. The testing agent handles creating its own test users.
+
+**What agent forgot to execute**
+-   The agent has not yet asked the user for clarification on the **4D generation** requirement. This is a blocking ambiguity for that specific feature.</analysis>
