@@ -1747,6 +1747,9 @@ async def get_template(template_id: str):
 
 @api_router.post("/audio/generate")
 async def generate_audio(data: AudioGenerateRequest, user: dict = Depends(get_current_user)):
+    # Check and consume credits
+    await consume_credits(user["id"], "audio_generation", {"text_length": len(data.text), "voice": data.voice})
+    
     try:
         if len(data.text) > 4096:
             raise HTTPException(status_code=400, detail="Text too long. Maximum 4096 characters.")
@@ -1766,7 +1769,9 @@ async def generate_audio(data: AudioGenerateRequest, user: dict = Depends(get_cu
             return {"audio_base64": audio_base64, "text": data.text[:100], "voice": data.voice}
         else:
             raise HTTPException(status_code=500, detail="No audio was generated")
-            
+    
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
