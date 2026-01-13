@@ -160,5 +160,26 @@ Backend (FastAPI + MongoDB)
 3. Voice cloning for TTS
 4. Music generation
 5. Real-time collaboration on projects
-6. Project sharing and publishing
-7. More code templates
+6. More code templates
+
+## Recent Updates (January 2025)
+
+### Public Projects / Explore Feature ✅
+**Added:** Ability to share projects publicly and explore community projects
+
+**New Features:**
+- **Explore Page** (`/explore`) - Browse all public projects from the community
+- **Project Publishing** - Toggle projects between public/private
+- **Clone Projects** - One-click clone of any public project to your own account
+- **Project Stats** - Track clone counts for each project
+
+**New API Endpoints:**
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| PUT | /api/projects/{id}/publish | Toggle project public/private |
+| GET | /api/explore | Get all public projects |
+| GET | /api/explore/{id} | Get single public project |
+| POST | /api/projects/{id}/clone | Clone a public project |
+
+**Database Updates:**
+- Projects now include: `is_public`, `author_name`, `clone_count` fields
