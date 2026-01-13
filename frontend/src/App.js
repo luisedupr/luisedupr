@@ -1,18 +1,31 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, createContext, useContext } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
+import { useTranslation } from "react-i18next";
+import "./i18n";
 import LandingPage from "./pages/LandingPage";
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import ChatPage from "./pages/ChatPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import CodeEditorPage from "./pages/CodeEditorPage";
+import ImageGeneratorPage from "./pages/ImageGeneratorPage";
 import "./App.css";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 // Auth Context
+const AuthContext = createContext(null);
+
 export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within AuthProvider");
+  }
+  return context;
+};
+
+const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem("robotica_token"));
   const [loading, setLoading] = useState(true);
@@ -52,11 +65,17 @@ export const useAuth = () => {
     setUser(null);
   };
 
-  return { user, token, loading, login, logout };
+  return (
+    <AuthContext.Provider value={{ user, token, loading, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
 // Protected Route
-const ProtectedRoute = ({ children, user, loading }) => {
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#050505]">
@@ -71,8 +90,9 @@ const ProtectedRoute = ({ children, user, loading }) => {
   return user ? children : <Navigate to="/auth" replace />;
 };
 
-function App() {
-  const { user, token, loading, login, logout } = useAuth();
+function AppContent() {
+  const { user, token, login, logout } = useAuth();
+  const { i18n } = useTranslation();
 
   return (
     <>
@@ -94,38 +114,54 @@ function App() {
           <Route 
             path="/dashboard" 
             element={
-              <ProtectedRoute user={user} loading={loading}>
-                <Dashboard user={user} token={token} logout={logout} />
+              <ProtectedRoute>
+                <Dashboard />
               </ProtectedRoute>
             } 
           />
           <Route 
             path="/chat/:chatId?" 
             element={
-              <ProtectedRoute user={user} loading={loading}>
-                <ChatPage user={user} token={token} logout={logout} />
+              <ProtectedRoute>
+                <ChatPage />
               </ProtectedRoute>
             } 
           />
           <Route 
             path="/projects" 
             element={
-              <ProtectedRoute user={user} loading={loading}>
-                <ProjectsPage user={user} token={token} logout={logout} />
+              <ProtectedRoute>
+                <ProjectsPage />
               </ProtectedRoute>
             } 
           />
           <Route 
             path="/editor/:projectId" 
             element={
-              <ProtectedRoute user={user} loading={loading}>
-                <CodeEditorPage user={user} token={token} logout={logout} />
+              <ProtectedRoute>
+                <CodeEditorPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/images" 
+            element={
+              <ProtectedRoute>
+                <ImageGeneratorPage />
               </ProtectedRoute>
             } 
           />
         </Routes>
       </BrowserRouter>
     </>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 

@@ -1,38 +1,26 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Bot, Code, Gamepad2, Globe, Sparkles, ArrowRight, Zap, Shield, Cpu } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { motion } from "framer-motion";
 
-const features = [
-  {
-    icon: Bot,
-    title: "Chat Inteligente",
-    description: "Conversa con nuestra IA avanzada. Resuelve dudas, genera ideas y obtén ayuda instantánea."
-  },
-  {
-    icon: Globe,
-    title: "Crea Sitios Web",
-    description: "Genera páginas web completas con HTML, CSS y JavaScript. Vista previa en tiempo real."
-  },
-  {
-    icon: Code,
-    title: "Desarrolla Apps",
-    description: "Construye aplicaciones web interactivas con código limpio y profesional."
-  },
-  {
-    icon: Gamepad2,
-    title: "Diseña Juegos",
-    description: "Crea juegos con Canvas y JavaScript. Desde simples hasta complejos."
-  }
-];
-
-const stats = [
-  { value: "GPT-5.2", label: "Modelo IA" },
-  { value: "∞", label: "Posibilidades" },
-  { value: "24/7", label: "Disponible" }
-];
-
 export default function LandingPage({ user }) {
+  const { t } = useTranslation();
+
+  const features = [
+    { icon: Bot, ...t("landing.features.chat", { returnObjects: true }) },
+    { icon: Globe, ...t("landing.features.websites", { returnObjects: true }) },
+    { icon: Code, ...t("landing.features.apps", { returnObjects: true }) },
+    { icon: Gamepad2, ...t("landing.features.games", { returnObjects: true }) }
+  ];
+
+  const stats = [
+    { value: "GPT-5.2", label: t("landing.modelLabel") },
+    { value: "∞", label: t("landing.possibilities") },
+    { value: "24/7", label: t("landing.available") }
+  ];
+
   return (
     <div className="min-h-screen bg-[#050505] overflow-hidden">
       {/* Navbar */}
@@ -44,18 +32,19 @@ export default function LandingPage({ user }) {
             </div>
             <span className="text-xl font-bold text-white font-['Outfit']">Robotica AI</span>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher variant="compact" />
             {user ? (
               <Link to="/dashboard">
                 <Button className="btn-primary rounded-full px-6" data-testid="go-to-dashboard-btn">
-                  Ir al Dashboard
+                  {t("landing.goToDashboard")}
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
               </Link>
             ) : (
               <Link to="/auth">
                 <Button className="btn-primary rounded-full px-6" data-testid="get-started-btn">
-                  Comenzar Gratis
+                  {t("landing.getStarted")}
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
               </Link>
@@ -76,30 +65,29 @@ export default function LandingPage({ user }) {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-8">
               <Sparkles className="w-4 h-4 text-purple-400" />
-              <span className="text-sm text-purple-300">Potenciado por GPT-5.2</span>
+              <span className="text-sm text-purple-300">{t("landing.poweredBy")}</span>
             </div>
             
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white mb-6 font-['Outfit'] leading-tight">
-              El Futuro de la
+              {t("landing.heroTitle")}
               <span className="block bg-gradient-to-r from-purple-400 via-purple-500 to-purple-600 bg-clip-text text-transparent">
-                Creación con IA
+                {t("landing.heroTitleHighlight")}
               </span>
             </h1>
             
             <p className="text-lg sm:text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-              Genera sitios web, aplicaciones y juegos con inteligencia artificial. 
-              Solo describe lo que quieres crear y Robotica AI lo construye por ti.
+              {t("landing.heroDescription")}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/auth">
                 <Button className="btn-primary rounded-full px-8 py-6 text-lg" data-testid="hero-cta-btn">
                   <Zap className="mr-2 w-5 h-5" />
-                  Empezar a Crear
+                  {t("landing.startCreating")}
                 </Button>
               </Link>
               <Button variant="outline" className="btn-secondary rounded-full px-8 py-6 text-lg">
-                Ver Demo
+                {t("landing.viewDemo")}
               </Button>
             </div>
           </motion.div>
@@ -131,10 +119,10 @@ export default function LandingPage({ user }) {
             className="text-center mb-16"
           >
             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 font-['Outfit']">
-              Todo lo que necesitas para crear
+              {t("landing.featuresTitle")}
             </h2>
             <p className="text-gray-400 max-w-2xl mx-auto">
-              Una plataforma completa para desarrollar tus ideas con inteligencia artificial
+              {t("landing.featuresSubtitle")}
             </p>
           </motion.div>
 
@@ -172,15 +160,14 @@ export default function LandingPage({ user }) {
           <div className="relative">
             <Shield className="w-12 h-12 text-purple-400 mx-auto mb-6" />
             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 font-['Outfit']">
-              Comienza a crear hoy
+              {t("landing.ctaTitle")}
             </h2>
             <p className="text-gray-400 mb-8 max-w-xl mx-auto">
-              Únete a la revolución de la creación asistida por IA. 
-              Sin límites, sin complicaciones.
+              {t("landing.ctaDescription")}
             </p>
             <Link to="/auth">
               <Button className="btn-primary rounded-full px-10 py-6 text-lg" data-testid="cta-signup-btn">
-                Crear Cuenta Gratis
+                {t("landing.createFreeAccount")}
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </Link>
@@ -196,7 +183,7 @@ export default function LandingPage({ user }) {
             <span className="font-semibold text-white">Robotica AI</span>
           </div>
           <p className="text-gray-500 text-sm">
-            © 2024 Robotica AI. Todos los derechos reservados.
+            {t("landing.footer")}
           </p>
         </div>
       </footer>
