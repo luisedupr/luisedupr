@@ -809,6 +809,9 @@ INSTRUCCIONES IMPORTANTES:
 
 @api_router.post("/videos/generate")
 async def generate_video(data: VideoGenerateRequest, user: dict = Depends(get_current_user)):
+    # Check and consume credits
+    await consume_credits(user["id"], "video_generation", {"prompt": data.prompt, "duration": data.duration})
+    
     try:
         video_gen = OpenAIVideoGeneration(api_key=EMERGENT_LLM_KEY)
         
@@ -825,7 +828,9 @@ async def generate_video(data: VideoGenerateRequest, user: dict = Depends(get_cu
             return {"video_base64": video_base64, "prompt": data.prompt, "duration": data.duration}
         else:
             raise HTTPException(status_code=500, detail="No video was generated")
-            
+    
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Video Generation Error: {e}")
         raise HTTPException(status_code=500, detail=f"Error generating video: {str(e)}")
