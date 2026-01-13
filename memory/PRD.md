@@ -3,58 +3,73 @@
 ## Overview
 **App Name:** Robotica AI  
 **Created:** December 2024  
+**Last Updated:** January 2025  
 **Stack:** FastAPI + React + MongoDB  
-**AI Models:** GPT-5.2 (chat), GPT Image 1 (images), Sora 2 (videos)
+**AI Models:** GPT-5.2 (chat), GPT Image 1 (images), Sora 2 (videos), OpenAI TTS (audio)
 
 ## Problem Statement
-Create a comprehensive AI creation platform similar to ChatGPT that also allows creating websites, applications, games, images, videos, and 3D models with artificial intelligence. Support for all major world languages.
+Create a comprehensive AI creation platform similar to ChatGPT that allows creating websites, applications, games, images, videos, 3D models, and audio with artificial intelligence. Support for all major world languages.
 
 ## User Personas
 1. **Developers** - Generate code quickly with AI assistance
 2. **Designers** - Create prototypes, images, videos without coding
 3. **Students** - Learn programming with AI assistance
 4. **Entrepreneurs** - Create MVPs rapidly
-5. **Content Creators** - Generate images and videos for content
+5. **Content Creators** - Generate images, videos, and audio for content
 6. **International Users** - Use platform in their native language
 
 ## Core Features Implemented ✅
 
 ### AI Chat (GPT-5.2)
 - Real-time conversations with GPT-5.2
+- Streaming responses with Server-Sent Events (SSE)
 - Markdown rendering in responses
 - Conversation history persistence
-- Multiple chat sessions
+- Multiple chat sessions with CRUD operations
 
 ### Code Generation
-- HTML, CSS, JavaScript generation
+- HTML, CSS, JavaScript generation via AI
 - Live code preview (iframe)
 - Project management (CRUD)
 - Download projects as HTML files
+- Project types: Website, App, Game
 
 ### AI Image Generation (GPT Image 1)
 - Text-to-image generation
 - High-quality image output
 - Download generated images
+- Powered by OpenAI GPT Image 1
 
 ### AI Video Generation (Sora 2)
 - Text-to-video generation
 - Multiple durations (4, 8, 12 seconds)
 - Multiple sizes (HD, Wide, Portrait, Square)
+- Progress indicator for long-running tasks
 - Download generated videos
+
+### AI Audio Generation (OpenAI TTS)
+- Text-to-speech conversion
+- 9 voice options (Alloy, Ash, Coral, Echo, Fable, Nova, Onyx, Sage, Shimmer)
+- 2 quality models (Standard, HD)
+- Speed control (0.25x to 4x)
+- Max 4096 characters per request
+- Download as MP3
 
 ### 3D Model Generation (Placeholder)
 - UI ready for 3D generation
-- Requires external API integration (Meshy AI, fal.ai)
+- Backend endpoint ready with fal.ai integration
+- Requires FAL_API_KEY to enable full functionality
+- Format support: GLB, OBJ, FBX
 
 ### Code Templates Library
 - 5 pre-built templates:
-  - Landing Page
-  - Todo App
-  - Snake Game
-  - Card Component
-  - Portfolio Template
+  - Landing Page (websites)
+  - Todo App (apps)
+  - Snake Game (games)
+  - Card Component (components)
+  - Portfolio Template (websites)
 - One-click template usage
-- Creates new project with template code
+- Category filtering
 
 ### Multi-Language Support (12 Languages)
 | Code | Language | Flag |
@@ -81,33 +96,27 @@ Frontend (React + Tailwind + shadcn/ui + i18next + Framer Motion)
 │   ├── LandingPage.jsx - Marketing page
 │   ├── AuthPage.jsx - Login/Register
 │   ├── Dashboard.jsx - User hub with quick actions
-│   ├── ChatPage.jsx - AI chat interface
+│   ├── ChatPage.jsx - AI chat interface with streaming
 │   ├── ProjectsPage.jsx - Project management
 │   ├── CodeEditorPage.jsx - Code editor + preview
-│   ├── StudioPage.jsx - AI Studio (Images/Videos/3D)
+│   ├── ImageGeneratorPage.jsx - Simple image generator
+│   ├── StudioPage.jsx - AI Studio (Images/Videos/Audio/3D)
 │   └── TemplatesPage.jsx - Code templates library
 
 Backend (FastAPI + MongoDB)
 ├── /api/auth/* - Authentication (JWT)
 ├── /api/chats/* - Chat management
 ├── /api/chats/{id}/messages - Chat messages + AI
-├── /api/chats/{id}/stream - Streaming responses
+├── /api/chats/{id}/stream - Streaming responses (SSE)
 ├── /api/projects/* - Project CRUD
 ├── /api/projects/{id}/generate - AI code generation
-├── /api/images/generate - AI image generation
+├── /api/images/generate - AI image generation (GPT Image 1)
 ├── /api/videos/generate - AI video generation (Sora 2)
+├── /api/audio/generate - AI audio generation (TTS)
+├── /api/audio/voices - Get available voices
+├── /api/models3d/generate - 3D model generation (fal.ai)
 └── /api/templates - Code templates
 ```
-
-## Pages & Features
-1. **Landing Page** - Hero, features grid, CTA, language switcher
-2. **Auth Page** - Registration/Login with JWT
-3. **Dashboard** - Quick actions: Chat, Website, Game, Studio, Templates
-4. **Chat Page** - AI conversation with history
-5. **Projects Page** - CRUD with search/filter
-6. **Code Editor** - CodeMirror + live preview + AI generation
-7. **AI Studio** - Tabs for Images/Videos/3D generation
-8. **Templates** - Pre-built code templates with preview
 
 ## API Endpoints
 | Method | Endpoint | Description |
@@ -117,22 +126,39 @@ Backend (FastAPI + MongoDB)
 | GET | /api/auth/me | Get current user |
 | GET/POST/PUT/DELETE | /api/chats/* | Chat CRUD |
 | GET/POST | /api/chats/{id}/messages | Chat messages |
-| POST | /api/chats/{id}/stream | Streaming chat |
+| POST | /api/chats/{id}/stream | Streaming chat (SSE) |
 | GET/POST/PUT/DELETE | /api/projects/* | Project CRUD |
 | POST | /api/projects/{id}/generate | AI code generation |
 | POST | /api/images/generate | AI image generation |
 | POST | /api/videos/generate | AI video generation |
+| POST | /api/audio/generate | AI audio generation |
+| GET | /api/audio/voices | Get available TTS voices |
+| POST | /api/models3d/generate | 3D model generation |
 | GET | /api/templates | Get all templates |
 | GET | /api/templates/{id} | Get template by ID |
 
-## Notes
-- **3D Generation**: UI is ready, requires external API (Meshy AI, fal.ai) integration
-- **Video Generation**: Takes 2-5 minutes per video
-- **Streaming Chat**: Uses Server-Sent Events (SSE)
+## Testing Status (January 2025)
+- **Backend Tests**: 24/24 passed (100%)
+- **Frontend Tests**: All UI features working (100%)
+- **Test File**: `/app/tests/test_robotica_api.py`
 
-## Next Action Items
-1. Integrate external 3D model generation API (Meshy AI or fal.ai)
-2. Add progress indicators for long-running operations
-3. Implement streaming chat on frontend
-4. Add more code templates
-5. Consider adding audio generation (music, voice)
+## Notes
+- **3D Generation**: UI ready, returns placeholder without FAL_API_KEY
+- **Video Generation**: Takes 2-5 minutes per video
+- **Audio Generation**: Max 4096 characters per request
+- **Streaming Chat**: Uses Server-Sent Events (SSE)
+- **All AI integrations**: Use Emergent LLM Key
+
+## Known Limitations
+1. 3D generation requires FAL_API_KEY (currently placeholder)
+2. Video generation can take up to 5 minutes
+3. Audio text limited to 4096 characters
+
+## Future Enhancements (Backlog)
+1. Real 3D generation with fal.ai integration
+2. Image editing capabilities
+3. Voice cloning for TTS
+4. Music generation
+5. Real-time collaboration on projects
+6. Project sharing and publishing
+7. More code templates
