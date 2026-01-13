@@ -168,6 +168,13 @@ export default function Dashboard() {
               Explore
             </Button>
           </Link>
+
+          <Link to="/pricing">
+            <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
+              <CreditCard className="w-5 h-5" />
+              Pricing
+            </Button>
+          </Link>
         </nav>
 
         <div className="p-4 border-t border-[#27272a]">
