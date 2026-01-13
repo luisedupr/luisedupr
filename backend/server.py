@@ -37,6 +37,51 @@ JWT_ALGORITHM = "HS256"
 # LLM Config
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 
+# Stripe Config
+STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
+
+# Pricing Plans (similar to Emergent pricing)
+PRICING_PLANS = {
+    "free": {
+        "name": "Free",
+        "price": 0.0,
+        "credits": 50,
+        "features": [
+            "50 AI credits/month",
+            "Basic chat (GPT-4o-mini)",
+            "5 image generations",
+            "Community support"
+        ]
+    },
+    "pro": {
+        "name": "Pro",
+        "price": 20.0,
+        "credits": 1000,
+        "features": [
+            "1,000 AI credits/month",
+            "GPT-5.2 & Claude access",
+            "Unlimited image generation",
+            "Video generation (10/month)",
+            "Audio generation (TTS)",
+            "Priority support"
+        ]
+    },
+    "enterprise": {
+        "name": "Enterprise",
+        "price": 99.0,
+        "credits": 10000,
+        "features": [
+            "10,000 AI credits/month",
+            "All AI models included",
+            "Unlimited generations",
+            "3D model generation",
+            "API access",
+            "Dedicated support",
+            "Custom integrations"
+        ]
+    }
+}
+
 app = FastAPI(title="Robotica AI API")
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
