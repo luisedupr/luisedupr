@@ -280,8 +280,26 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Token inválido")
 
+# Admin emails with unlimited credits (add your email here)
+ADMIN_EMAILS = [
+    "admin@robotica-aitech.com",
+    "owner@robotica-aitech.com"
+]
+
 async def get_user_credits(user_id: str) -> dict:
     """Get user's current credits and subscription info"""
+    # Check if user is admin
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if user and (user.get("is_admin") or user.get("email") in ADMIN_EMAILS):
+        return {
+            "plan_id": "unlimited",
+            "plan_name": "Admin (Unlimited)",
+            "credits": 999999,
+            "credits_used": 0,
+            "credits_remaining": 999999,
+            "is_admin": True
+        }
+    
     subscription = await db.subscriptions.find_one({"user_id": user_id}, {"_id": 0})
     if not subscription:
         # Default free plan
@@ -299,6 +317,21 @@ async def get_user_credits(user_id: str) -> dict:
 
 async def consume_credits(user_id: str, action: str, details: dict = None) -> bool:
     """Consume credits for an action. Returns True if successful, raises error if insufficient."""
+    # Check if user is admin (unlimited credits)
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if user and (user.get("is_admin") or user.get("email") in ADMIN_EMAILS):
+        # Admin users don't consume credits, just record usage
+        usage_record = {
+            "id": str(uuid.uuid4()),
+            "user_id": user_id,
+            "action": action,
+            "credits_used": 0,  # Free for admin
+            "details": details or {},
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.usage_history.insert_one(usage_record)
+        return True
+    
     cost = CREDIT_COSTS.get(action, 1)
     credits_info = await get_user_credits(user_id)
     
