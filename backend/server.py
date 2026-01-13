@@ -507,6 +507,24 @@ async def clone_project(project_id: str, user: dict = Depends(get_current_user))
     # Increment clone count on original
     await db.projects.update_one({"id": project_id}, {"$inc": {"clone_count": 1}})
     
+    # Create notification for original project owner (if not cloning own project)
+    if original["user_id"] != user["id"]:
+        notification = {
+            "id": str(uuid.uuid4()),
+            "user_id": original["user_id"],
+            "type": "clone",
+            "message": f"{user['name']} clonó tu proyecto '{original['name']}'",
+            "data": {
+                "project_id": project_id,
+                "project_name": original["name"],
+                "cloner_name": user["name"],
+                "cloner_id": user["id"]
+            },
+            "read": False,
+            "created_at": now
+        }
+        await db.notifications.insert_one(notification)
+    
     return ProjectResponse(**{k: v for k, v in cloned_project.items() if k != "_id"})
 
 # ==================== CODE GENERATION ====================
