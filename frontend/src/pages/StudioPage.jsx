@@ -1,15 +1,16 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { 
-  Cpu, Image, Video, Box, Download, Loader2, ArrowLeft, Wand2, 
-  RefreshCw, LogOut, Sparkles, Play, Pause
+  Cpu, Image, Video, Box, Volume2, Download, Loader2, ArrowLeft, Wand2, 
+  RefreshCw, LogOut, Sparkles, Play, Pause, Square
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Label } from "../components/ui/label";
+import { Slider } from "../components/ui/slider";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { useAuth } from "../App";
 import { toast } from "sonner";
@@ -21,6 +22,7 @@ export default function StudioPage() {
   const { t } = useTranslation();
   const { user, token, logout } = useAuth();
   const videoRef = useRef(null);
+  const audioRef = useRef(null);
   
   // Image state
   const [imagePrompt, setImagePrompt] = useState("");
@@ -33,11 +35,30 @@ export default function StudioPage() {
   const [videoSize, setVideoSize] = useState("1280x720");
   const [generatingVideo, setGeneratingVideo] = useState(false);
   const [generatedVideo, setGeneratedVideo] = useState(null);
+  const [videoProgress, setVideoProgress] = useState(0);
   
   // 3D state
   const [model3dPrompt, setModel3dPrompt] = useState("");
   const [generating3d, setGenerating3d] = useState(false);
   const [generated3d, setGenerated3d] = useState(null);
+
+  // Audio state
+  const [audioText, setAudioText] = useState("");
+  const [audioVoice, setAudioVoice] = useState("alloy");
+  const [audioModel, setAudioModel] = useState("tts-1");
+  const [audioSpeed, setAudioSpeed] = useState([1.0]);
+  const [generatingAudio, setGeneratingAudio] = useState(false);
+  const [generatedAudio, setGeneratedAudio] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [voices, setVoices] = useState([]);
+
+  // Fetch available voices
+  useEffect(() => {
+    fetch(`${API}/audio/voices`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(res => res.json())
+      .then(data => setVoices(data.voices || []))
+      .catch(() => {});
+  }, [token]);
 
   // Generate Image
   const generateImage = async () => {
@@ -63,11 +84,18 @@ export default function StudioPage() {
     }
   };
 
-  // Generate Video
+  // Generate Video with progress simulation
   const generateVideo = async () => {
     if (!videoPrompt.trim()) return;
     setGeneratingVideo(true);
     setGeneratedVideo(null);
+    setVideoProgress(0);
+    
+    // Simulate progress (video gen takes 2-5 min)
+    const progressInterval = setInterval(() => {
+      setVideoProgress(prev => Math.min(prev + 1, 95));
+    }, 3000);
+    
     try {
       const res = await fetch(`${API}/videos/generate`, {
         method: "POST",
@@ -81,6 +109,7 @@ export default function StudioPage() {
       if (res.ok) {
         const data = await res.json();
         setGeneratedVideo(data.video_base64);
+        setVideoProgress(100);
         toast.success(t("videoGen.generated"));
       } else {
         throw new Error("Error generating video");
@@ -88,20 +117,78 @@ export default function StudioPage() {
     } catch (e) {
       toast.error(t("videoGen.error"));
     } finally {
+      clearInterval(progressInterval);
       setGeneratingVideo(false);
     }
   };
 
-  // Generate 3D (placeholder - would need external API)
+  // Generate 3D
   const generate3d = async () => {
     if (!model3dPrompt.trim()) return;
     setGenerating3d(true);
-    // Simulated 3D generation - would integrate with Meshy or fal.ai
-    setTimeout(() => {
-      setGenerated3d({ prompt: model3dPrompt, placeholder: true });
+    try {
+      const res = await fetch(`${API}/models3d/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ prompt: model3dPrompt, format: "glb" })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setGenerated3d(data);
+        toast.success(data.status === "placeholder" ? "3D preview ready" : t("model3d.generated"));
+      } else {
+        throw new Error("Error");
+      }
+    } catch (e) {
+      toast.error(t("model3d.error"));
+    } finally {
       setGenerating3d(false);
-      toast.success(t("model3d.generated"));
-    }, 3000);
+    }
+  };
+
+  // Generate Audio
+  const generateAudio = async () => {
+    if (!audioText.trim()) return;
+    if (audioText.length > 4096) {
+      toast.error("Text too long. Max 4096 characters.");
+      return;
+    }
+    setGeneratingAudio(true);
+    try {
+      const res = await fetch(`${API}/audio/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ 
+          text: audioText,
+          voice: audioVoice,
+          model: audioModel,
+          speed: audioSpeed[0]
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setGeneratedAudio(data.audio_base64);
+        toast.success("Audio generated successfully");
+      } else {
+        throw new Error("Error");
+      }
+    } catch (e) {
+      toast.error("Error generating audio");
+    } finally {
+      setGeneratingAudio(false);
+    }
+  };
+
+  // Audio playback controls
+  const togglePlayAudio = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
   };
 
   // Download functions
@@ -118,6 +205,14 @@ export default function StudioPage() {
     const link = document.createElement("a");
     link.href = `data:video/mp4;base64,${generatedVideo}`;
     link.download = `robotica-video-${Date.now()}.mp4`;
+    link.click();
+  };
+
+  const downloadAudio = () => {
+    if (!generatedAudio) return;
+    const link = document.createElement("a");
+    link.href = `data:audio/mp3;base64,${generatedAudio}`;
+    link.download = `robotica-audio-${Date.now()}.mp3`;
     link.click();
   };
 
@@ -177,17 +272,17 @@ export default function StudioPage() {
 
             <Tabs defaultValue="images" className="w-full">
               <TabsList className="glass border border-[#27272a] p-1 mb-8">
-                <TabsTrigger value="images" className="data-[state=active]:bg-pink-500/20 data-[state=active]:text-pink-400 px-6 py-3">
-                  <Image className="w-4 h-4 mr-2" />
-                  {t("studio.images")}
+                <TabsTrigger value="images" className="data-[state=active]:bg-pink-500/20 data-[state=active]:text-pink-400 px-4 py-3">
+                  <Image className="w-4 h-4 mr-2" />{t("studio.images")}
                 </TabsTrigger>
-                <TabsTrigger value="videos" className="data-[state=active]:bg-purple-500/20 data-[state=active]:text-purple-400 px-6 py-3">
-                  <Video className="w-4 h-4 mr-2" />
-                  {t("studio.videos")}
+                <TabsTrigger value="videos" className="data-[state=active]:bg-purple-500/20 data-[state=active]:text-purple-400 px-4 py-3">
+                  <Video className="w-4 h-4 mr-2" />{t("studio.videos")}
                 </TabsTrigger>
-                <TabsTrigger value="3d" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400 px-6 py-3">
-                  <Box className="w-4 h-4 mr-2" />
-                  {t("studio.models3d")}
+                <TabsTrigger value="audio" className="data-[state=active]:bg-green-500/20 data-[state=active]:text-green-400 px-4 py-3">
+                  <Volume2 className="w-4 h-4 mr-2" />Audio
+                </TabsTrigger>
+                <TabsTrigger value="3d" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400 px-4 py-3">
+                  <Box className="w-4 h-4 mr-2" />{t("studio.models3d")}
                 </TabsTrigger>
               </TabsList>
 
@@ -195,13 +290,7 @@ export default function StudioPage() {
               <TabsContent value="images">
                 <div className="glass rounded-2xl p-6 mb-6">
                   <Label className="text-gray-300 mb-2 block">{t("imageGen.promptPlaceholder")}</Label>
-                  <Textarea
-                    value={imagePrompt}
-                    onChange={(e) => setImagePrompt(e.target.value)}
-                    placeholder="A futuristic city at sunset with flying cars..."
-                    className="bg-[#1e1e24] border-[#27272a] text-white min-h-[100px] resize-none mb-4"
-                    data-testid="image-prompt"
-                  />
+                  <Textarea value={imagePrompt} onChange={(e) => setImagePrompt(e.target.value)} placeholder="A futuristic city at sunset with flying cars..." className="bg-[#1e1e24] border-[#27272a] text-white min-h-[100px] resize-none mb-4" data-testid="image-prompt" />
                   <Button onClick={generateImage} disabled={generatingImage || !imagePrompt.trim()} className="btn-primary w-full">
                     {generatingImage ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" />{t("imageGen.generating")}</> : <><Wand2 className="w-5 h-5 mr-2" />{t("imageGen.generate")}</>}
                   </Button>
@@ -222,20 +311,12 @@ export default function StudioPage() {
               <TabsContent value="videos">
                 <div className="glass rounded-2xl p-6 mb-6">
                   <Label className="text-gray-300 mb-2 block">{t("videoGen.promptPlaceholder")}</Label>
-                  <Textarea
-                    value={videoPrompt}
-                    onChange={(e) => setVideoPrompt(e.target.value)}
-                    placeholder="A cat playing piano in a jazz club..."
-                    className="bg-[#1e1e24] border-[#27272a] text-white min-h-[100px] resize-none mb-4"
-                    data-testid="video-prompt"
-                  />
+                  <Textarea value={videoPrompt} onChange={(e) => setVideoPrompt(e.target.value)} placeholder="A cat playing piano in a jazz club..." className="bg-[#1e1e24] border-[#27272a] text-white min-h-[100px] resize-none mb-4" data-testid="video-prompt" />
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
                       <Label className="text-gray-400 text-sm mb-2 block">{t("videoGen.duration")}</Label>
                       <Select value={videoDuration} onValueChange={setVideoDuration}>
-                        <SelectTrigger className="bg-[#1e1e24] border-[#27272a] text-white">
-                          <SelectValue />
-                        </SelectTrigger>
+                        <SelectTrigger className="bg-[#1e1e24] border-[#27272a] text-white"><SelectValue /></SelectTrigger>
                         <SelectContent className="bg-[#1e1e24] border-[#27272a]">
                           <SelectItem value="4" className="text-white">4 {t("videoGen.seconds")}</SelectItem>
                           <SelectItem value="8" className="text-white">8 {t("videoGen.seconds")}</SelectItem>
@@ -246,9 +327,7 @@ export default function StudioPage() {
                     <div>
                       <Label className="text-gray-400 text-sm mb-2 block">{t("videoGen.size")}</Label>
                       <Select value={videoSize} onValueChange={setVideoSize}>
-                        <SelectTrigger className="bg-[#1e1e24] border-[#27272a] text-white">
-                          <SelectValue />
-                        </SelectTrigger>
+                        <SelectTrigger className="bg-[#1e1e24] border-[#27272a] text-white"><SelectValue /></SelectTrigger>
                         <SelectContent className="bg-[#1e1e24] border-[#27272a]">
                           <SelectItem value="1280x720" className="text-white">1280x720 (HD)</SelectItem>
                           <SelectItem value="1792x1024" className="text-white">1792x1024 (Wide)</SelectItem>
@@ -261,10 +340,19 @@ export default function StudioPage() {
                   <Button onClick={generateVideo} disabled={generatingVideo || !videoPrompt.trim()} className="btn-primary w-full">
                     {generatingVideo ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" />{t("videoGen.generating")}</> : <><Wand2 className="w-5 h-5 mr-2" />{t("videoGen.generate")}</>}
                   </Button>
-                  {generatingVideo && (
-                    <p className="text-center text-gray-400 text-sm mt-4">Video generation may take 2-5 minutes...</p>
-                  )}
                 </div>
+                {generatingVideo && (
+                  <div className="glass rounded-2xl p-6 mb-6">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-gray-400 text-sm">Generating video...</span>
+                      <span className="text-purple-400 font-mono">{videoProgress}%</span>
+                    </div>
+                    <div className="h-2 bg-[#1e1e24] rounded-full overflow-hidden">
+                      <div className="h-full bg-purple-500 transition-all duration-300" style={{ width: `${videoProgress}%` }}></div>
+                    </div>
+                    <p className="text-gray-500 text-xs mt-2 text-center">This may take 2-5 minutes. Please wait...</p>
+                  </div>
+                )}
                 {generatedVideo && (
                   <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass rounded-2xl overflow-hidden">
                     <video ref={videoRef} src={`data:video/mp4;base64,${generatedVideo}`} controls className="w-full h-auto" />
@@ -275,17 +363,75 @@ export default function StudioPage() {
                 )}
               </TabsContent>
 
+              {/* Audio Tab */}
+              <TabsContent value="audio">
+                <div className="glass rounded-2xl p-6 mb-6">
+                  <Label className="text-gray-300 mb-2 block">Enter text to convert to speech (max 4096 characters)</Label>
+                  <Textarea value={audioText} onChange={(e) => setAudioText(e.target.value)} placeholder="Enter text to convert to speech..." className="bg-[#1e1e24] border-[#27272a] text-white min-h-[120px] resize-none mb-4" data-testid="audio-text" maxLength={4096} />
+                  <p className="text-right text-gray-500 text-xs mb-4">{audioText.length}/4096</p>
+                  
+                  <div className="grid grid-cols-3 gap-4 mb-4">
+                    <div>
+                      <Label className="text-gray-400 text-sm mb-2 block">Voice</Label>
+                      <Select value={audioVoice} onValueChange={setAudioVoice}>
+                        <SelectTrigger className="bg-[#1e1e24] border-[#27272a] text-white"><SelectValue /></SelectTrigger>
+                        <SelectContent className="bg-[#1e1e24] border-[#27272a]">
+                          {(voices.length > 0 ? voices : [
+                            { id: "alloy", name: "Alloy" },
+                            { id: "nova", name: "Nova" },
+                            { id: "shimmer", name: "Shimmer" },
+                            { id: "echo", name: "Echo" },
+                            { id: "fable", name: "Fable" },
+                            { id: "onyx", name: "Onyx" }
+                          ]).map(v => (
+                            <SelectItem key={v.id} value={v.id} className="text-white">{v.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-gray-400 text-sm mb-2 block">Quality</Label>
+                      <Select value={audioModel} onValueChange={setAudioModel}>
+                        <SelectTrigger className="bg-[#1e1e24] border-[#27272a] text-white"><SelectValue /></SelectTrigger>
+                        <SelectContent className="bg-[#1e1e24] border-[#27272a]">
+                          <SelectItem value="tts-1" className="text-white">Standard (Fast)</SelectItem>
+                          <SelectItem value="tts-1-hd" className="text-white">HD Quality</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-gray-400 text-sm mb-2 block">Speed: {audioSpeed[0]}x</Label>
+                      <Slider value={audioSpeed} onValueChange={setAudioSpeed} min={0.25} max={4} step={0.25} className="mt-3" />
+                    </div>
+                  </div>
+                  
+                  <Button onClick={generateAudio} disabled={generatingAudio || !audioText.trim()} className="btn-primary w-full">
+                    {generatingAudio ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" />Generating...</> : <><Wand2 className="w-5 h-5 mr-2" />Generate Audio</>}
+                  </Button>
+                </div>
+                
+                {generatedAudio && (
+                  <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass rounded-2xl p-6">
+                    <audio ref={audioRef} src={`data:audio/mp3;base64,${generatedAudio}`} onEnded={() => setIsPlaying(false)} className="hidden" />
+                    <div className="flex items-center justify-center gap-4 mb-4">
+                      <Button onClick={togglePlayAudio} className={`w-16 h-16 rounded-full ${isPlaying ? 'bg-red-500' : 'bg-green-500'}`}>
+                        {isPlaying ? <Square className="w-6 h-6" /> : <Play className="w-6 h-6 ml-1" />}
+                      </Button>
+                    </div>
+                    <div className="flex justify-center">
+                      <Button onClick={downloadAudio} variant="outline" className="btn-secondary">
+                        <Download className="w-5 h-5 mr-2" />Download MP3
+                      </Button>
+                    </div>
+                  </motion.div>
+                )}
+              </TabsContent>
+
               {/* 3D Tab */}
               <TabsContent value="3d">
                 <div className="glass rounded-2xl p-6 mb-6">
                   <Label className="text-gray-300 mb-2 block">{t("model3d.promptPlaceholder")}</Label>
-                  <Textarea
-                    value={model3dPrompt}
-                    onChange={(e) => setModel3dPrompt(e.target.value)}
-                    placeholder="A medieval castle with towers and a moat..."
-                    className="bg-[#1e1e24] border-[#27272a] text-white min-h-[100px] resize-none mb-4"
-                    data-testid="3d-prompt"
-                  />
+                  <Textarea value={model3dPrompt} onChange={(e) => setModel3dPrompt(e.target.value)} placeholder="A medieval castle with towers and a moat..." className="bg-[#1e1e24] border-[#27272a] text-white min-h-[100px] resize-none mb-4" data-testid="3d-prompt" />
                   <Button onClick={generate3d} disabled={generating3d || !model3dPrompt.trim()} className="btn-primary w-full">
                     {generating3d ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" />{t("model3d.generating")}</> : <><Wand2 className="w-5 h-5 mr-2" />{t("model3d.generate")}</>}
                   </Button>
@@ -295,9 +441,17 @@ export default function StudioPage() {
                     <div className="w-32 h-32 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center mx-auto mb-6">
                       <Box className="w-16 h-16 text-blue-400" />
                     </div>
-                    <h3 className="text-xl font-semibold text-white mb-2">3D Model Generated!</h3>
+                    <h3 className="text-xl font-semibold text-white mb-2">
+                      {generated3d.status === "placeholder" ? "3D Preview Ready" : "3D Model Generated!"}
+                    </h3>
                     <p className="text-gray-400 mb-4">"{generated3d.prompt}"</p>
-                    <p className="text-sm text-gray-500">Note: Full 3D generation requires external API integration (Meshy AI, fal.ai, etc.)</p>
+                    {generated3d.status === "placeholder" ? (
+                      <p className="text-sm text-yellow-400">Add FAL_API_KEY to enable full 3D generation with fal.ai</p>
+                    ) : generated3d.model_url && (
+                      <Button onClick={() => window.open(generated3d.model_url, '_blank')} className="btn-primary">
+                        <Download className="w-5 h-5 mr-2" />Download 3D Model
+                      </Button>
+                    )}
                   </motion.div>
                 )}
               </TabsContent>
