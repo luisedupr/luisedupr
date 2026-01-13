@@ -323,6 +323,54 @@ class RoboticaAPITester:
             print(f"   ✓ Generated CSS: {response.get('css_code', '')[:100]}...")
             print(f"   ✓ Generated JS: {response.get('js_code', '')[:100]}...")
 
+    def test_image_generation(self):
+        """Test AI image generation functionality"""
+        print("\n" + "="*50)
+        print("TESTING AI IMAGE GENERATION")
+        print("="*50)
+        
+        if not self.token:
+            print("❌ Skipping image generation tests - no auth token")
+            return
+        
+        # Test AI image generation
+        image_data = {
+            "prompt": "A beautiful sunset over mountains with vibrant colors",
+            "style": "natural"
+        }
+        
+        print("   🎨 Testing AI image generation (this may take 30-60 seconds)...")
+        success, response = self.run_test(
+            "AI Image Generation",
+            "POST",
+            "images/generate",
+            200,
+            data=image_data
+        )
+        
+        if success:
+            if 'image_base64' in response:
+                image_size = len(response['image_base64'])
+                print(f"   ✓ Image generated successfully (base64 size: {image_size} chars)")
+                print(f"   ✓ Prompt used: {response.get('prompt', 'N/A')}")
+            else:
+                print("   ⚠️ Response received but no image_base64 field found")
+        
+        # Test image generation with different style
+        image_data_artistic = {
+            "prompt": "A robot working on a computer, digital art style",
+            "style": "artistic"
+        }
+        
+        print("   🎨 Testing AI image generation with artistic style...")
+        success, response = self.run_test(
+            "AI Image Generation (Artistic Style)",
+            "POST",
+            "images/generate",
+            200,
+            data=image_data_artistic
+        )
+
     def test_cleanup(self):
         """Clean up test data"""
         print("\n" + "="*50)
