@@ -432,6 +432,7 @@ def main():
         tester.test_message_functionality()
         tester.test_project_functionality()
         tester.test_ai_code_generation()
+        tester.test_image_generation()  # New image generation tests
         tester.test_cleanup()
         
         # Print summary
