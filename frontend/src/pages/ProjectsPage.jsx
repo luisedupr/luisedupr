@@ -16,6 +16,7 @@ import {
 } from "../components/ui/select";
 import { Textarea } from "../components/ui/textarea";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { NotificationBell } from "../components/NotificationBell";
 import { useAuth } from "../App";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
