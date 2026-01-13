@@ -843,6 +843,9 @@ async def stream_message(chat_id: str, data: StreamMessageRequest, user: dict = 
     if not chat:
         raise HTTPException(status_code=404, detail="Chat not found")
     
+    # Check and consume credits for chat
+    await consume_credits(user["id"], "chat_message", {"chat_id": chat_id})
+    
     # Save user message
     user_msg_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
