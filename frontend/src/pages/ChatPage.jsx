@@ -1,12 +1,15 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { 
   Cpu, MessageSquare, Send, Plus, Trash2, ArrowLeft,
-  Loader2, Bot, User, Copy, Check, Code, LogOut
+  Loader2, Bot, User, Copy, Check, LogOut
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
 import { ScrollArea } from "../components/ui/scroll-area";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { useAuth } from "../App";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -45,7 +48,9 @@ const renderMarkdown = (text) => {
   return html;
 };
 
-export default function ChatPage({ user, token, logout }) {
+export default function ChatPage() {
+  const { t } = useTranslation();
+  const { user, token, logout } = useAuth();
   const { chatId } = useParams();
   const navigate = useNavigate();
   const [chats, setChats] = useState([]);
@@ -236,7 +241,7 @@ export default function ChatPage({ user, token, logout }) {
         <div className="p-4 border-b border-[#27272a]">
           <Link to="/dashboard" className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-4">
             <ArrowLeft className="w-4 h-4" />
-            Dashboard
+            {t("chat.dashboard")}
           </Link>
           <Button 
             onClick={createNewChat}
@@ -244,7 +249,7 @@ export default function ChatPage({ user, token, logout }) {
             data-testid="new-chat-sidebar-btn"
           >
             <Plus className="w-4 h-4" />
-            Nuevo Chat
+            {t("chat.newChat")}
           </Button>
         </div>
 
@@ -277,14 +282,15 @@ export default function ChatPage({ user, token, logout }) {
         </ScrollArea>
 
         <div className="p-4 border-t border-[#27272a]">
+          <LanguageSwitcher variant="compact" />
           <Button 
             variant="ghost" 
             onClick={logout}
-            className="w-full justify-start gap-2 text-gray-400 hover:text-red-400 hover:bg-red-500/10"
+            className="w-full justify-start gap-2 text-gray-400 hover:text-red-400 hover:bg-red-500/10 mt-2"
             data-testid="chat-logout-btn"
           >
             <LogOut className="w-4 h-4" />
-            Cerrar Sesión
+            {t("dashboard.logout")}
           </Button>
         </div>
       </aside>
@@ -317,11 +323,10 @@ export default function ChatPage({ user, token, logout }) {
                   <Bot className="w-10 h-10 text-white" />
                 </div>
                 <h2 className="text-2xl font-bold text-white mb-3 font-['Outfit']">
-                  ¿En qué puedo ayudarte?
+                  {t("chat.howCanIHelp")}
                 </h2>
                 <p className="text-gray-400 max-w-md mx-auto">
-                  Soy Robotica AI, tu asistente de inteligencia artificial. 
-                  Puedo ayudarte con programación, crear código, resolver dudas y mucho más.
+                  {t("chat.aiIntro")}
                 </p>
               </motion.div>
             )}
@@ -366,9 +371,9 @@ export default function ChatPage({ user, token, logout }) {
                         className="mt-2 text-gray-500 hover:text-gray-300 text-xs flex items-center gap-1 transition-colors"
                       >
                         {copiedId === msg.id ? (
-                          <><Check className="w-3 h-3" /> Copiado</>
+                          <><Check className="w-3 h-3" /> {t("chat.copied")}</>
                         ) : (
-                          <><Copy className="w-3 h-3" /> Copiar</>
+                          <><Copy className="w-3 h-3" /> {t("chat.copy")}</>
                         )}
                       </button>
                     )}
@@ -415,7 +420,7 @@ export default function ChatPage({ user, token, logout }) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Escribe tu mensaje..."
+                placeholder={t("chat.typePlaceholder")}
                 className="flex-1 bg-transparent border-0 resize-none text-white placeholder:text-gray-500 focus-visible:ring-0 min-h-[50px] max-h-[200px]"
                 rows={1}
                 data-testid="chat-input"
@@ -434,7 +439,7 @@ export default function ChatPage({ user, token, logout }) {
               </Button>
             </div>
             <p className="text-center text-gray-500 text-xs mt-2">
-              Robotica AI puede cometer errores. Verifica la información importante.
+              {t("chat.disclaimer")}
             </p>
           </div>
         </div>
