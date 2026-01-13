@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { NotificationBell } from "../components/NotificationBell";
 import { useAuth } from "../App";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
