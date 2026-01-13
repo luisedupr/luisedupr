@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { 
   Cpu, Code, Globe, Gamepad2, Smartphone, Plus, Trash2, 
-  ArrowLeft, Folder, Clock, Search, LogOut
+  ArrowLeft, Folder, Clock, Search, LogOut, Share2, Lock
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
