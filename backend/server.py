@@ -223,6 +223,39 @@ class UserSubscription(BaseModel):
     credits_used: int
     expires_at: Optional[str] = None
 
+class FavoriteItem(BaseModel):
+    id: str
+    user_id: str
+    type: str  # image, video, audio, project
+    content_url: Optional[str] = None
+    content_data: Optional[dict] = None
+    title: str
+    created_at: str
+
+class UsageRecord(BaseModel):
+    id: str
+    user_id: str
+    action: str  # chat, image, video, audio, 3d, code
+    credits_used: int
+    details: Optional[dict] = None
+    created_at: str
+
+class ReferralInfo(BaseModel):
+    referral_code: str
+    referrals_count: int
+    credits_earned: int
+    referral_link: str
+
+class UserProfile(BaseModel):
+    id: str
+    name: str
+    email: str
+    avatar_url: Optional[str] = None
+    bio: Optional[str] = None
+    referral_code: str
+    created_at: str
+    subscription: Optional[UserSubscription] = None
+
 # ==================== AUTH HELPERS ====================
 
 def hash_password(password: str) -> str:
