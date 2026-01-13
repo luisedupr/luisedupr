@@ -1,16 +1,21 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { 
   Cpu, MessageSquare, Code, Plus, LogOut, ChevronRight, 
-  Trash2, Folder, Clock, Sparkles 
+  Trash2, Folder, Clock, Sparkles, Image 
 } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { useAuth } from "../App";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-export default function Dashboard({ user, token, logout }) {
+export default function Dashboard() {
+  const { t } = useTranslation();
+  const { user, token, logout } = useAuth();
   const navigate = useNavigate();
   const [chats, setChats] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -44,7 +49,7 @@ export default function Dashboard({ user, token, logout }) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ title: "Nuevo chat" })
+        body: JSON.stringify({ title: "New chat" })
       });
       
       if (res.ok) {
@@ -52,7 +57,7 @@ export default function Dashboard({ user, token, logout }) {
         navigate(`/chat/${chat.id}`);
       }
     } catch (e) {
-      toast.error("Error al crear chat");
+      toast.error("Error creating chat");
     }
   };
 
@@ -66,9 +71,9 @@ export default function Dashboard({ user, token, logout }) {
         headers: { Authorization: `Bearer ${token}` }
       });
       setChats(chats.filter(c => c.id !== chatId));
-      toast.success("Chat eliminado");
+      toast.success(t("dashboard.chatDeleted"));
     } catch (e) {
-      toast.error("Error al eliminar");
+      toast.error("Error");
     }
   };
 
@@ -82,15 +87,15 @@ export default function Dashboard({ user, token, logout }) {
         headers: { Authorization: `Bearer ${token}` }
       });
       setProjects(projects.filter(p => p.id !== projectId));
-      toast.success("Proyecto eliminado");
+      toast.success(t("dashboard.projectDeleted"));
     } catch (e) {
-      toast.error("Error al eliminar");
+      toast.error("Error");
     }
   };
 
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('es-ES', { 
+    return date.toLocaleDateString(undefined, { 
       day: 'numeric', 
       month: 'short',
       hour: '2-digit',
@@ -118,26 +123,34 @@ export default function Dashboard({ user, token, logout }) {
             data-testid="new-chat-btn"
           >
             <Plus className="w-5 h-5" />
-            Nuevo Chat
+            {t("dashboard.newChat")}
           </Button>
 
           <Link to="/chat">
             <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
               <MessageSquare className="w-5 h-5" />
-              Chat IA
+              {t("dashboard.chatAI")}
             </Button>
           </Link>
 
           <Link to="/projects">
             <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
               <Code className="w-5 h-5" />
-              Mis Proyectos
+              {t("dashboard.myProjects")}
+            </Button>
+          </Link>
+
+          <Link to="/images">
+            <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
+              <Image className="w-5 h-5" />
+              {t("imageGen.title")}
             </Button>
           </Link>
         </nav>
 
         <div className="p-4 border-t border-[#27272a]">
-          <div className="flex items-center gap-3 mb-4">
+          <LanguageSwitcher variant="compact" />
+          <div className="flex items-center gap-3 my-4">
             <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
               <span className="text-purple-400 font-medium">
                 {user?.name?.charAt(0).toUpperCase()}
@@ -155,7 +168,7 @@ export default function Dashboard({ user, token, logout }) {
             data-testid="logout-btn"
           >
             <LogOut className="w-4 h-4" />
-            Cerrar Sesión
+            {t("dashboard.logout")}
           </Button>
         </div>
       </aside>
@@ -168,12 +181,12 @@ export default function Dashboard({ user, token, logout }) {
             animate={{ opacity: 1, y: 0 }}
           >
             <h1 className="text-3xl font-bold text-white mb-2 font-['Outfit']">
-              ¡Hola, {user?.name}!
+              {t("dashboard.hello")}, {user?.name}!
             </h1>
-            <p className="text-gray-400 mb-8">¿Qué vas a crear hoy?</p>
+            <p className="text-gray-400 mb-8">{t("dashboard.whatCreate")}</p>
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-12">
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -184,8 +197,8 @@ export default function Dashboard({ user, token, logout }) {
                 <div className="w-12 h-12 rounded-lg bg-purple-500/10 flex items-center justify-center mb-4 group-hover:bg-purple-500/20 transition-colors">
                   <MessageSquare className="w-6 h-6 text-purple-400" />
                 </div>
-                <h3 className="text-white font-semibold mb-1">Nuevo Chat</h3>
-                <p className="text-gray-500 text-sm">Conversa con la IA</p>
+                <h3 className="text-white font-semibold mb-1">{t("dashboard.newChat")}</h3>
+                <p className="text-gray-500 text-sm">{t("dashboard.newChatDesc")}</p>
               </motion.button>
 
               <Link to="/projects?create=website">
@@ -198,8 +211,8 @@ export default function Dashboard({ user, token, logout }) {
                   <div className="w-12 h-12 rounded-lg bg-green-500/10 flex items-center justify-center mb-4 group-hover:bg-green-500/20 transition-colors">
                     <Folder className="w-6 h-6 text-green-400" />
                   </div>
-                  <h3 className="text-white font-semibold mb-1">Crear Sitio Web</h3>
-                  <p className="text-gray-500 text-sm">HTML, CSS, JavaScript</p>
+                  <h3 className="text-white font-semibold mb-1">{t("dashboard.createWebsite")}</h3>
+                  <p className="text-gray-500 text-sm">{t("dashboard.websiteDesc")}</p>
                 </motion.div>
               </Link>
 
@@ -213,8 +226,23 @@ export default function Dashboard({ user, token, logout }) {
                   <div className="w-12 h-12 rounded-lg bg-yellow-500/10 flex items-center justify-center mb-4 group-hover:bg-yellow-500/20 transition-colors">
                     <Sparkles className="w-6 h-6 text-yellow-400" />
                   </div>
-                  <h3 className="text-white font-semibold mb-1">Crear Juego</h3>
-                  <p className="text-gray-500 text-sm">Canvas y JavaScript</p>
+                  <h3 className="text-white font-semibold mb-1">{t("dashboard.createGame")}</h3>
+                  <p className="text-gray-500 text-sm">{t("dashboard.gameDesc")}</p>
+                </motion.div>
+              </Link>
+
+              <Link to="/images">
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="glass rounded-xl p-6 text-left hover:border-pink-500/30 transition-colors group h-full"
+                  data-testid="quick-image-btn"
+                >
+                  <div className="w-12 h-12 rounded-lg bg-pink-500/10 flex items-center justify-center mb-4 group-hover:bg-pink-500/20 transition-colors">
+                    <Image className="w-6 h-6 text-pink-400" />
+                  </div>
+                  <h3 className="text-white font-semibold mb-1">{t("imageGen.title")}</h3>
+                  <p className="text-gray-500 text-sm">GPT Image 1</p>
                 </motion.div>
               </Link>
             </div>
@@ -222,9 +250,9 @@ export default function Dashboard({ user, token, logout }) {
             {/* Recent Chats */}
             <section className="mb-12">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-semibold text-white font-['Outfit']">Chats Recientes</h2>
+                <h2 className="text-xl font-semibold text-white font-['Outfit']">{t("dashboard.recentChats")}</h2>
                 <Link to="/chat" className="text-purple-400 hover:text-purple-300 text-sm flex items-center gap-1">
-                  Ver todos <ChevronRight className="w-4 h-4" />
+                  {t("dashboard.viewAll")} <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
 
@@ -239,9 +267,9 @@ export default function Dashboard({ user, token, logout }) {
               ) : chats.length === 0 ? (
                 <div className="glass rounded-xl p-8 text-center">
                   <MessageSquare className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                  <p className="text-gray-400">No tienes chats aún</p>
+                  <p className="text-gray-400">{t("dashboard.noChats")}</p>
                   <Button onClick={createNewChat} className="btn-primary mt-4">
-                    Crear primer chat
+                    {t("dashboard.createFirst")}
                   </Button>
                 </div>
               ) : (
@@ -287,9 +315,9 @@ export default function Dashboard({ user, token, logout }) {
             {/* Recent Projects */}
             <section>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-semibold text-white font-['Outfit']">Proyectos Recientes</h2>
+                <h2 className="text-xl font-semibold text-white font-['Outfit']">{t("dashboard.recentProjects")}</h2>
                 <Link to="/projects" className="text-purple-400 hover:text-purple-300 text-sm flex items-center gap-1">
-                  Ver todos <ChevronRight className="w-4 h-4" />
+                  {t("dashboard.viewAll")} <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
 
@@ -304,9 +332,9 @@ export default function Dashboard({ user, token, logout }) {
               ) : projects.length === 0 ? (
                 <div className="glass rounded-xl p-8 text-center">
                   <Code className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                  <p className="text-gray-400">No tienes proyectos aún</p>
+                  <p className="text-gray-400">{t("dashboard.noProjects")}</p>
                   <Link to="/projects">
-                    <Button className="btn-primary mt-4">Crear proyecto</Button>
+                    <Button className="btn-primary mt-4">{t("dashboard.createFirst")}</Button>
                   </Link>
                 </div>
               ) : (
