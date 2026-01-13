@@ -319,16 +319,33 @@ export default function ProjectsPage() {
                         data-testid={`project-card-${project.id}`}
                       >
                         <div className="flex items-start justify-between mb-4">
-                          <div className={`w-12 h-12 rounded-lg bg-${typeInfo.color}-500/10 flex items-center justify-center`}>
-                            <typeInfo.icon className={`w-6 h-6 text-${typeInfo.color}-400`} />
+                          <div className="flex items-center gap-2">
+                            <div className={`w-12 h-12 rounded-lg bg-${typeInfo.color}-500/10 flex items-center justify-center`}>
+                              <typeInfo.icon className={`w-6 h-6 text-${typeInfo.color}-400`} />
+                            </div>
+                            {project.is_public && (
+                              <span className="px-2 py-0.5 bg-green-500/20 text-green-400 text-xs rounded-full">
+                                Public
+                              </span>
+                            )}
                           </div>
-                          <button
-                            onClick={(e) => deleteProject(project.id, e)}
-                            className="p-2 text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
-                            data-testid={`delete-project-${project.id}`}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button
+                              onClick={(e) => togglePublish(project.id, e)}
+                              className={`p-2 ${project.is_public ? 'text-green-400 hover:text-gray-400' : 'text-gray-500 hover:text-green-400'}`}
+                              title={project.is_public ? "Hacer privado" : "Publicar"}
+                              data-testid={`publish-project-${project.id}`}
+                            >
+                              {project.is_public ? <Lock className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+                            </button>
+                            <button
+                              onClick={(e) => deleteProject(project.id, e)}
+                              className="p-2 text-gray-500 hover:text-red-400"
+                              data-testid={`delete-project-${project.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
                         
                         <h3 className="text-white font-semibold mb-1 truncate">{project.name}</h3>
