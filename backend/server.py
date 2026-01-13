@@ -351,20 +351,45 @@ def generate_referral_code(user_id: str) -> str:
 # ==================== AUTH ENDPOINTS ====================
 
 @api_router.post("/auth/register", response_model=TokenResponse)
-async def register(data: UserCreate):
+async def register(data: UserCreate, referral_code: Optional[str] = None):
     existing = await db.users.find_one({"email": data.email})
     if existing:
         raise HTTPException(status_code=400, detail="Email ya registrado")
     
     user_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
+    user_referral_code = generate_referral_code(user_id)
+    
     user_doc = {
         "id": user_id,
         "email": data.email,
         "password": hash_password(data.password),
         "name": data.name,
+        "referral_code": user_referral_code,
+        "referred_by": None,
+        "avatar_url": None,
+        "bio": None,
         "created_at": now
     }
+    
+    # Check if referred by someone
+    if referral_code:
+        referrer = await db.users.find_one({"referral_code": referral_code})
+        if referrer:
+            user_doc["referred_by"] = referrer["id"]
+            # Give bonus credits to referrer (25 credits)
+            await db.subscriptions.update_one(
+                {"user_id": referrer["id"]},
+                {"$inc": {"credits": 25}},
+                upsert=True
+            )
+            # Give bonus credits to new user (10 credits)
+            await db.subscriptions.update_one(
+                {"user_id": user_id},
+                {"$set": {"plan_id": "free", "plan_name": "Free", "credits": 60, "credits_used": 0}},
+                upsert=True
+            )
+    
     await db.users.insert_one(user_doc)
     
     token = create_token(user_id)
