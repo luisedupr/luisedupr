@@ -33,6 +33,12 @@ export default function LandingPage({ user }) {
             <span className="text-xl font-bold text-white font-['Outfit']">Robotica AI</span>
           </Link>
           <div className="flex items-center gap-3">
+            <Link to="/explore">
+              <Button variant="ghost" className="text-gray-300 hover:text-white" data-testid="explore-link">
+                <Users className="w-4 h-4 mr-2" />
+                Explore
+              </Button>
+            </Link>
             <LanguageSwitcher variant="compact" />
             {user ? (
               <Link to="/dashboard">
