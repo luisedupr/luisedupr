@@ -172,6 +172,7 @@ function AppContent() {
             } 
           />
           <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/pricing" element={<PricingPage />} />
         </Routes>
       </BrowserRouter>
     </>
