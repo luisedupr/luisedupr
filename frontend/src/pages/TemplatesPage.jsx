@@ -50,7 +50,7 @@ export default function TemplatesPage() {
     }
   };
 
-  const useTemplate = async (template) => {
+  const handleUseTemplate = async (template) => {
     try {
       const res = await fetch(`${API}/projects`, {
         method: "POST",
@@ -217,7 +217,7 @@ export default function TemplatesPage() {
                           title={template.name}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#121217] to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
-                          <Button onClick={() => useTemplate(template)} size="sm" className="btn-primary">
+                          <Button onClick={() => handleUseTemplate(template)} size="sm" className="btn-primary">
                             <Play className="w-4 h-4 mr-2" />
                             {t("templates.use")}
                           </Button>
