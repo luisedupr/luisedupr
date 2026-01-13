@@ -1,0 +1,113 @@
+{
+  "brand_identity": {
+    "name": "Robotica AI",
+    "archetype": "Electric & Neon",
+    "emotional_tone": "Futuristic, Powerful, Precise, Limitless",
+    "mission": "Empower creators to build the future with AI-driven code generation."
+  },
+  "typography": {
+    "headings": {
+      "family": "Outfit, sans-serif",
+      "weights": ["300", "500", "700"],
+      "usage": "Use for all major headings (H1-H3). Tracking tight (-0.02em) for large text."
+    },
+    "body": {
+      "family": "Manrope, sans-serif",
+      "weights": ["400", "500"],
+      "usage": "Use for UI text, paragraphs, and labels. High legibility."
+    },
+    "code": {
+      "family": "JetBrains Mono, monospace",
+      "weights": ["400"],
+      "usage": "Use for code editors, snippets, and terminal outputs."
+    },
+    "import_statement": "@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Manrope:wght@400;500&family=Outfit:wght@300;500;700&display=swap');"
+  },
+  "colors": {
+    "palette": {
+      "background": "#050505",
+      "foreground": "#e2e8f0",
+      "primary": "#8b5cf6",
+      "primary_foreground": "#ffffff",
+      "secondary": "#121217",
+      "secondary_foreground": "#94a3b8",
+      "accent": "#22c55e",
+      "accent_foreground": "#000000",
+      "muted": "#1e1e24",
+      "muted_foreground": "#64748b",
+      "border": "#27272a",
+      "input": "#27272a",
+      "ring": "#8b5cf6"
+    },
+    "gradients": {
+      "hero_glow": "radial-gradient(circle at center, rgba(139, 92, 246, 0.15) 0%, rgba(5, 5, 5, 0) 70%)",
+      "border_beam": "linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.5), transparent)"
+    }
+  },
+  "layout_strategy": {
+    "marketing": {
+      "grid": "Mode A: Tetris Grid",
+      "spacing": "Generous (p-12 to p-32)",
+      "container": "max-w-7xl mx-auto"
+    },
+    "app": {
+      "grid": "Mode B: Control Room Grid",
+      "spacing": "Tight (p-4 to p-6)",
+      "structure": "Sidebar (collapsed/expanded) + Main Content + Floating Panels"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_rgba(139,92,246,0.5)] transition-all duration-300 rounded-md px-6 py-3 font-medium",
+      "secondary": "bg-secondary text-secondary-foreground border border-border hover:border-primary/50 hover:text-primary transition-all duration-300 rounded-md px-6 py-3"
+    },
+    "cards": {
+      "style": "Glassmorphism",
+      "classes": "bg-secondary/40 backdrop-blur-xl border border-white/5 shadow-xl rounded-xl"
+    },
+    "inputs": {
+      "style": "Minimalist",
+      "classes": "bg-secondary/50 border-border focus:border-primary focus:ring-1 focus:ring-primary/50 rounded-md h-11"
+    }
+  },
+  "visual_enhancers": {
+    "textures": "Add a subtle noise texture overlay (opacity 0.03) to the background to prevent banding and add grit.",
+    "glows": "Use colored shadows (shadow-purple-500/20) instead of black shadows for active elements.",
+    "borders": "Use 1px borders with low opacity (white/10) for structure."
+  },
+  "image_urls": {
+    "hero_background": "https://placehold.co/1920x1080/050505/8b5cf6?text=Futuristic+AI+Interface+Glow",
+    "feature_code": "https://placehold.co/800x600/121217/22c55e?text=Code+Generation+Preview",
+    "feature_chat": "https://placehold.co/800x600/121217/8b5cf6?text=AI+Chat+Interface",
+    "avatar_1": "https://placehold.co/100x100/27272a/e2e8f0?text=User+1",
+    "avatar_2": "https://placehold.co/100x100/27272a/e2e8f0?text=User+2",
+    "logo_placeholder": "https://placehold.co/200x80/050505/e2e8f0?text=Robotica+AI"
+  },
+  "instructions_to_main_agent": [
+    "Implement the 'Electric & Neon' archetype. Dark mode is mandatory.",
+    "Use 'Outfit' font for all headings. Do NOT use Inter for headings.",
+    "For the Code Editor, use a dark theme (e.g., Dracula or One Dark) that matches the app's palette.",
+    "Ensure the 'Live Preview' pane is distinct from the code editor, perhaps using a 'browser window' frame.",
+    "Use 'framer-motion' for smooth transitions between chat and code views.",
+    "The 'Control Room' grid is critical for the dashboard. Do not leave large empty spaces.",
+    "Use 'sonner' for notifications (e.g., 'Code generated successfully').",
+    "Since image tools failed, use the provided placeholder URLs but style them with CSS filters (e.g., brightness, contrast) to blend them better if needed, or replace with CSS-only generative patterns if possible."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms.",
+    "You MUST NOT center align the app container.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations.",
+    "NEVER use AI assistant Emoji characters like 🤖 for icons.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Prioritize using pre-existing components from src/components/ui when applicable.",
+    "Components MUST use named exports.",
+    "Pages MUST use default exports.",
+    "Use sonner for toasts."
+  ]
+}
