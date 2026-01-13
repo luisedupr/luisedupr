@@ -568,7 +568,10 @@ def main():
         tester.test_message_functionality()
         tester.test_project_functionality()
         tester.test_ai_code_generation()
-        tester.test_image_generation()  # New image generation tests
+        tester.test_image_generation()
+        tester.test_video_generation()  # New video generation tests
+        tester.test_streaming_chat()    # New streaming chat tests
+        tester.test_templates_api()     # New templates API tests
         tester.test_cleanup()
         
         # Print summary
