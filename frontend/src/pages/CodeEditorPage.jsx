@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { 
   Cpu, Play, Save, Wand2, ArrowLeft, Code, Eye, 
   Loader2, Copy, Check, FileCode, FileType, Braces, LogOut,
@@ -8,6 +9,8 @@ import {
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { useAuth } from "../App";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import CodeMirror from "@uiw/react-codemirror";
@@ -18,7 +21,9 @@ import { oneDark } from "@codemirror/theme-one-dark";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-export default function CodeEditorPage({ user, token, logout }) {
+export default function CodeEditorPage() {
+  const { t } = useTranslation();
+  const { user, token, logout } = useAuth();
   const { projectId } = useParams();
   const navigate = useNavigate();
   const iframeRef = useRef(null);
@@ -89,7 +94,7 @@ export default function CodeEditorPage({ user, token, logout }) {
       });
 
       if (res.ok) {
-        toast.success("Proyecto guardado");
+        toast.success(t("editor.saved"));
       } else {
         throw new Error("Error al guardar");
       }
@@ -128,7 +133,7 @@ export default function CodeEditorPage({ user, token, logout }) {
           css: updated.css_code,
           js: updated.js_code
         });
-        toast.success("Código generado exitosamente");
+        toast.success(t("editor.codeGenerated"));
         setShowPrompt(false);
         setPrompt("");
       } else {
@@ -196,7 +201,7 @@ ${code.js}
     a.download = `${project?.name || "proyecto"}.html`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("Proyecto descargado");
+    toast.success(t("editor.downloaded"));
   };
 
   const copyCode = async () => {
@@ -204,7 +209,7 @@ ${code.js}
     await navigator.clipboard.writeText(fullCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    toast.success("Código copiado");
+    toast.success(t("editor.codeCopied"));
   };
 
   if (loading) {
@@ -226,7 +231,7 @@ ${code.js}
         <div className="flex items-center gap-4">
           <Link to="/projects" className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Proyectos</span>
+            <span className="hidden sm:inline">{t("editor.projects")}</span>
           </Link>
           
           <div className="flex items-center gap-3">
@@ -249,7 +254,7 @@ ${code.js}
             data-testid="ai-generate-toggle"
           >
             <Wand2 className="w-4 h-4 mr-2" />
-            <span className="hidden sm:inline">Generar con IA</span>
+            <span className="hidden sm:inline">{t("editor.generateWithAI")}</span>
           </Button>
           
           <Button
@@ -279,7 +284,7 @@ ${code.js}
             data-testid="save-project-btn"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-            <span className="hidden sm:inline">Guardar</span>
+            <span className="hidden sm:inline">{t("editor.save")}</span>
           </Button>
 
           <Button 
@@ -304,7 +309,7 @@ ${code.js}
             <Textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Describe lo que quieres crear... Ej: 'Agrega un botón que cambie el color de fondo' o 'Crea un juego de snake'"
+              placeholder={t("editor.promptPlaceholder")}
               className="flex-1 bg-[#1e1e24] border-[#27272a] text-white resize-none h-12 py-3"
               data-testid="ai-prompt-input"
             />
@@ -402,7 +407,7 @@ ${code.js}
           <div className="glass border-b border-[#27272a] px-4 py-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-gray-400" />
-              <span className="text-sm text-gray-400">Vista Previa</span>
+              <span className="text-sm text-gray-400">{t("editor.preview")}</span>
             </div>
             <div className="flex items-center gap-2">
               <Button
