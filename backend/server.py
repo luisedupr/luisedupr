@@ -2115,6 +2115,185 @@ async def get_payment_history(user: dict = Depends(get_current_user)):
     ).sort("created_at", -1).to_list(50)
     return {"transactions": transactions}
 
+# ==================== USER PROFILE & SETTINGS ====================
+
+@api_router.get("/profile")
+async def get_profile(user: dict = Depends(get_current_user)):
+    """Get user's complete profile with subscription info"""
+    subscription = await db.subscriptions.find_one({"user_id": user["id"]}, {"_id": 0})
+    
+    # Count referrals
+    referrals_count = await db.users.count_documents({"referred_by": user["id"]})
+    
+    return {
+        "id": user["id"],
+        "name": user["name"],
+        "email": user["email"],
+        "avatar_url": user.get("avatar_url"),
+        "bio": user.get("bio"),
+        "referral_code": user.get("referral_code", generate_referral_code(user["id"])),
+        "referrals_count": referrals_count,
+        "created_at": user["created_at"],
+        "subscription": subscription or {
+            "plan_id": "free",
+            "plan_name": "Free",
+            "credits": 50,
+            "credits_used": 0
+        }
+    }
+
+@api_router.put("/profile")
+async def update_profile(
+    name: Optional[str] = None,
+    bio: Optional[str] = None,
+    avatar_url: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Update user profile"""
+    update_data = {}
+    if name: update_data["name"] = name
+    if bio is not None: update_data["bio"] = bio
+    if avatar_url is not None: update_data["avatar_url"] = avatar_url
+    
+    if update_data:
+        await db.users.update_one({"id": user["id"]}, {"$set": update_data})
+    
+    return {"message": "Perfil actualizado", "updated": update_data}
+
+# ==================== CREDITS & USAGE ====================
+
+@api_router.get("/credits")
+async def get_credits(user: dict = Depends(get_current_user)):
+    """Get user's current credits and remaining balance"""
+    credits_info = await get_user_credits(user["id"])
+    return {
+        **credits_info,
+        "costs": CREDIT_COSTS
+    }
+
+@api_router.get("/usage")
+async def get_usage_history(user: dict = Depends(get_current_user), limit: int = 100):
+    """Get user's usage history"""
+    usage = await db.usage_history.find(
+        {"user_id": user["id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(limit)
+    return {"usage": usage}
+
+@api_router.get("/usage/stats")
+async def get_usage_stats(user: dict = Depends(get_current_user)):
+    """Get aggregated usage statistics"""
+    pipeline = [
+        {"$match": {"user_id": user["id"]}},
+        {"$group": {
+            "_id": "$action",
+            "count": {"$sum": 1},
+            "total_credits": {"$sum": "$credits_used"}
+        }}
+    ]
+    stats = await db.usage_history.aggregate(pipeline).to_list(None)
+    
+    # Get this month's usage
+    from datetime import timedelta
+    month_start = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    monthly_usage = await db.usage_history.count_documents({
+        "user_id": user["id"],
+        "created_at": {"$gte": month_start.isoformat()}
+    })
+    
+    return {
+        "by_action": {s["_id"]: {"count": s["count"], "credits": s["total_credits"]} for s in stats},
+        "monthly_actions": monthly_usage,
+        "total_actions": sum(s["count"] for s in stats),
+        "total_credits_used": sum(s["total_credits"] for s in stats)
+    }
+
+# ==================== FAVORITES ====================
+
+@api_router.get("/favorites")
+async def get_favorites(user: dict = Depends(get_current_user), type: Optional[str] = None):
+    """Get user's saved/favorited items"""
+    query = {"user_id": user["id"]}
+    if type:
+        query["type"] = type
+    
+    favorites = await db.favorites.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return {"favorites": favorites}
+
+@api_router.post("/favorites")
+async def add_favorite(
+    type: str,  # image, video, audio, project
+    title: str,
+    content_url: Optional[str] = None,
+    content_data: Optional[dict] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Save an item to favorites"""
+    favorite = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "type": type,
+        "title": title,
+        "content_url": content_url,
+        "content_data": content_data or {},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.favorites.insert_one(favorite)
+    return {"message": "Guardado en favoritos", "favorite": {k: v for k, v in favorite.items() if k != "_id"}}
+
+@api_router.delete("/favorites/{favorite_id}")
+async def remove_favorite(favorite_id: str, user: dict = Depends(get_current_user)):
+    """Remove item from favorites"""
+    result = await db.favorites.delete_one({"id": favorite_id, "user_id": user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Favorito no encontrado")
+    return {"message": "Eliminado de favoritos"}
+
+# ==================== REFERRALS ====================
+
+@api_router.get("/referrals")
+async def get_referral_info(user: dict = Depends(get_current_user)):
+    """Get user's referral information"""
+    referral_code = user.get("referral_code", generate_referral_code(user["id"]))
+    
+    # Update user with referral code if not exists
+    if not user.get("referral_code"):
+        await db.users.update_one({"id": user["id"]}, {"$set": {"referral_code": referral_code}})
+    
+    # Count referrals
+    referrals = await db.users.find({"referred_by": user["id"]}, {"_id": 0, "id": 1, "name": 1, "created_at": 1}).to_list(100)
+    credits_earned = len(referrals) * 25  # 25 credits per referral
+    
+    return {
+        "referral_code": referral_code,
+        "referral_link": f"https://robotica-ai.com/auth?ref={referral_code}",
+        "referrals_count": len(referrals),
+        "credits_earned": credits_earned,
+        "referrals": referrals
+    }
+
+@api_router.post("/referrals/apply")
+async def apply_referral_code(code: str, user: dict = Depends(get_current_user)):
+    """Apply a referral code (only works if user hasn't been referred yet)"""
+    if user.get("referred_by"):
+        raise HTTPException(status_code=400, detail="Ya usaste un código de referido")
+    
+    referrer = await db.users.find_one({"referral_code": code})
+    if not referrer:
+        raise HTTPException(status_code=404, detail="Código de referido inválido")
+    
+    if referrer["id"] == user["id"]:
+        raise HTTPException(status_code=400, detail="No puedes usar tu propio código")
+    
+    # Update user as referred
+    await db.users.update_one({"id": user["id"]}, {"$set": {"referred_by": referrer["id"]}})
+    
+    # Give bonus credits
+    await db.subscriptions.update_one({"user_id": referrer["id"]}, {"$inc": {"credits": 25}}, upsert=True)
+    await db.subscriptions.update_one({"user_id": user["id"]}, {"$inc": {"credits": 10}}, upsert=True)
+    
+    return {"message": "¡Código aplicado! Ganaste 10 créditos extra", "credits_earned": 10}
+
 # ==================== ROOT ENDPOINT ====================
 
 @api_router.get("/")
