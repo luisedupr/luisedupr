@@ -14,7 +14,10 @@ import jwt
 import bcrypt
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from emergentintegrations.llm.openai.image_generation import OpenAIImageGeneration
+from emergentintegrations.llm.openai.video_generation import OpenAIVideoGeneration
 import base64
+import asyncio
+from fastapi.responses import StreamingResponse
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -105,6 +108,15 @@ class CodeGenerateRequest(BaseModel):
 class ImageGenerateRequest(BaseModel):
     prompt: str
     style: Optional[str] = "natural"
+
+class VideoGenerateRequest(BaseModel):
+    prompt: str
+    duration: int = 4  # 4, 8, or 12 seconds
+    size: str = "1280x720"  # 1280x720, 1792x1024, 1024x1792, 1024x1024
+
+class StreamMessageRequest(BaseModel):
+    content: str
+    chat_id: str
 
 # ==================== AUTH HELPERS ====================
 
@@ -462,6 +474,466 @@ INSTRUCCIONES IMPORTANTES:
     except Exception as e:
         logger.error(f"Code Generation Error: {e}")
         raise HTTPException(status_code=500, detail=f"Error al generar código: {str(e)}")
+
+# ==================== VIDEO GENERATION ====================
+
+@api_router.post("/videos/generate")
+async def generate_video(data: VideoGenerateRequest, user: dict = Depends(get_current_user)):
+    try:
+        video_gen = OpenAIVideoGeneration(api_key=EMERGENT_LLM_KEY)
+        
+        video_bytes = video_gen.text_to_video(
+            prompt=data.prompt,
+            model="sora-2",
+            size=data.size,
+            duration=data.duration,
+            max_wait_time=600
+        )
+        
+        if video_bytes:
+            video_base64 = base64.b64encode(video_bytes).decode('utf-8')
+            return {"video_base64": video_base64, "prompt": data.prompt, "duration": data.duration}
+        else:
+            raise HTTPException(status_code=500, detail="No video was generated")
+            
+    except Exception as e:
+        logger.error(f"Video Generation Error: {e}")
+        raise HTTPException(status_code=500, detail=f"Error generating video: {str(e)}")
+
+# ==================== STREAMING CHAT ====================
+
+@api_router.post("/chats/{chat_id}/stream")
+async def stream_message(chat_id: str, data: StreamMessageRequest, user: dict = Depends(get_current_user)):
+    chat = await db.chats.find_one({"id": chat_id, "user_id": user["id"]})
+    if not chat:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    
+    # Save user message
+    user_msg_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    user_msg = {
+        "id": user_msg_id,
+        "chat_id": chat_id,
+        "role": "user",
+        "content": data.content,
+        "created_at": now
+    }
+    await db.messages.insert_one(user_msg)
+    
+    # Get chat history
+    history = await db.messages.find({"chat_id": chat_id}, {"_id": 0}).sort("created_at", 1).to_list(50)
+    
+    async def generate_stream():
+        try:
+            llm_chat = LlmChat(
+                api_key=EMERGENT_LLM_KEY,
+                session_id=f"robotica-stream-{chat_id}",
+                system_message="""You are Robotica AI, an advanced artificial intelligence assistant.
+You are an expert in programming, web development, app and game creation.
+Respond helpfully, clearly and concisely. Use markdown to format your responses.
+When asked for code, provide complete and functional code."""
+            )
+            llm_chat.with_model("openai", "gpt-5.2")
+            
+            context = "\n".join([f"{'User' if m['role'] == 'user' else 'Assistant'}: {m['content']}" for m in history[-10:]])
+            user_message = UserMessage(text=f"Recent history:\n{context}\n\nUser: {data.content}")
+            
+            response = await llm_chat.send_message(user_message)
+            
+            # Save AI response
+            ai_msg_id = str(uuid.uuid4())
+            ai_now = datetime.now(timezone.utc).isoformat()
+            ai_msg = {
+                "id": ai_msg_id,
+                "chat_id": chat_id,
+                "role": "assistant",
+                "content": response,
+                "created_at": ai_now
+            }
+            await db.messages.insert_one(ai_msg)
+            
+            # Update chat
+            update_data = {"updated_at": ai_now}
+            if chat["title"] == "Nuevo chat" or chat["title"] == "New chat":
+                update_data["title"] = data.content[:50] + ("..." if len(data.content) > 50 else "")
+            await db.chats.update_one({"id": chat_id}, {"$set": update_data})
+            
+            # Stream the response
+            for char in response:
+                yield f"data: {char}\n\n"
+                await asyncio.sleep(0.01)
+            
+            yield f"data: [DONE]\n\n"
+            
+        except Exception as e:
+            logger.error(f"Stream Error: {e}")
+            yield f"data: Error: {str(e)}\n\n"
+            yield f"data: [DONE]\n\n"
+    
+    return StreamingResponse(generate_stream(), media_type="text/event-stream")
+
+# ==================== CODE TEMPLATES ====================
+
+CODE_TEMPLATES = [
+    {
+        "id": "landing-page",
+        "name": "Landing Page",
+        "category": "websites",
+        "description": "Modern landing page with hero section",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Landing Page</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">MyBrand</div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+    <section class="hero">
+        <h1>Welcome to the Future</h1>
+        <p>Build amazing things with our platform</p>
+        <button class="cta-btn">Get Started</button>
+    </section>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; }
+.navbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 5%; background: #1a1a2e; color: white; }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { color: white; text-decoration: none; }
+.hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; }
+.hero h1 { font-size: 3.5rem; margin-bottom: 1rem; }
+.hero p { font-size: 1.25rem; margin-bottom: 2rem; opacity: 0.9; }
+.cta-btn { padding: 1rem 2.5rem; font-size: 1.1rem; border: none; border-radius: 50px; background: white; color: #764ba2; cursor: pointer; transition: transform 0.3s; }
+.cta-btn:hover { transform: scale(1.05); }""",
+        "js": """document.querySelector('.cta-btn').addEventListener('click', () => {
+    alert('Welcome! Let\\'s get started!');
+});"""
+    },
+    {
+        "id": "todo-app",
+        "name": "Todo App",
+        "category": "apps",
+        "description": "Simple todo list application",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>My Tasks</h1>
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Add a new task...">
+            <button id="addBtn">Add</button>
+        </div>
+        <ul id="taskList"></ul>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; justify-content: center; padding: 2rem; }
+.container { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+h1 { margin-bottom: 1.5rem; color: #333; }
+.input-group { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+input { flex: 1; padding: 0.75rem 1rem; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem; }
+input:focus { outline: none; border-color: #667eea; }
+button { padding: 0.75rem 1.5rem; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+button:hover { background: #5a6fd6; }
+ul { list-style: none; }
+li { padding: 1rem; background: #f8f9fa; margin-bottom: 0.5rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+li.completed { text-decoration: line-through; opacity: 0.6; }
+.delete-btn { background: #ff6b6b; padding: 0.5rem 1rem; }""",
+        "js": """const taskInput = document.getElementById('taskInput');
+const addBtn = document.getElementById('addBtn');
+const taskList = document.getElementById('taskList');
+
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+function renderTasks() {
+    taskList.innerHTML = tasks.map((task, i) => `
+        <li class="${task.completed ? 'completed' : ''}" onclick="toggleTask(${i})">
+            ${task.text}
+            <button class="delete-btn" onclick="deleteTask(${i}, event)">Delete</button>
+        </li>
+    `).join('');
+}
+
+function addTask() {
+    if (taskInput.value.trim()) {
+        tasks.push({ text: taskInput.value, completed: false });
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        taskInput.value = '';
+        renderTasks();
+    }
+}
+
+function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    renderTasks();
+}
+
+function deleteTask(index, e) {
+    e.stopPropagation();
+    tasks.splice(index, 1);
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    renderTasks();
+}
+
+addBtn.addEventListener('click', addTask);
+taskInput.addEventListener('keypress', (e) => e.key === 'Enter' && addTask());
+renderTasks();"""
+    },
+    {
+        "id": "snake-game",
+        "name": "Snake Game",
+        "category": "games",
+        "description": "Classic snake game with canvas",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1>Snake Game</h1>
+        <div class="score">Score: <span id="score">0</span></div>
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <p class="instructions">Use arrow keys to move</p>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+.game-container { text-align: center; }
+h1 { color: #22c55e; margin-bottom: 1rem; }
+.score { color: white; font-size: 1.5rem; margin-bottom: 1rem; }
+canvas { background: #16213e; border: 3px solid #22c55e; border-radius: 8px; }
+.instructions { color: #666; margin-top: 1rem; }""",
+        "js": """const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+
+const gridSize = 20;
+const tileCount = canvas.width / gridSize;
+
+let snake = [{ x: 10, y: 10 }];
+let food = { x: 15, y: 15 };
+let dx = 0, dy = 0;
+let score = 0;
+
+function drawGame() {
+    // Clear canvas
+    ctx.fillStyle = '#16213e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw snake
+    ctx.fillStyle = '#22c55e';
+    snake.forEach((segment, i) => {
+        ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize - 2, gridSize - 2);
+    });
+    
+    // Draw food
+    ctx.fillStyle = '#ff6b6b';
+    ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 2, gridSize - 2);
+}
+
+function moveSnake() {
+    const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+    
+    // Wall collision
+    if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+        resetGame();
+        return;
+    }
+    
+    // Self collision
+    if (snake.some(s => s.x === head.x && s.y === head.y)) {
+        resetGame();
+        return;
+    }
+    
+    snake.unshift(head);
+    
+    // Food collision
+    if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        scoreEl.textContent = score;
+        food = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) };
+    } else {
+        snake.pop();
+    }
+}
+
+function resetGame() {
+    snake = [{ x: 10, y: 10 }];
+    dx = 0; dy = 0;
+    score = 0;
+    scoreEl.textContent = score;
+}
+
+document.addEventListener('keydown', (e) => {
+    switch(e.key) {
+        case 'ArrowUp': if (dy !== 1) { dx = 0; dy = -1; } break;
+        case 'ArrowDown': if (dy !== -1) { dx = 0; dy = 1; } break;
+        case 'ArrowLeft': if (dx !== 1) { dx = -1; dy = 0; } break;
+        case 'ArrowRight': if (dx !== -1) { dx = 1; dy = 0; } break;
+    }
+});
+
+function gameLoop() {
+    moveSnake();
+    drawGame();
+}
+
+setInterval(gameLoop, 100);"""
+    },
+    {
+        "id": "card-component",
+        "name": "Card Component",
+        "category": "components",
+        "description": "Reusable card component with hover effects",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Component</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="cards-container">
+        <div class="card">
+            <div class="card-image">
+                <img src="https://picsum.photos/300/200" alt="Card image">
+            </div>
+            <div class="card-content">
+                <span class="card-tag">Featured</span>
+                <h3 class="card-title">Amazing Card Title</h3>
+                <p class="card-description">This is a beautiful card component with smooth hover animations.</p>
+                <button class="card-btn">Learn More</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 2rem; }
+.cards-container { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+.card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 320px; transition: transform 0.3s, box-shadow 0.3s; }
+.card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(0,0,0,0.15); }
+.card-image img { width: 100%; height: 200px; object-fit: cover; }
+.card-content { padding: 1.5rem; }
+.card-tag { display: inline-block; padding: 0.25rem 0.75rem; background: #667eea; color: white; border-radius: 20px; font-size: 0.75rem; margin-bottom: 0.75rem; }
+.card-title { font-size: 1.25rem; margin-bottom: 0.5rem; color: #333; }
+.card-description { color: #666; line-height: 1.6; margin-bottom: 1rem; }
+.card-btn { width: 100%; padding: 0.75rem; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: background 0.3s; }
+.card-btn:hover { background: #5a6fd6; }""",
+        "js": """document.querySelectorAll('.card-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        alert('Card clicked!');
+    });
+});"""
+    },
+    {
+        "id": "portfolio",
+        "name": "Portfolio Template",
+        "category": "websites",
+        "description": "Personal portfolio website",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">JD</div>
+            <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#work">Work</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+    <section class="hero">
+        <h1>Hi, I'm <span>John Doe</span></h1>
+        <p>Full-Stack Developer & Designer</p>
+        <a href="#work" class="btn">View My Work</a>
+    </section>
+    <section id="work" class="work">
+        <h2>Featured Projects</h2>
+        <div class="projects">
+            <div class="project">Project 1</div>
+            <div class="project">Project 2</div>
+            <div class="project">Project 3</div>
+        </div>
+    </section>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0a0a0a; color: white; }
+nav { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 5%; position: fixed; width: 100%; background: rgba(10,10,10,0.9); backdrop-filter: blur(10px); z-index: 100; }
+.logo { font-size: 1.5rem; font-weight: bold; color: #8b5cf6; }
+nav ul { display: flex; gap: 2rem; list-style: none; }
+nav a { color: white; text-decoration: none; transition: color 0.3s; }
+nav a:hover { color: #8b5cf6; }
+.hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 2rem; }
+.hero h1 { font-size: 4rem; margin-bottom: 1rem; }
+.hero span { color: #8b5cf6; }
+.hero p { font-size: 1.5rem; color: #888; margin-bottom: 2rem; }
+.btn { padding: 1rem 2.5rem; background: #8b5cf6; color: white; text-decoration: none; border-radius: 50px; font-size: 1.1rem; transition: transform 0.3s, box-shadow 0.3s; }
+.btn:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(139,92,246,0.5); }
+.work { padding: 5rem 5%; }
+.work h2 { font-size: 2.5rem; text-align: center; margin-bottom: 3rem; }
+.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+.project { background: #151515; padding: 3rem; border-radius: 12px; text-align: center; border: 1px solid #222; transition: border-color 0.3s; }
+.project:hover { border-color: #8b5cf6; }""",
+        "js": """// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+            behavior: 'smooth'
+        });
+    });
+});"""
+    }
+]
+
+@api_router.get("/templates")
+async def get_templates():
+    return CODE_TEMPLATES
+
+@api_router.get("/templates/{template_id}")
+async def get_template(template_id: str):
+    template = next((t for t in CODE_TEMPLATES if t["id"] == template_id), None)
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return template
 
 # ==================== IMAGE GENERATION ====================
 
