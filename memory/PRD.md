@@ -193,3 +193,30 @@ Backend (FastAPI + MongoDB)
 **Database Updates:**
 - Projects now include: `is_public`, `author_name`, `clone_count` fields
 - New `notifications` collection: `{id, user_id, type, message, data, read, created_at}`
+
+### Payment System / Subscriptions ✅
+**Added:** Complete payment system with Stripe integration
+
+**Pricing Plans:**
+| Plan | Price | Credits | Key Features |
+|------|-------|---------|--------------|
+| Free | $0 | 50/month | Basic chat (GPT-4o-mini), 5 image generations |
+| Pro | $20/month | 1,000/month | GPT-5.2 & Claude, unlimited images, 10 videos, TTS |
+| Enterprise | $99/month | 10,000/month | All models, unlimited everything, 3D, API access |
+
+**New API Endpoints:**
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/pricing | Get all pricing plans |
+| GET | /api/subscription | Get user's current subscription |
+| POST | /api/checkout | Create Stripe checkout session |
+| GET | /api/checkout/status/{id} | Get payment status & activate subscription |
+| POST | /api/webhook/stripe | Handle Stripe webhooks |
+| GET | /api/payments/history | Get payment history |
+
+**New Components:**
+- `PricingPage.jsx` - Full pricing page with plan cards, FAQ, payment status
+
+**New Collections:**
+- `payment_transactions`: `{id, user_id, plan_id, amount, currency, session_id, status, payment_status, created_at}`
+- `subscriptions`: `{user_id, plan_id, plan_name, credits, credits_used, expires_at}`
