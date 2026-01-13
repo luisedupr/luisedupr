@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Bot, Code, Gamepad2, Globe, Sparkles, ArrowRight, Zap, Shield, Cpu } from "lucide-react";
+import { Bot, Code, Gamepad2, Globe, Sparkles, ArrowRight, Zap, Shield, Cpu, Users } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { motion } from "framer-motion";
