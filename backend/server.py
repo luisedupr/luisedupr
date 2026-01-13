@@ -2345,6 +2345,38 @@ async def apply_referral_code(code: str, user: dict = Depends(get_current_user))
     
     return {"message": "¡Código aplicado! Ganaste 10 créditos extra", "credits_earned": 10}
 
+# ==================== ADMIN ENDPOINTS ====================
+
+ADMIN_SECRET_KEY = "robotica-admin-2024-secret"  # Change this to your own secret
+
+@api_router.post("/admin/make-admin")
+async def make_user_admin(email: str, secret_key: str):
+    """Make a user admin (requires secret key)"""
+    if secret_key != ADMIN_SECRET_KEY:
+        raise HTTPException(status_code=403, detail="Invalid secret key")
+    
+    user = await db.users.find_one({"email": email})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    await db.users.update_one({"email": email}, {"$set": {"is_admin": True}})
+    
+    # Also add to ADMIN_EMAILS list in memory
+    if email not in ADMIN_EMAILS:
+        ADMIN_EMAILS.append(email)
+    
+    return {"message": f"Usuario {email} ahora es administrador con créditos ilimitados"}
+
+@api_router.get("/admin/check")
+async def check_admin_status(user: dict = Depends(get_current_user)):
+    """Check if current user is admin"""
+    is_admin = user.get("is_admin", False) or user.get("email") in ADMIN_EMAILS
+    return {
+        "is_admin": is_admin,
+        "email": user["email"],
+        "plan": "Admin (Unlimited)" if is_admin else "Regular"
+    }
+
 # ==================== ROOT ENDPOINT ====================
 
 @api_router.get("/")
