@@ -45,6 +45,7 @@ PRICING_PLANS = {
     "free": {
         "name": "Free",
         "price": 0.0,
+        "price_yearly": 0.0,
         "credits": 50,
         "features": [
             "50 AI credits/month",
@@ -56,6 +57,7 @@ PRICING_PLANS = {
     "pro": {
         "name": "Pro",
         "price": 20.0,
+        "price_yearly": 192.0,  # 20% discount
         "credits": 1000,
         "features": [
             "1,000 AI credits/month",
@@ -69,6 +71,7 @@ PRICING_PLANS = {
     "enterprise": {
         "name": "Enterprise",
         "price": 99.0,
+        "price_yearly": 950.0,  # 20% discount
         "credits": 10000,
         "features": [
             "10,000 AI credits/month",
@@ -80,6 +83,16 @@ PRICING_PLANS = {
             "Custom integrations"
         ]
     }
+}
+
+# Credit costs per action
+CREDIT_COSTS = {
+    "chat_message": 1,
+    "image_generation": 5,
+    "video_generation": 50,
+    "audio_generation": 3,
+    "3d_generation": 25,
+    "code_generation": 2
 }
 
 app = FastAPI(title="Robotica AI API")
