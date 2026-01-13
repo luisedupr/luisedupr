@@ -422,6 +422,84 @@ async def delete_project(project_id: str, user: dict = Depends(get_current_user)
         raise HTTPException(status_code=404, detail="Proyecto no encontrado")
     return {"message": "Proyecto eliminado"}
 
+# ==================== PUBLIC PROJECTS / EXPLORE ====================
+
+@api_router.put("/projects/{project_id}/publish")
+async def toggle_project_visibility(project_id: str, user: dict = Depends(get_current_user)):
+    """Toggle project public/private status"""
+    project = await db.projects.find_one({"id": project_id, "user_id": user["id"]})
+    if not project:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+    
+    new_status = not project.get("is_public", False)
+    await db.projects.update_one(
+        {"id": project_id},
+        {"$set": {"is_public": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    return {"is_public": new_status, "message": "Proyecto publicado" if new_status else "Proyecto ahora es privado"}
+
+@api_router.get("/explore")
+async def get_public_projects(
+    type: Optional[str] = None,
+    search: Optional[str] = None,
+    limit: int = 50
+):
+    """Get all public projects for exploration (no auth required)"""
+    query = {"is_public": True}
+    if type and type != "all":
+        query["type"] = type
+    
+    projects = await db.projects.find(query, {"_id": 0}).sort("clone_count", -1).to_list(limit)
+    
+    if search:
+        search_lower = search.lower()
+        projects = [p for p in projects if search_lower in p.get("name", "").lower() or search_lower in p.get("description", "").lower()]
+    
+    return [ProjectResponse(**{**p, "is_public": p.get("is_public", False), "author_name": p.get("author_name", "Anonymous"), "clone_count": p.get("clone_count", 0)}) for p in projects]
+
+@api_router.get("/explore/{project_id}")
+async def get_public_project(project_id: str):
+    """Get a single public project (no auth required)"""
+    project = await db.projects.find_one({"id": project_id, "is_public": True}, {"_id": 0})
+    if not project:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado o no es público")
+    return ProjectResponse(**{**project, "is_public": project.get("is_public", False), "author_name": project.get("author_name", "Anonymous"), "clone_count": project.get("clone_count", 0)})
+
+@api_router.post("/projects/{project_id}/clone")
+async def clone_project(project_id: str, user: dict = Depends(get_current_user)):
+    """Clone a public project to user's own projects"""
+    # Find the original project (must be public)
+    original = await db.projects.find_one({"id": project_id, "is_public": True})
+    if not original:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado o no es público")
+    
+    # Create a clone
+    new_project_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    cloned_project = {
+        "id": new_project_id,
+        "user_id": user["id"],
+        "name": f"{original['name']} (Clone)",
+        "type": original["type"],
+        "description": f"Clonado de {original.get('author_name', 'Anonymous')}: {original.get('description', '')}",
+        "html_code": original["html_code"],
+        "css_code": original["css_code"],
+        "js_code": original["js_code"],
+        "is_public": False,
+        "author_name": user["name"],
+        "clone_count": 0,
+        "created_at": now,
+        "updated_at": now
+    }
+    
+    await db.projects.insert_one(cloned_project)
+    
+    # Increment clone count on original
+    await db.projects.update_one({"id": project_id}, {"$inc": {"clone_count": 1}})
+    
+    return ProjectResponse(**{k: v for k, v in cloned_project.items() if k != "_id"})
+
 # ==================== CODE GENERATION ====================
 
 @api_router.post("/projects/{project_id}/generate")
