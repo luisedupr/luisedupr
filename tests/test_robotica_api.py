@@ -10,7 +10,7 @@ import uuid
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://creative-ai-hub-116.preview.emergentagent.com').rstrip('/')
 
 # Test user credentials
-TEST_EMAIL = f"test_{uuid.uuid4().hex[:8]}@robotica.test"
+TEST_EMAIL = f"test_{uuid.uuid4().hex[:8]}@example.com"
 TEST_PASSWORD = "TestPass123!"
 TEST_NAME = "Test User"
 
