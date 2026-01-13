@@ -95,7 +95,7 @@ CREDIT_COSTS = {
     "code_generation": 2
 }
 
-app = FastAPI(title="Robotica AI API")
+app = FastAPI(title="Robotica-AI API")
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
 
@@ -496,7 +496,7 @@ async def send_message(chat_id: str, data: MessageCreate, user: dict = Depends(g
         llm_chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
             session_id=f"robotica-{chat_id}",
-            system_message="""Eres Robotica AI, un asistente de inteligencia artificial avanzado. 
+            system_message="""Eres Robotica-AI, un asistente de inteligencia artificial avanzado. 
 Eres experto en programación, desarrollo web, creación de aplicaciones y juegos.
 Responde de manera útil, clara y concisa. Puedes usar markdown para formatear tus respuestas.
 Cuando te pidan código, proporciona código completo y funcional."""
@@ -866,7 +866,7 @@ async def stream_message(chat_id: str, data: StreamMessageRequest, user: dict = 
             llm_chat = LlmChat(
                 api_key=EMERGENT_LLM_KEY,
                 session_id=f"robotica-stream-{chat_id}",
-                system_message="""You are Robotica AI, an advanced artificial intelligence assistant.
+                system_message="""You are Robotica-AI, an advanced artificial intelligence assistant.
 You are an expert in programming, web development, app and game creation.
 Respond helpfully, clearly and concisely. Use markdown to format your responses.
 When asked for code, provide complete and functional code."""
@@ -2316,11 +2316,11 @@ async def apply_referral_code(code: str, user: dict = Depends(get_current_user))
 
 @api_router.get("/")
 async def root():
-    return {"message": "Robotica AI API v1.0"}
+    return {"message": "Robotica-AI API v1.0"}
 
 @api_router.get("/health")
 async def health():
-    return {"status": "healthy", "service": "Robotica AI"}
+    return {"status": "healthy", "service": "Robotica-AI"}
 
 # Include router and middleware
 app.include_router(api_router)
