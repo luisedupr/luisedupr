@@ -280,6 +280,74 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Token inválido")
 
+async def get_user_credits(user_id: str) -> dict:
+    """Get user's current credits and subscription info"""
+    subscription = await db.subscriptions.find_one({"user_id": user_id}, {"_id": 0})
+    if not subscription:
+        # Default free plan
+        return {
+            "plan_id": "free",
+            "plan_name": "Free",
+            "credits": 50,
+            "credits_used": 0,
+            "credits_remaining": 50
+        }
+    return {
+        **subscription,
+        "credits_remaining": subscription["credits"] - subscription.get("credits_used", 0)
+    }
+
+async def consume_credits(user_id: str, action: str, details: dict = None) -> bool:
+    """Consume credits for an action. Returns True if successful, raises error if insufficient."""
+    cost = CREDIT_COSTS.get(action, 1)
+    credits_info = await get_user_credits(user_id)
+    
+    if credits_info["credits_remaining"] < cost:
+        raise HTTPException(
+            status_code=402, 
+            detail=f"Créditos insuficientes. Necesitas {cost} créditos, tienes {credits_info['credits_remaining']}. Actualiza tu plan."
+        )
+    
+    # Update credits used
+    await db.subscriptions.update_one(
+        {"user_id": user_id},
+        {"$inc": {"credits_used": cost}},
+        upsert=True
+    )
+    
+    # If no subscription exists, create default free subscription
+    existing = await db.subscriptions.find_one({"user_id": user_id})
+    if not existing:
+        await db.subscriptions.update_one(
+            {"user_id": user_id},
+            {"$set": {
+                "plan_id": "free",
+                "plan_name": "Free", 
+                "credits": 50,
+                "credits_used": cost
+            }},
+            upsert=True
+        )
+    
+    # Record usage
+    usage_record = {
+        "id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "action": action,
+        "credits_used": cost,
+        "details": details or {},
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.usage_history.insert_one(usage_record)
+    
+    return True
+
+def generate_referral_code(user_id: str) -> str:
+    """Generate a unique referral code for user"""
+    import hashlib
+    hash_obj = hashlib.md5(user_id.encode())
+    return f"REF{hash_obj.hexdigest()[:8].upper()}"
+
 # ==================== AUTH ENDPOINTS ====================
 
 @api_router.post("/auth/register", response_model=TokenResponse)
