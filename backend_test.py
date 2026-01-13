@@ -371,6 +371,142 @@ class RoboticaAPITester:
             data=image_data_artistic
         )
 
+    def test_video_generation(self):
+        """Test AI video generation functionality (Sora 2)"""
+        print("\n" + "="*50)
+        print("TESTING AI VIDEO GENERATION (SORA 2)")
+        print("="*50)
+        
+        if not self.token:
+            print("❌ Skipping video generation tests - no auth token")
+            return
+        
+        # Test AI video generation
+        video_data = {
+            "prompt": "A cat playing piano in a cozy jazz club",
+            "duration": 4,
+            "size": "1280x720"
+        }
+        
+        print("   🎬 Testing AI video generation (this may take 2-5 minutes)...")
+        success, response = self.run_test(
+            "AI Video Generation (Sora 2)",
+            "POST",
+            "videos/generate",
+            200,
+            data=video_data
+        )
+        
+        if success:
+            if 'video_base64' in response:
+                video_size = len(response['video_base64'])
+                print(f"   ✓ Video generated successfully (base64 size: {video_size} chars)")
+                print(f"   ✓ Prompt used: {response.get('prompt', 'N/A')}")
+                print(f"   ✓ Duration: {response.get('duration', 'N/A')} seconds")
+            else:
+                print("   ⚠️ Response received but no video_base64 field found")
+
+    def test_streaming_chat(self):
+        """Test streaming chat functionality"""
+        print("\n" + "="*50)
+        print("TESTING STREAMING CHAT")
+        print("="*50)
+        
+        if not self.token or not self.created_chat_id:
+            print("❌ Skipping streaming chat tests - no auth token or chat ID")
+            return
+        
+        # Test streaming chat endpoint
+        stream_data = {
+            "content": "Tell me a short joke about robots",
+            "chat_id": self.created_chat_id
+        }
+        
+        print("   🔄 Testing streaming chat endpoint...")
+        
+        # Note: For testing purposes, we'll just check if the endpoint responds
+        # Full streaming testing would require more complex handling
+        try:
+            url = f"{self.base_url}/chats/{self.created_chat_id}/stream"
+            headers = {
+                'Content-Type': 'application/json',
+                'Authorization': f'Bearer {self.token}'
+            }
+            
+            response = requests.post(url, json=stream_data, headers=headers, timeout=30, stream=True)
+            
+            if response.status_code == 200:
+                # Read first few chunks to verify streaming works
+                chunks_received = 0
+                for chunk in response.iter_content(chunk_size=1024):
+                    if chunk:
+                        chunks_received += 1
+                        if chunks_received >= 3:  # Just test first few chunks
+                            break
+                
+                self.log_test("Streaming Chat Endpoint", True, f"Received {chunks_received} chunks")
+                print(f"   ✓ Streaming response received ({chunks_received} chunks)")
+            else:
+                self.log_test("Streaming Chat Endpoint", False, error=f"Status: {response.status_code}")
+                
+        except Exception as e:
+            self.log_test("Streaming Chat Endpoint", False, error=str(e))
+
+    def test_templates_api(self):
+        """Test code templates API"""
+        print("\n" + "="*50)
+        print("TESTING TEMPLATES API")
+        print("="*50)
+        
+        if not self.token:
+            print("❌ Skipping templates tests - no auth token")
+            return
+        
+        # Test get all templates
+        success, response = self.run_test(
+            "Get All Templates",
+            "GET",
+            "templates",
+            200
+        )
+        
+        template_id = None
+        if success and isinstance(response, list) and len(response) > 0:
+            template_count = len(response)
+            print(f"   ✓ Retrieved {template_count} templates")
+            
+            # Check template structure
+            first_template = response[0]
+            required_fields = ['id', 'name', 'category', 'description', 'html', 'css', 'js']
+            missing_fields = [field for field in required_fields if field not in first_template]
+            
+            if not missing_fields:
+                print(f"   ✓ Template structure valid")
+                template_id = first_template['id']
+            else:
+                print(f"   ⚠️ Template missing fields: {missing_fields}")
+        
+        # Test get specific template
+        if template_id:
+            success, response = self.run_test(
+                "Get Specific Template",
+                "GET",
+                f"templates/{template_id}",
+                200
+            )
+            
+            if success:
+                print(f"   ✓ Retrieved template: {response.get('name', 'Unknown')}")
+                print(f"   ✓ Category: {response.get('category', 'Unknown')}")
+        
+        # Test non-existent template
+        self.run_test(
+            "Get Non-existent Template",
+            "GET",
+            "templates/non-existent-id",
+            404
+        )
+
     def test_cleanup(self):
         """Clean up test data"""
         print("\n" + "="*50)
