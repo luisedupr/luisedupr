@@ -947,6 +947,104 @@ async def get_template(template_id: str):
         raise HTTPException(status_code=404, detail="Template not found")
     return template
 
+# ==================== AUDIO GENERATION (TTS) ====================
+
+@api_router.post("/audio/generate")
+async def generate_audio(data: AudioGenerateRequest, user: dict = Depends(get_current_user)):
+    try:
+        if len(data.text) > 4096:
+            raise HTTPException(status_code=400, detail="Text too long. Maximum 4096 characters.")
+        
+        tts = OpenAITextToSpeech(api_key=EMERGENT_LLM_KEY)
+        
+        audio_bytes = await tts.generate_speech(
+            text=data.text,
+            model=data.model,
+            voice=data.voice,
+            speed=data.speed,
+            response_format="mp3"
+        )
+        
+        if audio_bytes:
+            audio_base64 = base64.b64encode(audio_bytes).decode('utf-8')
+            return {"audio_base64": audio_base64, "text": data.text[:100], "voice": data.voice}
+        else:
+            raise HTTPException(status_code=500, detail="No audio was generated")
+            
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error(f"Audio Generation Error: {e}")
+        raise HTTPException(status_code=500, detail=f"Error generating audio: {str(e)}")
+
+@api_router.get("/audio/voices")
+async def get_available_voices():
+    return {
+        "voices": [
+            {"id": "alloy", "name": "Alloy", "description": "Neutral, balanced"},
+            {"id": "ash", "name": "Ash", "description": "Clear, articulate"},
+            {"id": "coral", "name": "Coral", "description": "Warm, friendly"},
+            {"id": "echo", "name": "Echo", "description": "Smooth, calm"},
+            {"id": "fable", "name": "Fable", "description": "Expressive, storytelling"},
+            {"id": "nova", "name": "Nova", "description": "Energetic, upbeat"},
+            {"id": "onyx", "name": "Onyx", "description": "Deep, authoritative"},
+            {"id": "sage", "name": "Sage", "description": "Wise, measured"},
+            {"id": "shimmer", "name": "Shimmer", "description": "Bright, cheerful"}
+        ],
+        "models": [
+            {"id": "tts-1", "name": "Standard", "description": "Fast generation"},
+            {"id": "tts-1-hd", "name": "HD Quality", "description": "Higher quality audio"}
+        ]
+    }
+
+# ==================== 3D MODEL GENERATION ====================
+
+FAL_API_KEY = os.environ.get('FAL_API_KEY', '')
+
+@api_router.post("/models3d/generate")
+async def generate_3d_model(data: Model3DGenerateRequest, user: dict = Depends(get_current_user)):
+    if not FAL_API_KEY:
+        # Return placeholder if no API key
+        return {
+            "status": "placeholder",
+            "message": "3D generation requires FAL_API_KEY. Add it to enable full 3D generation.",
+            "prompt": data.prompt,
+            "preview_url": None
+        }
+    
+    try:
+        async with httpx.AsyncClient(timeout=300.0) as client:
+            # Call fal.ai Hyper3D/Rodin API
+            response = await client.post(
+                "https://queue.fal.run/fal-ai/hyper3d/rodin",
+                headers={
+                    "Authorization": f"Key {FAL_API_KEY}",
+                    "Content-Type": "application/json"
+                },
+                json={
+                    "prompt": data.prompt,
+                    "output_format": data.format
+                }
+            )
+            
+            if response.status_code == 200:
+                result = response.json()
+                return {
+                    "status": "success",
+                    "model_url": result.get("model_url") or result.get("output"),
+                    "preview_url": result.get("preview_url"),
+                    "prompt": data.prompt,
+                    "format": data.format
+                }
+            else:
+                raise HTTPException(status_code=response.status_code, detail="Error from 3D API")
+                
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="3D generation timed out. Try again.")
+    except Exception as e:
+        logger.error(f"3D Generation Error: {e}")
+        raise HTTPException(status_code=500, detail=f"Error generating 3D model: {str(e)}")
+
 # ==================== IMAGE GENERATION ====================
 
 @api_router.post("/images/generate")
