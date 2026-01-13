@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { 
   Cpu, MessageSquare, Code, Plus, LogOut, ChevronRight, 
-  Trash2, Folder, Clock, Sparkles, Image, Layout 
+  Trash2, Folder, Clock, Sparkles, Image, Layout, Users 
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
