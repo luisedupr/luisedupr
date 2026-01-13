@@ -111,7 +111,7 @@ class TestChatEndpoints:
             return response.json()["token"]
         
         # If login fails, register new user
-        new_email = f"chat_test_{uuid.uuid4().hex[:8]}@robotica.test"
+        new_email = f"chat_test_{uuid.uuid4().hex[:8]}@example.com"
         response = requests.post(f"{BASE_URL}/api/auth/register", json={
             "email": new_email,
             "password": TEST_PASSWORD,
