@@ -13,6 +13,7 @@ import ImageGeneratorPage from "./pages/ImageGeneratorPage";
 import StudioPage from "./pages/StudioPage";
 import TemplatesPage from "./pages/TemplatesPage";
 import ExplorePage from "./pages/ExplorePage";
+import PricingPage from "./pages/PricingPage";
 import "./App.css";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
