@@ -15,9 +15,11 @@ import bcrypt
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 from emergentintegrations.llm.openai.image_generation import OpenAIImageGeneration
 from emergentintegrations.llm.openai.video_generation import OpenAIVideoGeneration
+from emergentintegrations.llm.openai import OpenAITextToSpeech
 import base64
 import asyncio
 from fastapi.responses import StreamingResponse
+import httpx
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -117,6 +119,16 @@ class VideoGenerateRequest(BaseModel):
 class StreamMessageRequest(BaseModel):
     content: str
     chat_id: str
+
+class AudioGenerateRequest(BaseModel):
+    text: str
+    voice: str = "alloy"  # alloy, ash, coral, echo, fable, nova, onyx, sage, shimmer
+    model: str = "tts-1"  # tts-1 or tts-1-hd
+    speed: float = 1.0
+
+class Model3DGenerateRequest(BaseModel):
+    prompt: str
+    format: str = "glb"  # glb, obj, fbx
 
 # ==================== AUTH HELPERS ====================
 
