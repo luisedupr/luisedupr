@@ -1822,7 +1822,8 @@ async def create_checkout_session(request: Request, data: CheckoutRequest, user:
             "user_email": user["email"],
             "plan_id": plan_id,
             "plan_name": plan["name"]
-        }
+        },
+        payment_methods=["card", "crypto"]  # Accept both card and crypto (USDC/stablecoins)
     )
     
     session = await stripe_checkout.create_checkout_session(checkout_request)
