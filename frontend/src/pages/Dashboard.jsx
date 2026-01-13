@@ -179,25 +179,29 @@ export default function Dashboard() {
         </nav>
 
         <div className="p-4 border-t border-[#27272a]">
-          <div className="flex items-center gap-2 mb-4">
+          <CreditsDisplay />
+          <div className="flex items-center gap-2 my-4">
             <LanguageSwitcher variant="compact" />
             <NotificationBell />
           </div>
-          <div className="flex items-center gap-3 my-4">
-            <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
-              <span className="text-purple-400 font-medium">
-                {user?.name?.charAt(0).toUpperCase()}
-              </span>
+          <Link to="/profile">
+            <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-[#1e1e24] transition-colors cursor-pointer">
+              <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
+                <span className="text-purple-400 font-medium">
+                  {user?.name?.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-white truncate">{user?.name}</p>
+                <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+              </div>
+              <User className="w-4 h-4 text-gray-500" />
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-white truncate">{user?.name}</p>
-              <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-            </div>
-          </div>
+          </Link>
           <Button 
             variant="ghost" 
             onClick={logout}
-            className="w-full justify-start gap-3 h-10 text-gray-400 hover:text-red-400 hover:bg-red-500/10"
+            className="w-full justify-start gap-3 h-10 mt-2 text-gray-400 hover:text-red-400 hover:bg-red-500/10"
             data-testid="logout-btn"
           >
             <LogOut className="w-4 h-4" />
