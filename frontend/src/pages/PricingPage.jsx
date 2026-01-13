@@ -241,9 +241,22 @@ export default function PricingPage() {
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 font-['Outfit']">
               Planes y Precios
             </h1>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-4">
               Elige el plan perfecto para potenciar tu creatividad con IA
             </p>
+            {/* Payment methods badge */}
+            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#1e1e24] border border-[#27272a]">
+              <span className="text-gray-400 text-sm">Métodos de pago:</span>
+              <div className="flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-blue-400" />
+                <span className="text-gray-300 text-sm">Tarjeta</span>
+              </div>
+              <div className="w-px h-4 bg-[#27272a]" />
+              <div className="flex items-center gap-2">
+                <Coins className="w-4 h-4 text-green-400" />
+                <span className="text-gray-300 text-sm">USDC / Crypto</span>
+              </div>
+            </div>
           </motion.div>
 
           {/* Current Plan Badge */}
