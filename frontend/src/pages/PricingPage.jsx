@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { 
   Cpu, Check, Sparkles, Zap, Crown, ArrowLeft, 
-  CreditCard, Loader2, CheckCircle, XCircle
+  CreditCard, Loader2, CheckCircle, XCircle, Coins
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
