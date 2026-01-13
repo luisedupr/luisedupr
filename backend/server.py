@@ -753,54 +753,29 @@ let dx = 0, dy = 0;
 let score = 0;
 
 function drawGame() {
-    // Clear canvas
     ctx.fillStyle = '#16213e';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    // Draw snake
     ctx.fillStyle = '#22c55e';
     snake.forEach((segment, i) => {
         ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize - 2, gridSize - 2);
     });
-    
-    // Draw food
     ctx.fillStyle = '#ff6b6b';
     ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 2, gridSize - 2);
 }
 
 function moveSnake() {
     const head = { x: snake[0].x + dx, y: snake[0].y + dy };
-    
-    // Wall collision
-    if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
-        resetGame();
-        return;
-    }
-    
-    // Self collision
-    if (snake.some(s => s.x === head.x && s.y === head.y)) {
-        resetGame();
-        return;
-    }
-    
+    if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) { resetGame(); return; }
+    if (snake.some(s => s.x === head.x && s.y === head.y)) { resetGame(); return; }
     snake.unshift(head);
-    
-    // Food collision
     if (head.x === food.x && head.y === food.y) {
         score += 10;
         scoreEl.textContent = score;
         food = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) };
-    } else {
-        snake.pop();
-    }
+    } else { snake.pop(); }
 }
 
-function resetGame() {
-    snake = [{ x: 10, y: 10 }];
-    dx = 0; dy = 0;
-    score = 0;
-    scoreEl.textContent = score;
-}
+function resetGame() { snake = [{ x: 10, y: 10 }]; dx = 0; dy = 0; score = 0; scoreEl.textContent = score; }
 
 document.addEventListener('keydown', (e) => {
     switch(e.key) {
@@ -811,12 +786,7 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-function gameLoop() {
-    moveSnake();
-    drawGame();
-}
-
-setInterval(gameLoop, 100);"""
+setInterval(() => { moveSnake(); drawGame(); }, 100);"""
     },
     {
         "id": "card-component",
@@ -861,9 +831,7 @@ body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; min-height: 100
 .card-btn { width: 100%; padding: 0.75rem; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: background 0.3s; }
 .card-btn:hover { background: #5a6fd6; }""",
         "js": """document.querySelectorAll('.card-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        alert('Card clicked!');
-    });
+    btn.addEventListener('click', () => { alert('Card clicked!'); });
 });"""
     },
     {
@@ -924,15 +892,520 @@ nav a:hover { color: #8b5cf6; }
 .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
 .project { background: #151515; padding: 3rem; border-radius: 12px; text-align: center; border: 1px solid #222; transition: border-color 0.3s; }
 .project:hover { border-color: #8b5cf6; }""",
-        "js": """// Smooth scroll
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        "js": """document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
-        document.querySelector(this.getAttribute('href')).scrollIntoView({
-            behavior: 'smooth'
-        });
+        document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
     });
 });"""
+    },
+    {
+        "id": "calculator",
+        "name": "Calculator",
+        "category": "apps",
+        "description": "Functional calculator with modern design",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="buttons">
+            <button class="btn-clear" onclick="clearDisplay()">C</button>
+            <button onclick="appendToDisplay('/')">/</button>
+            <button onclick="appendToDisplay('*')">×</button>
+            <button onclick="deleteLast()">←</button>
+            <button onclick="appendToDisplay('7')">7</button>
+            <button onclick="appendToDisplay('8')">8</button>
+            <button onclick="appendToDisplay('9')">9</button>
+            <button onclick="appendToDisplay('-')">-</button>
+            <button onclick="appendToDisplay('4')">4</button>
+            <button onclick="appendToDisplay('5')">5</button>
+            <button onclick="appendToDisplay('6')">6</button>
+            <button onclick="appendToDisplay('+')">+</button>
+            <button onclick="appendToDisplay('1')">1</button>
+            <button onclick="appendToDisplay('2')">2</button>
+            <button onclick="appendToDisplay('3')">3</button>
+            <button class="btn-equals" onclick="calculate()">=</button>
+            <button class="btn-zero" onclick="appendToDisplay('0')">0</button>
+            <button onclick="appendToDisplay('.')">.</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e); min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+.calculator { background: #1e1e2e; border-radius: 20px; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.display { background: #2d2d44; color: #22c55e; font-size: 2.5rem; padding: 1rem 1.5rem; border-radius: 12px; text-align: right; margin-bottom: 1rem; min-height: 70px; display: flex; align-items: center; justify-content: flex-end; font-family: monospace; }
+.buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+button { padding: 1.25rem; font-size: 1.5rem; border: none; border-radius: 12px; cursor: pointer; background: #2d2d44; color: white; transition: all 0.2s; }
+button:hover { background: #3d3d54; transform: scale(1.05); }
+button:active { transform: scale(0.95); }
+.btn-clear { background: #ef4444; }
+.btn-clear:hover { background: #dc2626; }
+.btn-equals { background: #22c55e; grid-row: span 2; }
+.btn-equals:hover { background: #16a34a; }
+.btn-zero { grid-column: span 2; }""",
+        "js": """let display = document.getElementById('display');
+let currentValue = '0';
+
+function updateDisplay() { display.textContent = currentValue; }
+
+function appendToDisplay(value) {
+    if (currentValue === '0' && value !== '.') { currentValue = value; }
+    else { currentValue += value; }
+    updateDisplay();
+}
+
+function clearDisplay() { currentValue = '0'; updateDisplay(); }
+
+function deleteLast() {
+    currentValue = currentValue.slice(0, -1) || '0';
+    updateDisplay();
+}
+
+function calculate() {
+    try {
+        currentValue = eval(currentValue).toString();
+        if (currentValue === 'Infinity' || currentValue === 'NaN') currentValue = 'Error';
+    } catch (e) { currentValue = 'Error'; }
+    updateDisplay();
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9' || ['+', '-', '*', '/', '.'].includes(e.key)) appendToDisplay(e.key);
+    else if (e.key === 'Enter') calculate();
+    else if (e.key === 'Escape') clearDisplay();
+    else if (e.key === 'Backspace') deleteLast();
+});"""
+    },
+    {
+        "id": "pong-game",
+        "name": "Pong Game",
+        "category": "games",
+        "description": "Classic Pong game for two players",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1>Pong</h1>
+        <div class="scores">
+            <span id="score1">0</span> - <span id="score2">0</span>
+        </div>
+        <canvas id="gameCanvas" width="600" height="400"></canvas>
+        <p class="controls">Player 1: W/S | Player 2: Up/Down</p>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0a0a0a; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+.game-container { text-align: center; }
+h1 { color: white; font-size: 2rem; margin-bottom: 0.5rem; }
+.scores { color: #22c55e; font-size: 2rem; margin-bottom: 1rem; font-family: monospace; }
+canvas { background: #111; border: 2px solid #333; border-radius: 8px; }
+.controls { color: #666; margin-top: 1rem; font-size: 0.875rem; }""",
+        "js": """const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const paddleHeight = 80, paddleWidth = 10, ballSize = 10;
+let paddle1Y = canvas.height/2 - paddleHeight/2, paddle2Y = canvas.height/2 - paddleHeight/2;
+let ballX = canvas.width/2, ballY = canvas.height/2, ballSpeedX = 5, ballSpeedY = 3;
+let score1 = 0, score2 = 0;
+const keys = {};
+
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+function update() {
+    if (keys['w'] && paddle1Y > 0) paddle1Y -= 6;
+    if (keys['s'] && paddle1Y < canvas.height - paddleHeight) paddle1Y += 6;
+    if (keys['ArrowUp'] && paddle2Y > 0) paddle2Y -= 6;
+    if (keys['ArrowDown'] && paddle2Y < canvas.height - paddleHeight) paddle2Y += 6;
+    
+    ballX += ballSpeedX; ballY += ballSpeedY;
+    if (ballY <= 0 || ballY >= canvas.height - ballSize) ballSpeedY = -ballSpeedY;
+    
+    if (ballX <= paddleWidth + 10 && ballY > paddle1Y && ballY < paddle1Y + paddleHeight) ballSpeedX = Math.abs(ballSpeedX);
+    if (ballX >= canvas.width - paddleWidth - 20 && ballY > paddle2Y && ballY < paddle2Y + paddleHeight) ballSpeedX = -Math.abs(ballSpeedX);
+    
+    if (ballX < 0) { score2++; resetBall(); }
+    if (ballX > canvas.width) { score1++; resetBall(); }
+    
+    document.getElementById('score1').textContent = score1;
+    document.getElementById('score2').textContent = score2;
+}
+
+function resetBall() { ballX = canvas.width/2; ballY = canvas.height/2; ballSpeedX = -ballSpeedX; }
+
+function draw() {
+    ctx.fillStyle = '#111'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setLineDash([10, 10]); ctx.strokeStyle = '#333'; ctx.beginPath();
+    ctx.moveTo(canvas.width/2, 0); ctx.lineTo(canvas.width/2, canvas.height); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(10, paddle1Y, paddleWidth, paddleHeight);
+    ctx.fillRect(canvas.width - paddleWidth - 10, paddle2Y, paddleWidth, paddleHeight);
+    ctx.fillStyle = 'white'; ctx.beginPath();
+    ctx.arc(ballX, ballY, ballSize, 0, Math.PI*2); ctx.fill();
+}
+
+function gameLoop() { update(); draw(); requestAnimationFrame(gameLoop); }
+gameLoop();"""
+    },
+    {
+        "id": "weather-widget",
+        "name": "Weather Widget",
+        "category": "components",
+        "description": "Beautiful weather display widget",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Widget</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="weather-widget">
+        <div class="location">
+            <h2 id="city">San Francisco</h2>
+            <p id="date">Loading...</p>
+        </div>
+        <div class="weather-icon">☀️</div>
+        <div class="temperature">
+            <span id="temp">72</span>°F
+        </div>
+        <div class="description" id="desc">Sunny</div>
+        <div class="details">
+            <div class="detail">
+                <span class="label">Humidity</span>
+                <span class="value" id="humidity">45%</span>
+            </div>
+            <div class="detail">
+                <span class="label">Wind</span>
+                <span class="value" id="wind">12 mph</span>
+            </div>
+            <div class="detail">
+                <span class="label">Feels like</span>
+                <span class="value" id="feels">70°F</span>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+.weather-widget { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 24px; padding: 2rem; width: 320px; color: white; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.location h2 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+.location p { opacity: 0.8; font-size: 0.875rem; }
+.weather-icon { font-size: 5rem; margin: 1.5rem 0; }
+.temperature { font-size: 4rem; font-weight: 300; }
+.description { font-size: 1.25rem; opacity: 0.9; margin-bottom: 1.5rem; }
+.details { display: flex; justify-content: space-between; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.2); }
+.detail { text-align: center; }
+.label { display: block; font-size: 0.75rem; opacity: 0.7; margin-bottom: 0.25rem; }
+.value { font-weight: 600; }""",
+        "js": """const date = new Date();
+const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+document.getElementById('date').textContent = date.toLocaleDateString('en-US', options);
+
+// Simulated weather data
+const weatherData = [
+    { city: 'San Francisco', temp: 72, desc: 'Sunny', icon: '☀️', humidity: '45%', wind: '12 mph', feels: '70°F' },
+    { city: 'New York', temp: 58, desc: 'Cloudy', icon: '☁️', humidity: '65%', wind: '8 mph', feels: '55°F' },
+    { city: 'Miami', temp: 85, desc: 'Hot', icon: '🌴', humidity: '75%', wind: '5 mph', feels: '90°F' }
+];
+
+let currentIndex = 0;
+
+function updateWeather() {
+    const data = weatherData[currentIndex];
+    document.getElementById('city').textContent = data.city;
+    document.getElementById('temp').textContent = data.temp;
+    document.getElementById('desc').textContent = data.desc;
+    document.querySelector('.weather-icon').textContent = data.icon;
+    document.getElementById('humidity').textContent = data.humidity;
+    document.getElementById('wind').textContent = data.wind;
+    document.getElementById('feels').textContent = data.feels;
+}
+
+document.querySelector('.weather-widget').addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % weatherData.length;
+    updateWeather();
+});
+
+updateWeather();"""
+    },
+    {
+        "id": "login-form",
+        "name": "Login Form",
+        "category": "components",
+        "description": "Modern login form with validation",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo">🔐</div>
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Sign in to your account</p>
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="email" id="email" required>
+                    <label for="email">Email</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="password" required>
+                    <label for="password">Password</label>
+                </div>
+                <div class="options">
+                    <label class="remember"><input type="checkbox"> Remember me</label>
+                    <a href="#" class="forgot">Forgot password?</a>
+                </div>
+                <button type="submit" class="login-btn">Sign In</button>
+            </form>
+            <p class="signup">Don't have an account? <a href="#">Sign up</a></p>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0a0a0a, #1a1a2e); min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+.login-container { width: 100%; max-width: 420px; padding: 1rem; }
+.login-card { background: #121217; border-radius: 20px; padding: 2.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.logo { font-size: 3rem; text-align: center; margin-bottom: 1rem; }
+h1 { color: white; text-align: center; font-size: 1.75rem; margin-bottom: 0.5rem; }
+.subtitle { color: #666; text-align: center; margin-bottom: 2rem; }
+.input-group { position: relative; margin-bottom: 1.5rem; }
+.input-group input { width: 100%; padding: 1rem; background: #1e1e24; border: 2px solid #27272a; border-radius: 12px; color: white; font-size: 1rem; transition: border-color 0.3s; }
+.input-group input:focus { outline: none; border-color: #8b5cf6; }
+.input-group label { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #666; pointer-events: none; transition: all 0.3s; }
+.input-group input:focus + label, .input-group input:valid + label { top: 0; font-size: 0.75rem; background: #121217; padding: 0 0.5rem; color: #8b5cf6; }
+.options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; font-size: 0.875rem; }
+.remember { color: #888; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.forgot { color: #8b5cf6; text-decoration: none; }
+.login-btn { width: 100%; padding: 1rem; background: #8b5cf6; color: white; border: none; border-radius: 12px; font-size: 1rem; cursor: pointer; transition: all 0.3s; }
+.login-btn:hover { background: #7c3aed; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(139,92,246,0.4); }
+.signup { text-align: center; color: #666; margin-top: 1.5rem; font-size: 0.875rem; }
+.signup a { color: #8b5cf6; text-decoration: none; }""",
+        "js": """document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    
+    // Simple validation
+    if (email && password.length >= 6) {
+        alert('Login successful! Welcome back.');
+    } else {
+        alert('Please enter a valid email and password (min 6 characters).');
+    }
+});"""
+    },
+    {
+        "id": "ecommerce-product",
+        "name": "Product Card",
+        "category": "websites",
+        "description": "E-commerce product display card",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Card</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="product-grid">
+        <div class="product-card">
+            <div class="product-badge">New</div>
+            <div class="product-image">
+                <img src="https://picsum.photos/300/300" alt="Product">
+                <div class="quick-actions">
+                    <button class="action-btn" title="Add to wishlist">❤️</button>
+                    <button class="action-btn" title="Quick view">👁️</button>
+                </div>
+            </div>
+            <div class="product-info">
+                <span class="category">Electronics</span>
+                <h3 class="product-name">Wireless Headphones Pro</h3>
+                <div class="rating">⭐⭐⭐⭐⭐ <span>(128 reviews)</span></div>
+                <div class="price">
+                    <span class="current">$199.99</span>
+                    <span class="original">$249.99</span>
+                </div>
+                <button class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 2rem; }
+.product-grid { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+.product-card { background: white; border-radius: 16px; overflow: hidden; width: 300px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); transition: transform 0.3s, box-shadow 0.3s; position: relative; }
+.product-card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+.product-badge { position: absolute; top: 1rem; left: 1rem; background: #22c55e; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; z-index: 10; }
+.product-image { position: relative; overflow: hidden; }
+.product-image img { width: 100%; height: 280px; object-fit: cover; transition: transform 0.5s; }
+.product-card:hover .product-image img { transform: scale(1.1); }
+.quick-actions { position: absolute; right: 1rem; top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; opacity: 0; transform: translateX(20px); transition: all 0.3s; }
+.product-card:hover .quick-actions { opacity: 1; transform: translateX(0); }
+.action-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: white; cursor: pointer; font-size: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: transform 0.2s; }
+.action-btn:hover { transform: scale(1.1); }
+.product-info { padding: 1.5rem; }
+.category { color: #8b5cf6; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+.product-name { font-size: 1.125rem; margin: 0.5rem 0; color: #333; }
+.rating { font-size: 0.875rem; margin-bottom: 0.75rem; }
+.rating span { color: #888; }
+.price { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.current { font-size: 1.5rem; font-weight: 700; color: #333; }
+.original { font-size: 1rem; color: #999; text-decoration: line-through; }
+.add-to-cart { width: 100%; padding: 0.875rem; background: #8b5cf6; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+.add-to-cart:hover { background: #7c3aed; }""",
+        "js": """document.querySelector('.add-to-cart').addEventListener('click', function() {
+    this.textContent = '✓ Added to Cart';
+    this.style.background = '#22c55e';
+    setTimeout(() => {
+        this.textContent = 'Add to Cart';
+        this.style.background = '#8b5cf6';
+    }, 2000);
+});
+
+document.querySelectorAll('.action-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        this.style.transform = 'scale(1.2)';
+        setTimeout(() => this.style.transform = 'scale(1)', 200);
+    });
+});"""
+    },
+    {
+        "id": "memory-game",
+        "name": "Memory Game",
+        "category": "games",
+        "description": "Card matching memory game",
+        "html": """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1>Memory Game</h1>
+        <div class="stats">
+            <div>Moves: <span id="moves">0</span></div>
+            <button id="restart">Restart</button>
+        </div>
+        <div class="game-board" id="gameBoard"></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>""",
+        "css": """* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 1rem; }
+.game-container { text-align: center; }
+h1 { color: white; margin-bottom: 1rem; }
+.stats { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 0.75rem 1.5rem; border-radius: 10px; margin-bottom: 1rem; color: white; }
+#restart { padding: 0.5rem 1rem; background: white; color: #667eea; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+.game-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; max-width: 400px; }
+.card { width: 80px; height: 80px; background: #1e1e2e; border-radius: 10px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 2rem; transition: transform 0.3s, background 0.3s; }
+.card:hover { transform: scale(1.05); }
+.card.flipped { background: white; transform: rotateY(180deg); }
+.card.matched { background: #22c55e; pointer-events: none; }
+.card .front { display: none; }
+.card.flipped .front { display: block; }""",
+        "js": """const emojis = ['🎮', '🎲', '🎯', '🎪', '🎨', '🎭', '🎪', '🎯'];
+const gameBoard = document.getElementById('gameBoard');
+const movesEl = document.getElementById('moves');
+let cards = [...emojis, ...emojis];
+let flippedCards = [];
+let matchedPairs = 0;
+let moves = 0;
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function createBoard() {
+    gameBoard.innerHTML = '';
+    shuffle(cards);
+    cards.forEach((emoji, index) => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.dataset.index = index;
+        card.innerHTML = '<span class="front">' + emoji + '</span>';
+        card.addEventListener('click', flipCard);
+        gameBoard.appendChild(card);
+    });
+}
+
+function flipCard() {
+    if (flippedCards.length === 2 || this.classList.contains('flipped')) return;
+    this.classList.add('flipped');
+    flippedCards.push(this);
+    
+    if (flippedCards.length === 2) {
+        moves++;
+        movesEl.textContent = moves;
+        checkMatch();
+    }
+}
+
+function checkMatch() {
+    const [card1, card2] = flippedCards;
+    const match = card1.innerHTML === card2.innerHTML;
+    
+    if (match) {
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        matchedPairs++;
+        flippedCards = [];
+        if (matchedPairs === 8) setTimeout(() => alert('You won in ' + moves + ' moves!'), 300);
+    } else {
+        setTimeout(() => {
+            card1.classList.remove('flipped');
+            card2.classList.remove('flipped');
+            flippedCards = [];
+        }, 1000);
+    }
+}
+
+document.getElementById('restart').addEventListener('click', () => {
+    matchedPairs = 0;
+    moves = 0;
+    movesEl.textContent = 0;
+    flippedCards = [];
+    createBoard();
+});
+
+createBoard();"""
     }
 ]
 
