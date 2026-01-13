@@ -2317,7 +2317,7 @@ async def get_referral_info(user: dict = Depends(get_current_user)):
     
     return {
         "referral_code": referral_code,
-        "referral_link": f"https://robotica-ai.com/auth?ref={referral_code}",
+        "referral_link": f"https://robotica-aitech.com/auth?ref={referral_code}",
         "referrals_count": len(referrals),
         "credits_earned": credits_earned,
         "referrals": referrals
