@@ -160,6 +160,13 @@ export default function Dashboard() {
               {t("dashboard.templates")}
             </Button>
           </Link>
+
+          <Link to="/explore">
+            <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
+              <Users className="w-5 h-5" />
+              Explore
+            </Button>
+          </Link>
         </nav>
 
         <div className="p-4 border-t border-[#27272a]">
