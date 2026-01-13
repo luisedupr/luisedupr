@@ -13,6 +13,8 @@ from datetime import datetime, timezone
 import jwt
 import bcrypt
 from emergentintegrations.llm.chat import LlmChat, UserMessage
+from emergentintegrations.llm.openai.image_generation import OpenAIImageGeneration
+import base64
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -99,6 +101,10 @@ class ProjectResponse(BaseModel):
 class CodeGenerateRequest(BaseModel):
     project_id: str
     prompt: str
+
+class ImageGenerateRequest(BaseModel):
+    prompt: str
+    style: Optional[str] = "natural"
 
 # ==================== AUTH HELPERS ====================
 
@@ -456,6 +462,29 @@ INSTRUCCIONES IMPORTANTES:
     except Exception as e:
         logger.error(f"Code Generation Error: {e}")
         raise HTTPException(status_code=500, detail=f"Error al generar código: {str(e)}")
+
+# ==================== IMAGE GENERATION ====================
+
+@api_router.post("/images/generate")
+async def generate_image(data: ImageGenerateRequest, user: dict = Depends(get_current_user)):
+    try:
+        image_gen = OpenAIImageGeneration(api_key=EMERGENT_LLM_KEY)
+        
+        images = await image_gen.generate_images(
+            prompt=data.prompt,
+            model="gpt-image-1",
+            number_of_images=1
+        )
+        
+        if images and len(images) > 0:
+            image_base64 = base64.b64encode(images[0]).decode('utf-8')
+            return {"image_base64": image_base64, "prompt": data.prompt}
+        else:
+            raise HTTPException(status_code=500, detail="No image was generated")
+            
+    except Exception as e:
+        logger.error(f"Image Generation Error: {e}")
+        raise HTTPException(status_code=500, detail=f"Error generating image: {str(e)}")
 
 # ==================== ROOT ENDPOINT ====================
 
