@@ -133,6 +133,15 @@ class Model3DGenerateRequest(BaseModel):
     prompt: str
     format: str = "glb"  # glb, obj, fbx
 
+class NotificationResponse(BaseModel):
+    id: str
+    user_id: str
+    type: str  # clone, like, comment, follow
+    message: str
+    data: dict = {}
+    read: bool = False
+    created_at: str
+
 # ==================== AUTH HELPERS ====================
 
 def hash_password(password: str) -> str:
