@@ -170,6 +170,7 @@ function AppContent() {
               </ProtectedRoute>
             } 
           />
+          <Route path="/explore" element={<ExplorePage />} />
         </Routes>
       </BrowserRouter>
     </>
