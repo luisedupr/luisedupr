@@ -391,7 +391,7 @@ class TestModel3DEndpoints:
     @pytest.fixture(scope="class")
     def auth_token(self):
         """Get auth token for tests"""
-        email = f"3d_test_{uuid.uuid4().hex[:8]}@robotica.test"
+        email = f"3d_test_{uuid.uuid4().hex[:8]}@example.com"
         response = requests.post(f"{BASE_URL}/api/auth/register", json={
             "email": email,
             "password": TEST_PASSWORD,
