@@ -14,7 +14,7 @@ import { motion } from "framer-motion";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export default function AdminPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, token, logout } = useAuth();
   const navigate = useNavigate();
   
