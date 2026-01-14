@@ -214,7 +214,7 @@ export default function ExplorePage() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-white">{projects.filter(p => p.type === "website").length}</p>
-                  <p className="text-sm text-gray-500">Websites</p>
+                  <p className="text-sm text-gray-500">{t("explore.websites")}</p>
                 </div>
               </div>
             </div>
@@ -225,7 +225,7 @@ export default function ExplorePage() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-white">{projects.filter(p => p.type === "app").length}</p>
-                  <p className="text-sm text-gray-500">Apps</p>
+                  <p className="text-sm text-gray-500">{t("explore.apps")}</p>
                 </div>
               </div>
             </div>
@@ -236,7 +236,7 @@ export default function ExplorePage() {
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-white">{projects.filter(p => p.type === "game").length}</p>
-                  <p className="text-sm text-gray-500">Games</p>
+                  <p className="text-sm text-gray-500">{t("explore.games")}</p>
                 </div>
               </div>
             </div>
