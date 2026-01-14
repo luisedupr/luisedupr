@@ -240,7 +240,7 @@ export default function ProfilePage() {
                         <div className="flex gap-2">
                           <Button size="sm" onClick={saveProfile} disabled={saving} className="btn-primary">
                             <Save className="w-4 h-4 mr-1" />
-                            {saving ? "..." : "Guardar"}
+                            {saving ? "..." : t("profile.saveProfile")}
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
                             <X className="w-4 h-4" />
@@ -249,7 +249,7 @@ export default function ProfilePage() {
                       ) : (
                         <Button size="sm" variant="outline" onClick={() => setEditing(true)} className="border-[#27272a] text-gray-300">
                           <Edit2 className="w-4 h-4 mr-1" />
-                          Editar
+                          {t("profile.editProfile")}
                         </Button>
                       )}
                     </div>
@@ -258,27 +258,27 @@ export default function ProfilePage() {
                       <Textarea
                         value={editForm.bio}
                         onChange={(e) => setEditForm({...editForm, bio: e.target.value})}
-                        placeholder="Escribe algo sobre ti..."
+                        placeholder={t("profile.bioPlaceholder") || "Write something about yourself..."}
                         className="bg-[#1e1e24] border-[#27272a] text-white"
                       />
                     ) : (
-                      <p className="text-gray-400">{profile.bio || "Sin biografía"}</p>
+                      <p className="text-gray-400">{profile.bio || t("profile.noBio")}</p>
                     )}
 
                     <div className="flex items-center gap-6 mt-6 pt-6 border-t border-[#27272a]">
                       <div>
-                        <p className="text-gray-500 text-sm">Miembro desde</p>
+                        <p className="text-gray-500 text-sm">{t("profile.memberSince")}</p>
                         <p className="text-white flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-purple-400" />
                           {formatDate(profile.created_at)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-gray-500 text-sm">Plan</p>
+                        <p className="text-gray-500 text-sm">{t("profile.plan")}</p>
                         <p className="text-white font-semibold">{profile.subscription?.plan_name || "Free"}</p>
                       </div>
                       <div>
-                        <p className="text-gray-500 text-sm">Referidos</p>
+                        <p className="text-gray-500 text-sm">{t("profile.referralsCount")}</p>
                         <p className="text-white font-semibold">{profile.referrals_count || 0}</p>
                       </div>
                     </div>
