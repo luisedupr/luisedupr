@@ -162,7 +162,7 @@ export default function ProfilePage() {
           <Link to="/dashboard">
             <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
               <ArrowLeft className="w-5 h-5" />
-              Dashboard
+              {t("common.dashboard")}
             </Button>
           </Link>
 
@@ -193,7 +193,7 @@ export default function ProfilePage() {
           </div>
           <Button variant="ghost" onClick={logout} className="w-full justify-start gap-3 h-10 mt-4 text-gray-400 hover:text-red-400 hover:bg-red-500/10">
             <LogOut className="w-4 h-4" />
-            Cerrar sesión
+            {t("profile.logout")}
           </Button>
         </div>
       </aside>
