@@ -183,6 +183,15 @@ export default function Dashboard() {
               Soporte
             </Button>
           </Link>
+
+          {user?.is_admin && (
+            <Link to="/admin">
+              <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-yellow-400 hover:text-yellow-300 hover:bg-yellow-500/10">
+                <Shield className="w-5 h-5" />
+                Panel Admin
+              </Button>
+            </Link>
+          )}
         </nav>
 
         <div className="p-4 border-t border-[#27272a]">
