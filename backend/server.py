@@ -661,25 +661,6 @@ async def perform_web_search(query: str) -> str:
     except Exception as e:
         logger.error(f"Web search error: {e}")
         return ""
-            
-            # Fallback: Try to get more info with a slightly different approach
-            # Search for news/current info using a simple web scraping approach
-            search_url = f"https://html.duckduckgo.com/html/?q={query}"
-            search_response = await client.get(search_url, follow_redirects=True)
-            
-            if search_response.status_code == 200:
-                # Extract some text snippets (basic extraction)
-                text = search_response.text
-                # Find result snippets between common markers
-                import re
-                snippets = re.findall(r'class="result__snippet"[^>]*>([^<]+)', text)
-                if snippets:
-                    return "**Resultados de búsqueda:**\n\n" + "\n\n".join([f"- {s[:300]}" for s in snippets[:5]])
-            
-            return ""
-    except Exception as e:
-        logger.error(f"Web search error: {e}")
-        return ""
 
 @api_router.post("/chats/{chat_id}/messages", response_model=MessageResponse)
 async def send_message(chat_id: str, data: MessageCreate, user: dict = Depends(get_current_user)):
