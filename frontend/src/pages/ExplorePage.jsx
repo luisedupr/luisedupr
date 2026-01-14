@@ -120,17 +120,17 @@ export default function ExplorePage() {
           <Link to={user ? "/dashboard" : "/"}>
             <Button variant="ghost" className="w-full justify-start gap-3 h-11 text-gray-300 hover:text-white hover:bg-[#1e1e24]">
               <ArrowLeft className="w-5 h-5" />
-              {user ? t("chat.dashboard") : "Home"}
+              {user ? t("common.dashboard") : t("common.home")}
             </Button>
           </Link>
           
           <div className="pt-4 border-t border-[#27272a] mt-4">
-            <p className="text-xs text-gray-500 uppercase tracking-wider mb-3 px-3">Filter</p>
+            <p className="text-xs text-gray-500 uppercase tracking-wider mb-3 px-3">{t("explore.filter")}</p>
             {[
-              { id: "all", label: "All Projects", icon: Sparkles },
-              { id: "website", label: "Websites", icon: Globe },
-              { id: "app", label: "Apps", icon: Layers },
-              { id: "game", label: "Games", icon: Gamepad2 }
+              { id: "all", label: t("explore.allProjects"), icon: Sparkles },
+              { id: "website", label: t("explore.websites"), icon: Globe },
+              { id: "app", label: t("explore.apps"), icon: Layers },
+              { id: "game", label: t("explore.games"), icon: Gamepad2 }
             ].map(item => (
               <Button
                 key={item.id}
