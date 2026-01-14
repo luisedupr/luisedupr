@@ -284,6 +284,20 @@ export const translations = {
       replyByEmail: "Reply by email",
       anonymous: "Anonymous"
     },
+    credits: {
+      title: "Credits",
+      getMore: "Get more credits",
+      lowCredits: "Low credits. Upgrade your plan!",
+      creditsPerAction: "credits",
+      actions: {
+        message: "message",
+        image: "image",
+        video: "video",
+        audio: "audio",
+        model3d: "3D model",
+        code: "code"
+      }
+    },
     common: {
       loading: "Loading...",
       error: "Error",
