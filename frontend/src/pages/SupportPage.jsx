@@ -470,15 +470,15 @@ export default function SupportPage() {
                 </div>
 
                 <div className="mt-8 text-center">
-                  <p className="text-gray-400 mb-4">¿No encontraste tu respuesta?</p>
+                  <p className="text-gray-400 mb-4">{t("support.faqNotFound")}</p>
                   <div className="flex gap-4 justify-center">
                     <Button onClick={() => setActiveTab("chat")} variant="outline" className="border-[#27272a] text-white">
                       <Bot className="w-4 h-4 mr-2" />
-                      Pregunta al Chatbot
+                      {t("support.askChatbot")}
                     </Button>
                     <Button onClick={() => setActiveTab("contact")} className="btn-primary">
                       <Mail className="w-4 h-4 mr-2" />
-                      Contáctanos
+                      {t("support.contactUs")}
                     </Button>
                   </div>
                 </div>
