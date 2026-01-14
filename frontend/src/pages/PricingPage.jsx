@@ -217,7 +217,7 @@ export default function PricingPage() {
 
   const handleBuyCredits = async (packageId) => {
     if (!token) {
-      toast.error("Debes iniciar sesión para comprar créditos");
+      toast.error(t("pricing.loginRequired"));
       return;
     }
 
