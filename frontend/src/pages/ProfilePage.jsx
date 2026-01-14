@@ -379,18 +379,18 @@ export default function ProfilePage() {
                       </div>
                       <div className="text-center p-4 bg-[#1e1e24] rounded-lg">
                         <p className="text-2xl font-bold text-green-400">{referrals.credits_earned}</p>
-                        <p className="text-gray-500 text-sm">Créditos ganados</p>
+                        <p className="text-gray-500 text-sm">{t("profile.creditsEarned") || "Credits earned"}</p>
                       </div>
                       <div className="text-center p-4 bg-[#1e1e24] rounded-lg">
                         <p className="text-2xl font-bold text-purple-400">{referrals.referral_code}</p>
-                        <p className="text-gray-500 text-sm">Tu código</p>
+                        <p className="text-gray-500 text-sm">{t("profile.yourCode") || "Your code"}</p>
                       </div>
                     </div>
                   </div>
 
                   {referrals.referrals?.length > 0 && (
                     <div className="glass rounded-xl p-6 border border-[#27272a]">
-                      <h3 className="text-lg font-semibold text-white mb-4">Tus referidos</h3>
+                      <h3 className="text-lg font-semibold text-white mb-4">{t("profile.yourReferrals")}</h3>
                       <div className="space-y-3">
                         {referrals.referrals.map(ref => (
                           <div key={ref.id} className="flex items-center justify-between py-2 border-b border-[#27272a] last:border-0">
@@ -407,13 +407,13 @@ export default function ProfilePage() {
               {/* Payments Tab */}
               {activeTab === "payments" && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <h2 className="text-2xl font-bold text-white mb-6">Historial de Pagos</h2>
+                  <h2 className="text-2xl font-bold text-white mb-6">{t("profile.paymentHistory")}</h2>
                   {payments.length === 0 ? (
                     <div className="text-center py-16 glass rounded-xl border border-[#27272a]">
                       <CreditCard className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                      <p className="text-gray-500">No tienes pagos registrados</p>
+                      <p className="text-gray-500">{t("profile.noPayments")}</p>
                       <Link to="/pricing">
-                        <Button className="btn-primary mt-4">Ver planes</Button>
+                        <Button className="btn-primary mt-4">{t("profile.viewPlans")}</Button>
                       </Link>
                     </div>
                   ) : (
@@ -421,10 +421,10 @@ export default function ProfilePage() {
                       <table className="w-full">
                         <thead className="bg-[#1e1e24]">
                           <tr>
-                            <th className="text-left p-4 text-gray-400 font-medium">Plan</th>
-                            <th className="text-left p-4 text-gray-400 font-medium">Monto</th>
-                            <th className="text-left p-4 text-gray-400 font-medium">Estado</th>
-                            <th className="text-left p-4 text-gray-400 font-medium">Fecha</th>
+                            <th className="text-left p-4 text-gray-400 font-medium">{t("profile.plan")}</th>
+                            <th className="text-left p-4 text-gray-400 font-medium">{t("profile.amount") || "Amount"}</th>
+                            <th className="text-left p-4 text-gray-400 font-medium">{t("profile.status") || "Status"}</th>
+                            <th className="text-left p-4 text-gray-400 font-medium">{t("profile.date") || "Date"}</th>
                           </tr>
                         </thead>
                         <tbody>
