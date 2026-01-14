@@ -325,10 +325,6 @@ export default function ChatPage() {
           </Button>
         </div>
       </aside>
-            {t("dashboard.logout")}
-          </Button>
-        </div>
-      </aside>
 
       {/* Main Chat Area */}
       <main className="flex-1 flex flex-col h-screen">
