@@ -41,6 +41,15 @@ EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 # Stripe Config
 STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
 
+# Email Config (Resend)
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
+SUPPORT_EMAIL = "support@robotica-aitech.com"
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+
+# Initialize Resend
+if RESEND_API_KEY:
+    resend.api_key = RESEND_API_KEY
+
 # Pricing Plans
 PRICING_PLANS = {
     "free": {
