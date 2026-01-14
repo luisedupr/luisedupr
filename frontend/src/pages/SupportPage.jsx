@@ -149,7 +149,7 @@ export default function SupportPage() {
             <Link to={user ? "/dashboard" : "/"}>
               <Button variant="outline" className="border-[#27272a] text-white hover:bg-[#1e1e24]">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                {user ? "Dashboard" : "Inicio"}
+                {user ? t("common.dashboard") : t("common.home")}
               </Button>
             </Link>
           </div>
