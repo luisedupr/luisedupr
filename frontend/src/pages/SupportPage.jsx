@@ -17,13 +17,32 @@ import { motion, AnimatePresence } from "framer-motion";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export default function SupportPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("chat");
   
+  // Get welcome message based on current language
+  const getWelcomeMessage = () => {
+    const welcomeMessages = {
+      es: "¡Hola! Soy el asistente de Robotica-AI. ¿En qué puedo ayudarte hoy?",
+      en: "Hello! I'm the Robotica-AI assistant. How can I help you today?",
+      fr: "Bonjour! Je suis l'assistant Robotica-AI. Comment puis-je vous aider aujourd'hui?",
+      de: "Hallo! Ich bin der Robotica-AI Assistent. Wie kann ich Ihnen heute helfen?",
+      pt: "Olá! Sou o assistente da Robotica-AI. Como posso ajudá-lo hoje?",
+      zh: "你好！我是Robotica-AI助手。今天有什么可以帮您的？",
+      ja: "こんにちは！Robotica-AIアシスタントです。本日はどのようなご用件でしょうか？",
+      ko: "안녕하세요! Robotica-AI 어시스턴트입니다. 무엇을 도와드릴까요?",
+      ar: "مرحباً! أنا مساعد Robotica-AI. كيف يمكنني مساعدتك اليوم؟",
+      hi: "नमस्ते! मैं Robotica-AI सहायक हूं। आज मैं आपकी कैसे मदद कर सकता हूं?",
+      it: "Ciao! Sono l'assistente di Robotica-AI. Come posso aiutarti oggi?",
+      ru: "Привет! Я ассистент Robotica-AI. Чем могу помочь сегодня?"
+    };
+    return welcomeMessages[i18n.language] || welcomeMessages.en;
+  };
+  
   // Chat state
   const [chatMessages, setChatMessages] = useState([
-    { role: "assistant", content: "¡Hola! Soy el asistente de Robotica-AI. ¿En qué puedo ayudarte hoy?" }
+    { role: "assistant", content: getWelcomeMessage() }
   ]);
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
