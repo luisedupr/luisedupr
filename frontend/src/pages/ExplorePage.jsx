@@ -256,8 +256,8 @@ export default function ExplorePage() {
               <div className="w-20 h-20 rounded-full bg-[#1e1e24] flex items-center justify-center mx-auto mb-4">
                 <Code className="w-10 h-10 text-gray-600" />
               </div>
-              <h3 className="text-xl font-semibold text-white mb-2">No public projects yet</h3>
-              <p className="text-gray-500">Be the first to share your creation with the community!</p>
+              <h3 className="text-xl font-semibold text-white mb-2">{t("explore.noProjects")}</h3>
+              <p className="text-gray-500">{t("explore.beFirst")}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
