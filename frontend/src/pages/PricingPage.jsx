@@ -41,9 +41,13 @@ export default function PricingPage() {
   const [paymentStatus, setPaymentStatus] = useState(null);
   const [checkingPayment, setCheckingPayment] = useState(false);
   const [activeTab, setActiveTab] = useState("plans"); // plans or credits
+  const [paymentMethod, setPaymentMethod] = useState("stripe"); // stripe, paypal, crypto
+  const [showPayPalFor, setShowPayPalFor] = useState(null); // plan or package ID
+  const [cryptoInfo, setCryptoInfo] = useState(null);
 
   useEffect(() => {
     fetchPlans();
+    fetchCryptoInfo();
     if (token) {
       fetchSubscription();
     }
@@ -53,13 +57,55 @@ export default function PricingPage() {
   useEffect(() => {
     const sessionId = searchParams.get("session_id");
     const creditsSessionId = searchParams.get("credits_session_id");
+    const paypalPaymentId = searchParams.get("paymentId");
+    const paypalPayerId = searchParams.get("PayerID");
+    
     if (sessionId && token) {
       pollPaymentStatus(sessionId);
     }
     if (creditsSessionId && token) {
       pollCreditsStatus(creditsSessionId);
     }
+    if (paypalPaymentId && paypalPayerId && token) {
+      executePayPalPayment(paypalPaymentId, paypalPayerId);
+    }
   }, [searchParams, token]);
+
+  const fetchCryptoInfo = async () => {
+    try {
+      const res = await fetch(`${API}/payments/crypto-info`);
+      if (res.ok) {
+        const data = await res.json();
+        setCryptoInfo(data);
+      }
+    } catch (e) {
+      console.error("Error fetching crypto info:", e);
+    }
+  };
+
+  const executePayPalPayment = async (paymentId, payerId) => {
+    setCheckingPayment(true);
+    try {
+      const res = await fetch(`${API}/paypal/execute?payment_id=${paymentId}&payer_id=${payerId}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      if (res.ok) {
+        const data = await res.json();
+        setPaymentStatus({ type: "success", message: data.message });
+        fetchSubscription();
+        window.history.replaceState({}, document.title, "/pricing");
+      } else {
+        const error = await res.json();
+        setPaymentStatus({ type: "error", message: error.detail || "Error al procesar pago" });
+      }
+    } catch (e) {
+      setPaymentStatus({ type: "error", message: "Error al ejecutar pago de PayPal" });
+    } finally {
+      setCheckingPayment(false);
+    }
+  };
 
   const fetchPlans = async () => {
     try {
