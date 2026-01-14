@@ -2730,24 +2730,44 @@ COSTO POR ACCIÓN:
 - 3D: 25 créditos
 - Código: 2 créditos
 
-Responde de forma amable, concisa y profesional en español. Si no puedes resolver algo, sugiere contactar a support@robotica-aitech.com"""
+Responde de forma amable, concisa y profesional. Si no puedes resolver algo, sugiere contactar a support@robotica-aitech.com
+
+IMPORTANTE: Responde SIEMPRE en el mismo idioma que el usuario use para escribirte."""
+
+# Language-specific error messages for support chat
+SUPPORT_ERROR_MESSAGES = {
+    "es": "Lo siento, hubo un error. Por favor contacta a support@robotica-aitech.com",
+    "en": "Sorry, there was an error. Please contact support@robotica-aitech.com",
+    "fr": "Désolé, une erreur s'est produite. Veuillez contacter support@robotica-aitech.com",
+    "de": "Entschuldigung, es ist ein Fehler aufgetreten. Bitte kontaktieren Sie support@robotica-aitech.com",
+    "pt": "Desculpe, ocorreu um erro. Por favor, entre em contato com support@robotica-aitech.com",
+    "zh": "抱歉，发生错误。请联系 support@robotica-aitech.com",
+    "ja": "申し訳ありません、エラーが発生しました。support@robotica-aitech.com までご連絡ください",
+    "ko": "죄송합니다. 오류가 발생했습니다. support@robotica-aitech.com으로 문의해 주세요",
+    "ar": "عذراً، حدث خطأ. يرجى التواصل مع support@robotica-aitech.com",
+    "hi": "क्षमा करें, एक त्रुटि हुई। कृपया support@robotica-aitech.com से संपर्क करें",
+    "it": "Spiacente, si è verificato un errore. Contatta support@robotica-aitech.com",
+    "ru": "Извините, произошла ошибка. Пожалуйста, свяжитесь с support@robotica-aitech.com"
+}
 
 class SupportChatRequest(BaseModel):
     message: str
     session_id: Optional[str] = None
+    language: Optional[str] = "es"
 
 @api_router.post("/support/chat")
 async def support_chat(data: SupportChatRequest):
-    """AI Support chatbot - no authentication required"""
+    """AI Support chatbot - no authentication required, multilingual"""
     try:
         session_id = data.session_id or str(uuid.uuid4())
+        lang = data.language or "es"
         
         llm_chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
             session_id=f"support-{session_id}",
             system_message=SUPPORT_SYSTEM_PROMPT
         )
-        llm_chat.with_model("openai", "gpt-4o-mini")  # Cheaper model for support
+        llm_chat.with_model("openai", "gpt-4o-mini")
         
         user_message = UserMessage(text=data.message)
         response = await llm_chat.send_message(user_message)
@@ -2758,8 +2778,9 @@ async def support_chat(data: SupportChatRequest):
         }
     except Exception as e:
         logger.error(f"Support chat error: {e}")
+        error_msg = SUPPORT_ERROR_MESSAGES.get(data.language, SUPPORT_ERROR_MESSAGES["en"])
         return {
-            "response": "Lo siento, hubo un error. Por favor contacta a support@robotica-aitech.com",
+            "response": error_msg,
             "session_id": data.session_id or str(uuid.uuid4())
         }
 
