@@ -438,11 +438,11 @@ export default function PricingPage() {
                           ${plan.price}
                         </span>
                         {plan.price > 0 && (
-                          <span className="text-gray-400">/mes</span>
+                          <span className="text-gray-400">{t("pricing.month")}</span>
                         )}
                       </div>
                       <p className="text-purple-400 mt-2">
-                        {plan.credits.toLocaleString()} créditos/mes
+                        {plan.credits.toLocaleString()} {t("pricing.creditsMonth")}
                       </p>
                     </div>
 
