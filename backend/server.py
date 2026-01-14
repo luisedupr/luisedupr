@@ -1993,8 +1993,16 @@ async def delete_notification(notification_id: str, user: dict = Depends(get_cur
 
 @api_router.get("/pricing")
 async def get_pricing_plans():
-    """Get all pricing plans"""
-    return {"plans": PRICING_PLANS}
+    """Get all pricing plans and credit packages"""
+    return {
+        "plans": PRICING_PLANS,
+        "credit_packages": CREDIT_PACKAGES
+    }
+
+@api_router.get("/credit-packages")
+async def get_credit_packages():
+    """Get available credit packages for purchase"""
+    return {"packages": CREDIT_PACKAGES}
 
 @api_router.get("/subscription")
 async def get_user_subscription(user: dict = Depends(get_current_user)):
@@ -2006,12 +2014,123 @@ async def get_user_subscription(user: dict = Depends(get_current_user)):
         return UserSubscription(
             plan_id="free",
             plan_name="Free",
-            credits=50,
+            credits=35,
             credits_used=0,
             expires_at=None
         )
     
     return UserSubscription(**subscription)
+
+class CreditPackageRequest(BaseModel):
+    package_id: str
+    origin_url: str
+
+@api_router.post("/checkout/credits")
+async def purchase_credits(request: Request, data: CreditPackageRequest, user: dict = Depends(get_current_user)):
+    """Purchase extra credits (one-time, never expire)"""
+    package_id = data.package_id
+    origin_url = data.origin_url
+    
+    if package_id not in CREDIT_PACKAGES:
+        raise HTTPException(status_code=400, detail="Paquete de créditos inválido")
+    
+    package = CREDIT_PACKAGES[package_id]
+    
+    # Initialize Stripe
+    host_url = str(request.base_url).rstrip('/')
+    webhook_url = f"{host_url}/api/webhook/stripe"
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+    
+    # Create checkout session
+    success_url = f"{origin_url}/pricing?credits_session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = f"{origin_url}/pricing"
+    
+    checkout_request = CheckoutSessionRequest(
+        amount=float(package["price"]),
+        currency="usd",
+        success_url=success_url,
+        cancel_url=cancel_url,
+        metadata={
+            "user_id": user["id"],
+            "user_email": user["email"],
+            "type": "credits",
+            "package_id": package_id,
+            "credits": str(package["credits"])
+        },
+        payment_methods=["card", "crypto"]
+    )
+    
+    session = await stripe_checkout.create_checkout_session(checkout_request)
+    
+    # Create transaction record
+    transaction = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "user_email": user["email"],
+        "type": "credits",
+        "package_id": package_id,
+        "credits": package["credits"],
+        "amount": float(package["price"]),
+        "currency": "usd",
+        "session_id": session.session_id,
+        "status": "pending",
+        "payment_status": "initiated",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.payment_transactions.insert_one(transaction)
+    
+    return {"url": session.url, "session_id": session.session_id}
+
+@api_router.get("/checkout/credits/status/{session_id}")
+async def get_credits_purchase_status(request: Request, session_id: str, user: dict = Depends(get_current_user)):
+    """Check credit purchase status and add credits if paid"""
+    transaction = await db.payment_transactions.find_one({"session_id": session_id, "user_id": user["id"], "type": "credits"})
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transacción no encontrada")
+    
+    if transaction.get("payment_status") == "paid":
+        return {
+            "status": "complete",
+            "payment_status": "paid",
+            "credits_added": transaction["credits"],
+            "message": "Créditos ya añadidos"
+        }
+    
+    # Check with Stripe
+    host_url = str(request.base_url).rstrip('/')
+    webhook_url = f"{host_url}/api/webhook/stripe"
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+    
+    try:
+        status = await stripe_checkout.get_checkout_status(session_id)
+        
+        await db.payment_transactions.update_one(
+            {"session_id": session_id},
+            {"$set": {"status": status.status, "payment_status": status.payment_status}}
+        )
+        
+        if status.payment_status == "paid":
+            # Add bonus credits to user
+            await db.subscriptions.update_one(
+                {"user_id": user["id"]},
+                {"$inc": {"bonus_credits": transaction["credits"]}},
+                upsert=True
+            )
+            
+            return {
+                "status": status.status,
+                "payment_status": status.payment_status,
+                "credits_added": transaction["credits"],
+                "message": f"¡{transaction['credits']} créditos añadidos a tu cuenta!"
+            }
+        
+        return {
+            "status": status.status,
+            "payment_status": status.payment_status
+        }
+    except Exception as e:
+        logger.error(f"Error checking credits status: {e}")
+        raise HTTPException(status_code=500, detail="Error verificando estado del pago")
 
 @api_router.post("/checkout")
 async def create_checkout_session(request: Request, data: CheckoutRequest, user: dict = Depends(get_current_user)):
