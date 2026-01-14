@@ -187,8 +187,8 @@ export default function ExplorePage() {
                 <Users className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-white font-['Outfit']">Explore Projects</h1>
-                <p className="text-gray-400">Discover and clone amazing projects from the community</p>
+                <h1 className="text-3xl font-bold text-white font-['Outfit']">{t("explore.title")}</h1>
+                <p className="text-gray-400">{t("explore.subtitle")}</p>
               </div>
             </div>
 
@@ -198,7 +198,7 @@ export default function ExplorePage() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search projects..."
+                placeholder={t("explore.searchPlaceholder")}
                 className="pl-10 bg-[#121217] border-[#27272a] text-white h-12"
                 data-testid="explore-search"
               />
