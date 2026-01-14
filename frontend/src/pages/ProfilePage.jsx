@@ -131,15 +131,16 @@ export default function ProfilePage() {
   };
 
   const tabs = [
-    { id: "profile", label: "Perfil", icon: User },
-    { id: "usage", label: "Uso", icon: BarChart3 },
-    { id: "favorites", label: "Favoritos", icon: Heart },
-    { id: "referrals", label: "Referidos", icon: Gift },
-    { id: "payments", label: "Pagos", icon: CreditCard }
+    { id: "profile", label: t("profile.tabs.profile"), icon: User },
+    { id: "usage", label: t("profile.tabs.usage"), icon: BarChart3 },
+    { id: "favorites", label: t("profile.tabs.favorites"), icon: Heart },
+    { id: "referrals", label: t("profile.tabs.referrals"), icon: Gift },
+    { id: "payments", label: t("profile.tabs.payments"), icon: CreditCard }
   ];
 
   const formatDate = (dateStr) => {
-    return new Date(dateStr).toLocaleDateString("es-ES", {
+    const locale = t("common.locale") || "en-US";
+    return new Date(dateStr).toLocaleDateString(locale, {
       year: "numeric", month: "short", day: "numeric"
     });
   };
