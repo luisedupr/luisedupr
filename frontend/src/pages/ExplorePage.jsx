@@ -170,7 +170,7 @@ export default function ExplorePage() {
           ) : (
             <Link to="/auth">
               <Button className="w-full btn-primary mt-4">
-                Sign In to Clone
+                {t("explore.signInToClone")}
               </Button>
             </Link>
           )}
