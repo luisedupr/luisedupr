@@ -488,7 +488,11 @@ async def register(data: UserCreate, referral_code: Optional[str] = None):
 @api_router.post("/auth/login", response_model=TokenResponse)
 async def login(data: UserLogin):
     user = await db.users.find_one({"email": data.email}, {"_id": 0})
-    if not user or not verify_password(data.password, user["password_hash"]):
+    
+    # Handle both password_hash and password field names for backwards compatibility
+    password_field = user.get("password_hash") or user.get("password") if user else None
+    
+    if not user or not password_field or not verify_password(data.password, password_field):
         raise HTTPException(status_code=401, detail="Credenciales inválidas")
     
     token = create_token(user["id"])
