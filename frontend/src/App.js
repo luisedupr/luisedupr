@@ -175,6 +175,7 @@ function AppContent() {
           />
           <Route path="/explore" element={<ExplorePage />} />
           <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/support" element={<SupportPage />} />
           <Route 
             path="/profile" 
             element={
