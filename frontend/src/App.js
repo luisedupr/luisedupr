@@ -15,6 +15,7 @@ import TemplatesPage from "./pages/TemplatesPage";
 import ExplorePage from "./pages/ExplorePage";
 import PricingPage from "./pages/PricingPage";
 import ProfilePage from "./pages/ProfilePage";
+import SupportPage from "./pages/SupportPage";
 import "./App.css";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
