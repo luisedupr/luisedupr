@@ -352,10 +352,10 @@ export default function ExplorePage() {
                   className="btn-primary"
                 >
                   <Copy className="w-4 h-4 mr-2" />
-                  Clone Project
+                  {t("explore.clone")}
                 </Button>
                 <Button variant="ghost" onClick={() => setPreviewProject(null)} className="text-gray-400">
-                  Close
+                  {t("common.close")}
                 </Button>
               </div>
             </div>
