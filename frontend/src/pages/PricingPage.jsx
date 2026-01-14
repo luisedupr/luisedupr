@@ -334,10 +334,11 @@ export default function PricingPage() {
         if (!res.ok) {
           const error = await res.json();
           throw new Error(error.detail || "Error al crear sesión de pago");
-      }
+        }
 
-      const data = await res.json();
-      window.location.href = data.url;
+        const data = await res.json();
+        window.location.href = data.url;
+      }
     } catch (e) {
       toast.error(e.message);
       setProcessingPackage(null);
