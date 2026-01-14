@@ -3,7 +3,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { 
   Cpu, MessageSquare, Send, Plus, Trash2, ArrowLeft,
-  Loader2, Bot, User, Copy, Check, LogOut
+  Loader2, Bot, User, Copy, Check, LogOut, Menu, X
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
