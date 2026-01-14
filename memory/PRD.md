@@ -175,6 +175,19 @@ Backend (FastAPI + MongoDB)
   - `/app/frontend/src/pages/ExplorePage.jsx`
   - `/app/frontend/src/pages/SupportPage.jsx`
 
+### Bug #6: Profile/Admin Pages Missing Translations ✅ FIXED (January 14, 2025)
+- **Problem**: ProfilePage and AdminPage had hardcoded Spanish strings in toast messages
+- **Solution**: 
+  - Added `admin` and `credits` translation sections for ALL 12 languages
+  - Updated ProfilePage.jsx to use t() for all toast messages (profileUpdated, errorSaving, linkCopied)
+  - Updated AdminPage.jsx to use t() for all toast messages (accessDenied, noPermission, errorLoading)
+  - Added missing profile keys: `profileUpdated`, `errorSaving`
+  - Added missing admin keys: `accessDenied`, `noPermission`, `errorLoading`
+- **Files Modified**: 
+  - `/app/frontend/src/i18n/translations.js` (added admin, credits sections for ALL 12 languages)
+  - `/app/frontend/src/pages/ProfilePage.jsx`
+  - `/app/frontend/src/pages/AdminPage.jsx`
+
 ## Notes
 - **3D Generation**: UI ready, returns placeholder without FAL_API_KEY
 - **Video Generation**: Takes 2-5 minutes per video
@@ -187,6 +200,7 @@ Backend (FastAPI + MongoDB)
 1. 3D generation requires FAL_API_KEY (currently placeholder)
 2. Video generation can take up to 5 minutes
 3. Audio text limited to 4096 characters
+4. Contact form emails not sending (requires RESEND_API_KEY)
 
 ## Future Enhancements (Backlog)
 1. Real 3D generation with fal.ai integration
@@ -195,6 +209,7 @@ Backend (FastAPI + MongoDB)
 4. Music generation
 5. Real-time collaboration on projects
 6. More code templates
+7. Configure Resend for contact form emails
 
 ## Recent Updates (January 2025)
 
