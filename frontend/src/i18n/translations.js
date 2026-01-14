@@ -566,6 +566,8 @@ export const translations = {
       bioPlaceholder: "Escribe algo sobre ti...",
       editProfile: "Editar",
       saveProfile: "Guardar",
+      profileUpdated: "Perfil actualizado",
+      errorSaving: "Error al guardar",
       usageStats: "Estadísticas de Uso",
       totalActions: "Acciones totales",
       creditsUsed: "Créditos usados",
