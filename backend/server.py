@@ -2530,6 +2530,214 @@ async def get_payment_history(user: dict = Depends(get_current_user)):
     ).sort("created_at", -1).to_list(50)
     return {"transactions": transactions}
 
+# ==================== PAYPAL PAYMENT ENDPOINTS ====================
+
+class PayPalOrderRequest(BaseModel):
+    plan_id: Optional[str] = None
+    package_id: Optional[str] = None
+    return_url: str
+    cancel_url: str
+
+@api_router.post("/paypal/create-order")
+async def create_paypal_order(data: PayPalOrderRequest, user: dict = Depends(get_current_user)):
+    """Create a PayPal order for subscription or credits"""
+    if not PAYPAL_CLIENT_ID:
+        raise HTTPException(status_code=500, detail="PayPal no configurado")
+    
+    # Determine the purchase details
+    if data.plan_id:
+        plan = PRICING_PLANS.get(data.plan_id)
+        if not plan:
+            raise HTTPException(status_code=400, detail="Plan no encontrado")
+        if plan["price"] == 0:
+            raise HTTPException(status_code=400, detail="El plan gratuito no requiere pago")
+        amount = plan["price"]
+        description = f"Robotica-AI {plan['name']} Plan - Monthly Subscription"
+        item_type = "subscription"
+        item_id = data.plan_id
+    elif data.package_id:
+        package = CREDIT_PACKAGES.get(data.package_id)
+        if not package:
+            raise HTTPException(status_code=400, detail="Paquete no encontrado")
+        amount = package["price"]
+        description = f"Robotica-AI {package['credits']} Credits Pack"
+        item_type = "credits"
+        item_id = data.package_id
+    else:
+        raise HTTPException(status_code=400, detail="Debe especificar plan_id o package_id")
+    
+    # Create PayPal payment
+    payment = paypalrestsdk.Payment({
+        "intent": "sale",
+        "payer": {
+            "payment_method": "paypal"
+        },
+        "redirect_urls": {
+            "return_url": data.return_url,
+            "cancel_url": data.cancel_url
+        },
+        "transactions": [{
+            "item_list": {
+                "items": [{
+                    "name": description,
+                    "sku": item_id,
+                    "price": str(amount),
+                    "currency": "USD",
+                    "quantity": 1
+                }]
+            },
+            "amount": {
+                "total": str(amount),
+                "currency": "USD"
+            },
+            "description": description
+        }]
+    })
+    
+    if payment.create():
+        # Store transaction
+        transaction = {
+            "id": str(uuid.uuid4()),
+            "user_id": user["id"],
+            "payment_id": payment.id,
+            "type": item_type,
+            "plan_id": data.plan_id if data.plan_id else None,
+            "package_id": data.package_id if data.package_id else None,
+            "amount": amount,
+            "provider": "paypal",
+            "status": "created",
+            "payment_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.payment_transactions.insert_one(transaction)
+        
+        # Get approval URL
+        for link in payment.links:
+            if link.rel == "approval_url":
+                return {
+                    "payment_id": payment.id,
+                    "approval_url": link.href
+                }
+        
+        raise HTTPException(status_code=500, detail="No se encontró URL de aprobación")
+    else:
+        logger.error(f"PayPal error: {payment.error}")
+        raise HTTPException(status_code=500, detail=f"Error de PayPal: {payment.error}")
+
+@api_router.post("/paypal/execute")
+async def execute_paypal_payment(payment_id: str, payer_id: str, user: dict = Depends(get_current_user)):
+    """Execute a PayPal payment after user approval"""
+    if not PAYPAL_CLIENT_ID:
+        raise HTTPException(status_code=500, detail="PayPal no configurado")
+    
+    # Find transaction
+    transaction = await db.payment_transactions.find_one({
+        "payment_id": payment_id,
+        "user_id": user["id"],
+        "provider": "paypal"
+    })
+    
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transacción no encontrada")
+    
+    # Execute payment
+    payment = paypalrestsdk.Payment.find(payment_id)
+    
+    if payment.execute({"payer_id": payer_id}):
+        # Update transaction
+        await db.payment_transactions.update_one(
+            {"payment_id": payment_id},
+            {"$set": {"status": "complete", "payment_status": "paid", "payer_id": payer_id}}
+        )
+        
+        # Process based on type
+        if transaction["type"] == "subscription":
+            plan = PRICING_PLANS.get(transaction["plan_id"])
+            if plan:
+                from datetime import timedelta
+                now = datetime.now(timezone.utc)
+                expires_at = (now + timedelta(days=30)).isoformat()
+                
+                await db.subscriptions.update_one(
+                    {"user_id": user["id"]},
+                    {"$set": {
+                        "plan_id": transaction["plan_id"],
+                        "plan_name": plan["name"],
+                        "credits": plan["credits"],
+                        "credits_used": 0,
+                        "expires_at": expires_at,
+                        "updated_at": now.isoformat()
+                    }},
+                    upsert=True
+                )
+                
+                return {
+                    "status": "success",
+                    "message": f"¡Plan {plan['name']} activado exitosamente!",
+                    "plan_name": plan["name"]
+                }
+        
+        elif transaction["type"] == "credits":
+            package = CREDIT_PACKAGES.get(transaction["package_id"])
+            if package:
+                # Add credits to user
+                await db.subscriptions.update_one(
+                    {"user_id": user["id"]},
+                    {"$inc": {"credits": package["credits"]}},
+                    upsert=True
+                )
+                
+                return {
+                    "status": "success",
+                    "message": f"¡{package['credits']} créditos añadidos!",
+                    "credits_added": package["credits"]
+                }
+        
+        return {"status": "success", "message": "Pago completado"}
+    else:
+        logger.error(f"PayPal execute error: {payment.error}")
+        await db.payment_transactions.update_one(
+            {"payment_id": payment_id},
+            {"$set": {"status": "failed", "payment_status": "failed", "error": str(payment.error)}}
+        )
+        raise HTTPException(status_code=500, detail=f"Error al ejecutar pago: {payment.error}")
+
+# ==================== CRYPTO/USDC PAYMENT INFO ====================
+
+@api_router.get("/payments/crypto-info")
+async def get_crypto_payment_info():
+    """Get USDC wallet information for manual crypto payments"""
+    if not USDC_WALLET_ADDRESS:
+        raise HTTPException(status_code=500, detail="Wallet USDC no configurado")
+    
+    return {
+        "wallet_address": USDC_WALLET_ADDRESS,
+        "network": USDC_NETWORK,
+        "currency": "USDC",
+        "note": "Por favor incluye tu email en el memo/descripción de la transacción"
+    }
+
+# ==================== PAYMENT CONFIG ENDPOINT ====================
+
+@api_router.get("/payments/config")
+async def get_payment_config():
+    """Get available payment methods configuration"""
+    return {
+        "stripe": {
+            "enabled": bool(STRIPE_API_KEY),
+            "methods": ["card", "crypto"]
+        },
+        "paypal": {
+            "enabled": bool(PAYPAL_CLIENT_ID),
+            "client_id": PAYPAL_CLIENT_ID if PAYPAL_CLIENT_ID else None
+        },
+        "crypto": {
+            "enabled": bool(USDC_WALLET_ADDRESS),
+            "wallet": USDC_WALLET_ADDRESS,
+            "network": USDC_NETWORK
+        }
+    }
+
 # ==================== USER PROFILE & SETTINGS ====================
 
 @api_router.get("/profile")
