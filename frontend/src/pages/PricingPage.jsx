@@ -236,27 +236,50 @@ export default function PricingPage() {
     setProcessingPlan(planId);
 
     try {
-      const res = await fetch(`${API}/checkout`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          plan_id: planId,
-          origin_url: window.location.origin
-        })
-      });
+      if (paymentMethod === "paypal") {
+        // PayPal flow
+        const res = await fetch(`${API}/paypal/create-order`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            plan_id: planId,
+            return_url: `${window.location.origin}/pricing`,
+            cancel_url: `${window.location.origin}/pricing`
+          })
+        });
 
-      if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.detail || "Error al crear sesión de pago");
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.detail || "Error al crear orden de PayPal");
+        }
+
+        const data = await res.json();
+        window.location.href = data.approval_url;
+      } else {
+        // Stripe flow
+        const res = await fetch(`${API}/checkout`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            plan_id: planId,
+            origin_url: window.location.origin
+          })
+        });
+
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.detail || "Error al crear sesión de pago");
+        }
+
+        const data = await res.json();
+        window.location.href = data.url;
       }
-
-      const data = await res.json();
-      
-      // Redirect to Stripe
-      window.location.href = data.url;
     } catch (e) {
       toast.error(e.message);
       setProcessingPlan(null);
@@ -272,21 +295,45 @@ export default function PricingPage() {
     setProcessingPackage(packageId);
 
     try {
-      const res = await fetch(`${API}/checkout/credits`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          package_id: packageId,
-          origin_url: window.location.origin
-        })
-      });
+      if (paymentMethod === "paypal") {
+        // PayPal flow
+        const res = await fetch(`${API}/paypal/create-order`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            package_id: packageId,
+            return_url: `${window.location.origin}/pricing`,
+            cancel_url: `${window.location.origin}/pricing`
+          })
+        });
 
-      if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.detail || "Error al crear sesión de pago");
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.detail || "Error al crear orden de PayPal");
+        }
+
+        const data = await res.json();
+        window.location.href = data.approval_url;
+      } else {
+        // Stripe flow
+        const res = await fetch(`${API}/checkout/credits`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            package_id: packageId,
+            origin_url: window.location.origin
+          })
+        });
+
+        if (!res.ok) {
+          const error = await res.json();
+          throw new Error(error.detail || "Error al crear sesión de pago");
       }
 
       const data = await res.json();
