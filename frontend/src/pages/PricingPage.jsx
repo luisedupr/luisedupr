@@ -360,12 +360,38 @@ export default function PricingPage() {
             </motion.div>
           )}
 
-          {/* Pricing Cards */}
+          {/* Tabs: Plans vs Credits */}
+          <div className="flex justify-center mb-8">
+            <div className="inline-flex bg-[#1e1e24] rounded-xl p-1">
+              <button
+                onClick={() => setActiveTab("plans")}
+                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === "plans" 
+                    ? "bg-purple-500 text-white" 
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                Planes Mensuales
+              </button>
+              <button
+                onClick={() => setActiveTab("credits")}
+                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === "credits" 
+                    ? "bg-purple-500 text-white" 
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                Comprar Créditos
+              </button>
+            </div>
+          </div>
+
+          {/* Pricing Cards - Plans */}
           {loading ? (
             <div className="flex justify-center py-16">
               <Loader2 className="w-8 h-8 text-purple-500 animate-spin" />
             </div>
-          ) : (
+          ) : activeTab === "plans" ? (
             <div className="grid md:grid-cols-3 gap-8">
               {Object.entries(plans).map(([planId, plan], index) => {
                 const Icon = planIcons[planId] || Sparkles;
