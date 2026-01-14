@@ -112,12 +112,12 @@ export default function ProfilePage() {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
-        toast.success("Perfil actualizado");
+        toast.success(t("profile.profileUpdated"));
         setEditing(false);
         fetchProfile();
       }
     } catch (e) {
-      toast.error("Error al guardar");
+      toast.error(t("profile.errorSaving"));
     } finally {
       setSaving(false);
     }
@@ -126,7 +126,7 @@ export default function ProfilePage() {
   const copyReferralLink = () => {
     navigator.clipboard.writeText(referrals?.referral_link || "");
     setCopied(true);
-    toast.success("¡Link copiado!");
+    toast.success(t("profile.linkCopied"));
     setTimeout(() => setCopied(false), 2000);
   };
 

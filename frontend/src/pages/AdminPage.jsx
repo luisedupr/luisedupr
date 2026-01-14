@@ -24,7 +24,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!user?.is_admin) {
-      toast.error("Acceso denegado - Solo administradores");
+      toast.error(t("admin.accessDenied"));
       navigate("/dashboard");
       return;
     }
@@ -42,12 +42,12 @@ export default function AdminPage() {
         const data = await res.json();
         setMessages(data.messages || []);
       } else if (res.status === 403) {
-        toast.error("No tienes permisos de administrador");
+        toast.error(t("admin.noPermission"));
         navigate("/dashboard");
       }
     } catch (e) {
       console.error(e);
-      toast.error("Error al cargar mensajes");
+      toast.error(t("admin.errorLoading"));
     } finally {
       setLoading(false);
     }
