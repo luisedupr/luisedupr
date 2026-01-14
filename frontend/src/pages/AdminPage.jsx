@@ -181,7 +181,7 @@ export default function AdminPage() {
                               ? "bg-green-500/20 text-green-400" 
                               : "bg-yellow-500/20 text-yellow-400"
                           }`}>
-                            {msg.status === "resolved" ? "Resuelto" : "Pendiente"}
+                            {msg.status === "resolved" ? t("admin.resolved") : t("admin.pending")}
                           </span>
                         </div>
                         <p className="text-gray-400 text-sm flex items-center gap-2">
@@ -207,7 +207,7 @@ export default function AdminPage() {
                                 className="text-purple-400 hover:text-purple-300 text-sm flex items-center gap-1"
                               >
                                 <Mail className="w-4 h-4" />
-                                Responder por email
+                                {t("admin.replyByEmail")}
                               </a>
                             </div>
                           </motion.div>
