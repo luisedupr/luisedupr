@@ -301,20 +301,20 @@ export default function ProfilePage() {
                       <p className="text-3xl font-bold text-purple-400">{usageStats?.total_credits_used || 0}</p>
                     </div>
                     <div className="glass rounded-xl p-4 border border-[#27272a]">
-                      <p className="text-gray-500 text-sm">Este mes</p>
+                      <p className="text-gray-500 text-sm">{t("profile.thisMonth")}</p>
                       <p className="text-3xl font-bold text-green-400">{usageStats?.monthly_actions || 0}</p>
                     </div>
                   </div>
 
                   <div className="glass rounded-xl p-6 border border-[#27272a]">
-                    <h3 className="text-lg font-semibold text-white mb-4">Por tipo de acción</h3>
+                    <h3 className="text-lg font-semibold text-white mb-4">{t("profile.byActionType")}</h3>
                     <div className="space-y-3">
                       {Object.entries(usageStats?.by_action || {}).map(([action, data]) => (
                         <div key={action} className="flex items-center justify-between">
                           <span className="text-gray-400 capitalize">{action.replace("_", " ")}</span>
                           <div className="text-right">
-                            <span className="text-white font-medium">{data.count} veces</span>
-                            <span className="text-gray-500 text-sm ml-2">({data.credits} créditos)</span>
+                            <span className="text-white font-medium">{data.count} {t("profile.times")}</span>
+                            <span className="text-gray-500 text-sm ml-2">({data.credits} {t("profile.credits")})</span>
                           </div>
                         </div>
                       ))}
@@ -326,11 +326,11 @@ export default function ProfilePage() {
               {/* Favorites Tab */}
               {activeTab === "favorites" && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <h2 className="text-2xl font-bold text-white mb-6">Favoritos</h2>
+                  <h2 className="text-2xl font-bold text-white mb-6">{t("profile.tabs.favorites")}</h2>
                   {favorites.length === 0 ? (
                     <div className="text-center py-16 glass rounded-xl border border-[#27272a]">
                       <Heart className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                      <p className="text-gray-500">No tienes favoritos guardados</p>
+                      <p className="text-gray-500">{t("profile.noFavorites")}</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-4">
@@ -348,7 +348,7 @@ export default function ProfilePage() {
               {/* Referrals Tab */}
               {activeTab === "referrals" && referrals && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <h2 className="text-2xl font-bold text-white mb-6">Programa de Referidos</h2>
+                  <h2 className="text-2xl font-bold text-white mb-6">{t("profile.referralProgram")}</h2>
                   
                   <div className="glass rounded-xl p-6 border border-[#27272a] mb-6">
                     <div className="flex items-center gap-4 mb-4">
@@ -356,8 +356,8 @@ export default function ProfilePage() {
                         <Gift className="w-7 h-7 text-white" />
                       </div>
                       <div>
-                        <h3 className="text-xl font-bold text-white">¡Invita amigos y gana créditos!</h3>
-                        <p className="text-gray-400">Gana 25 créditos por cada amigo que se registre</p>
+                        <h3 className="text-xl font-bold text-white">{t("profile.inviteFriends")}</h3>
+                        <p className="text-gray-400">{t("profile.earnCredits")}</p>
                       </div>
                     </div>
 
@@ -375,7 +375,7 @@ export default function ProfilePage() {
                     <div className="grid grid-cols-3 gap-4 mt-6">
                       <div className="text-center p-4 bg-[#1e1e24] rounded-lg">
                         <p className="text-2xl font-bold text-white">{referrals.referrals_count}</p>
-                        <p className="text-gray-500 text-sm">Referidos</p>
+                        <p className="text-gray-500 text-sm">{t("profile.referralsCount")}</p>
                       </div>
                       <div className="text-center p-4 bg-[#1e1e24] rounded-lg">
                         <p className="text-2xl font-bold text-green-400">{referrals.credits_earned}</p>
