@@ -486,6 +486,59 @@ export default function PricingPage() {
                 );
               })}
             </div>
+          ) : (
+            /* Credit Packages */
+            <div>
+              <div className="text-center mb-8">
+                <h3 className="text-xl font-bold text-white mb-2">Comprar Créditos Extra</h3>
+                <p className="text-gray-400">Los créditos extra nunca expiran y se suman a tu plan</p>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-4xl mx-auto">
+                {Object.entries(creditPackages).map(([packageId, pkg], index) => (
+                  <motion.div
+                    key={packageId}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                    className="glass rounded-xl p-6 border border-[#27272a] hover:border-purple-500/50 transition-all text-center"
+                  >
+                    <div className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-yellow-500 to-amber-500 flex items-center justify-center mb-3">
+                      <Coins className="w-6 h-6 text-white" />
+                    </div>
+                    <p className="text-2xl font-bold text-white mb-1">{pkg.credits}</p>
+                    <p className="text-gray-400 text-sm mb-4">créditos</p>
+                    <p className="text-xl font-bold text-purple-400 mb-4">${pkg.price}</p>
+                    <Button
+                      onClick={() => handleBuyCredits(packageId)}
+                      disabled={processingPackage === packageId}
+                      className="w-full btn-primary"
+                    >
+                      {processingPackage === packageId ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        "Comprar"
+                      )}
+                    </Button>
+                  </motion.div>
+                ))}
+              </div>
+              
+              {/* Benefits */}
+              <div className="mt-8 grid md:grid-cols-3 gap-4 max-w-3xl mx-auto">
+                <div className="flex items-center gap-3 p-4 glass rounded-xl border border-[#27272a]">
+                  <Check className="w-5 h-5 text-green-400" />
+                  <span className="text-gray-300 text-sm">Nunca expiran</span>
+                </div>
+                <div className="flex items-center gap-3 p-4 glass rounded-xl border border-[#27272a]">
+                  <Check className="w-5 h-5 text-green-400" />
+                  <span className="text-gray-300 text-sm">Se suman a tu plan</span>
+                </div>
+                <div className="flex items-center gap-3 p-4 glass rounded-xl border border-[#27272a]">
+                  <Check className="w-5 h-5 text-green-400" />
+                  <span className="text-gray-300 text-sm">Pago único</span>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* FAQ Section */}
@@ -503,12 +556,12 @@ export default function PricingPage() {
                   a: "Los créditos se usan para generar contenido con IA. Cada generación de imagen, video o conversación consume créditos según su complejidad."
                 },
                 {
-                  q: "¿Puedo pagar con criptomonedas?",
-                  a: "¡Sí! Aceptamos USDC y otras stablecoins a través de Stripe. Simplemente selecciona 'Crypto' como método de pago en el checkout."
+                  q: "¿Los créditos extra expiran?",
+                  a: "¡No! Los créditos que compras por separado nunca expiran y se suman a los créditos de tu plan mensual."
                 },
                 {
-                  q: "¿Cómo funciona el pago?",
-                  a: "Procesamos pagos de forma segura con Stripe. Aceptamos tarjetas de crédito/débito y criptomonedas (USDC, stablecoins)."
+                  q: "¿Puedo pagar con criptomonedas?",
+                  a: "¡Sí! Aceptamos USDC y otras stablecoins a través de Stripe. Simplemente selecciona 'Crypto' como método de pago en el checkout."
                 },
                 {
                   q: "¿Puedo cancelar cuando quiera?",
