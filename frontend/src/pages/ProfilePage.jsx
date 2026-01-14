@@ -289,15 +289,15 @@ export default function ProfilePage() {
               {/* Usage Stats Tab */}
               {activeTab === "usage" && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <h2 className="text-2xl font-bold text-white mb-6">Estadísticas de Uso</h2>
+                  <h2 className="text-2xl font-bold text-white mb-6">{t("profile.usageStats")}</h2>
                   
                   <div className="grid grid-cols-3 gap-4 mb-6">
                     <div className="glass rounded-xl p-4 border border-[#27272a]">
-                      <p className="text-gray-500 text-sm">Acciones totales</p>
+                      <p className="text-gray-500 text-sm">{t("profile.totalActions")}</p>
                       <p className="text-3xl font-bold text-white">{usageStats?.total_actions || 0}</p>
                     </div>
                     <div className="glass rounded-xl p-4 border border-[#27272a]">
-                      <p className="text-gray-500 text-sm">Créditos usados</p>
+                      <p className="text-gray-500 text-sm">{t("profile.creditsUsed")}</p>
                       <p className="text-3xl font-bold text-purple-400">{usageStats?.total_credits_used || 0}</p>
                     </div>
                     <div className="glass rounded-xl p-4 border border-[#27272a]">
