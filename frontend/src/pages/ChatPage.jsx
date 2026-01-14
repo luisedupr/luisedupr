@@ -329,7 +329,7 @@ export default function ChatPage() {
       {/* Main Chat Area */}
       <main className="flex-1 flex flex-col h-screen">
         {/* Header */}
-        <header className="glass border-b border-[#27272a] px-6 py-4 flex items-center gap-4">
+        <header className="glass border-b border-[#27272a] px-6 py-4 flex items-center gap-4 pl-16 md:pl-6">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center">
             <Cpu className="w-5 h-5 text-white" />
           </div>
@@ -337,7 +337,7 @@ export default function ChatPage() {
             <h1 className="text-white font-semibold font-['Outfit']">
               {currentChat?.title || "Robotica-AI"}
             </h1>
-            <p className="text-gray-500 text-sm">Powered by GPT-5.2</p>
+            <p className="text-gray-500 text-sm">Powered by GPT-5.2 + Internet</p>
           </div>
         </header>
 
