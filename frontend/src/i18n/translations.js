@@ -284,7 +284,10 @@ export const translations = {
       messagesWillAppear: "Contact messages will appear here",
       from: "From",
       replyByEmail: "Reply by email",
-      anonymous: "Anonymous"
+      anonymous: "Anonymous",
+      accessDenied: "Access denied - Admins only",
+      noPermission: "You don't have admin permissions",
+      errorLoading: "Error loading messages"
     },
     credits: {
       title: "Credits",
