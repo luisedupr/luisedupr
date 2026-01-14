@@ -243,6 +243,7 @@ export const translations = {
       plan: "Plan",
       referralsCount: "Referrals",
       noBio: "No bio",
+      bioPlaceholder: "Write something about yourself...",
       editProfile: "Edit",
       saveProfile: "Save",
       usageStats: "Usage Statistics",
@@ -256,12 +257,32 @@ export const translations = {
       referralProgram: "Referral Program",
       inviteFriends: "Invite friends and earn credits!",
       earnCredits: "Earn 25 credits for each friend who signs up",
+      creditsEarned: "Credits earned",
+      yourCode: "Your code",
       yourReferrals: "Your referrals",
       linkCopied: "Link copied!",
       paymentHistory: "Payment History",
       noPayments: "No payments recorded",
       viewPlans: "View plans",
+      amount: "Amount",
+      status: "Status",
+      date: "Date",
       logout: "Log out"
+    },
+    admin: {
+      title: "Admin Panel",
+      dashboard: "Dashboard",
+      refresh: "Refresh",
+      totalMessages: "Total Messages",
+      pending: "Pending",
+      resolved: "Resolved",
+      contactMessages: "Contact Messages",
+      contactMessagesDesc: "Messages received from the support form",
+      noMessages: "No messages",
+      messagesWillAppear: "Contact messages will appear here",
+      from: "From",
+      replyByEmail: "Reply by email",
+      anonymous: "Anonymous"
     },
     common: {
       loading: "Loading...",
@@ -275,7 +296,8 @@ export const translations = {
       language: "Language",
       settings: "Settings",
       home: "Home",
-      dashboard: "Dashboard"
+      dashboard: "Dashboard",
+      locale: "en-US"
     }
   },
   es: {
