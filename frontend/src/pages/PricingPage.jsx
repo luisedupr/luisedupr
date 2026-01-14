@@ -134,6 +134,46 @@ export default function PricingPage() {
     }
   };
 
+  const pollCreditsStatus = async (sessionId, attempts = 0) => {
+    const maxAttempts = 10;
+    const pollInterval = 2000;
+
+    if (attempts >= maxAttempts) {
+      setPaymentStatus({ type: "error", message: "Tiempo de espera agotado. Verifica tu email para confirmación." });
+      setCheckingPayment(false);
+      return;
+    }
+
+    setCheckingPayment(true);
+
+    try {
+      const res = await fetch(`${API}/checkout/credits/status/${sessionId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (!res.ok) throw new Error("Error verificando pago");
+
+      const data = await res.json();
+
+      if (data.payment_status === "paid") {
+        setPaymentStatus({ 
+          type: "success", 
+          message: `¡${data.credits_added} créditos añadidos a tu cuenta!` 
+        });
+        setCheckingPayment(false);
+        fetchSubscription();
+        window.history.replaceState({}, document.title, "/pricing");
+        return;
+      }
+
+      setTimeout(() => pollCreditsStatus(sessionId, attempts + 1), pollInterval);
+    } catch (error) {
+      console.error(error);
+      setPaymentStatus({ type: "error", message: "Error verificando el pago." });
+      setCheckingPayment(false);
+    }
+  };
+
   const handleSubscribe = async (planId) => {
     if (!token) {
       toast.error("Debes iniciar sesión para suscribirte");
@@ -172,6 +212,40 @@ export default function PricingPage() {
     } catch (e) {
       toast.error(e.message);
       setProcessingPlan(null);
+    }
+  };
+
+  const handleBuyCredits = async (packageId) => {
+    if (!token) {
+      toast.error("Debes iniciar sesión para comprar créditos");
+      return;
+    }
+
+    setProcessingPackage(packageId);
+
+    try {
+      const res = await fetch(`${API}/checkout/credits`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          package_id: packageId,
+          origin_url: window.location.origin
+        })
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.detail || "Error al crear sesión de pago");
+      }
+
+      const data = await res.json();
+      window.location.href = data.url;
+    } catch (e) {
+      toast.error(e.message);
+      setProcessingPackage(null);
     }
   };
 
