@@ -140,13 +140,39 @@ Backend (FastAPI + MongoDB)
 ## Testing Status (January 2025)
 - **Backend Tests**: 24/24 passed (100%)
 - **Frontend Tests**: All UI features working (100%)
-- **Test File**: `/app/tests/test_robotica_api.py`
+- **Bug Fix Tests**: 22/22 passed (100%) - iteration_5.json
+- **Test Files**: 
+  - `/app/tests/test_robotica_api.py`
+  - `/app/tests/test_bug_fixes.py`
+
+## Recent Bug Fixes (January 14, 2025)
+
+### Bug #1: Language Persistence ✅ FIXED
+- **Problem**: Language selection did not persist when navigating between pages
+- **Solution**: Updated i18n configuration to save language to localStorage on change
+- **Files Modified**: `/app/frontend/src/i18n/index.js`
+
+### Bug #2: Mobile Chat Input Size ✅ FIXED
+- **Problem**: Chat input area was too small on mobile devices
+- **Solution**: Added responsive height classes (min-h-[100px] on mobile, md:min-h-[60px] on desktop)
+- **Files Modified**: `/app/frontend/src/pages/ChatPage.jsx`
+
+### Bug #3: Real-Time Internet Access ✅ FIXED
+- **Problem**: Chat did not have access to real-time internet information
+- **Solution**: Integrated Wikipedia API for web search, triggers on keywords like "busca", "actual", "internet"
+- **Files Modified**: `/app/backend/server.py`
+
+### Bug #4: Image Rendering in Chat ✅ FIXED
+- **Problem**: Chat could not display images in markdown responses
+- **Solution**: Updated renderMarkdown function to support image syntax ![alt](url)
+- **Files Modified**: `/app/frontend/src/pages/ChatPage.jsx`
 
 ## Notes
 - **3D Generation**: UI ready, returns placeholder without FAL_API_KEY
 - **Video Generation**: Takes 2-5 minutes per video
 - **Audio Generation**: Max 4096 characters per request
 - **Streaming Chat**: Uses Server-Sent Events (SSE)
+- **Web Search**: Uses Wikipedia API (DuckDuckGo sometimes blocked)
 - **All AI integrations**: Use Emergent LLM Key
 
 ## Known Limitations
