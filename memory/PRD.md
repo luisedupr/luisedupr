@@ -206,6 +206,30 @@ Backend (FastAPI + MongoDB)
   - `/app/frontend/src/i18n/translations.js` (added pricing section for ALL 12 languages)
   - `/app/frontend/src/pages/PricingPage.jsx`
 
+## Payment Integration (January 14, 2025) ✅ COMPLETED
+
+### Stripe Integration (LIVE)
+- **Secret Key**: Configured in backend/.env
+- **Publishable Key**: Configured in frontend/.env
+- **Features**: Card payments, Crypto payments (USDC via Stripe)
+- **Status**: ✅ LIVE
+
+### PayPal Integration (LIVE)
+- **Client ID**: Configured in backend/.env and frontend/.env
+- **Secret**: Configured in backend/.env
+- **Mode**: LIVE
+- **Features**: Plan subscriptions, Credit package purchases
+- **Endpoints**: 
+  - POST `/api/paypal/create-order` - Create PayPal order
+  - POST `/api/paypal/execute` - Execute payment after approval
+- **Status**: ✅ LIVE
+
+### USDC/Crypto Direct Wallet
+- **Wallet Address**: 0x792E1E8d94c040aF69b6871189633985Cf835818
+- **Network**: Ethereum (ERC-20)
+- **Endpoint**: GET `/api/payments/crypto-info`
+- **Status**: ✅ LIVE (manual verification required)
+
 ## Notes
 - **3D Generation**: UI ready, returns placeholder without FAL_API_KEY
 - **Video Generation**: Takes 2-5 minutes per video
