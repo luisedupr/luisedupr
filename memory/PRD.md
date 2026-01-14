@@ -188,6 +188,24 @@ Backend (FastAPI + MongoDB)
   - `/app/frontend/src/pages/ProfilePage.jsx`
   - `/app/frontend/src/pages/AdminPage.jsx`
 
+### Bug #7: Pricing Page Not Translating ✅ FIXED (January 14, 2025)
+- **Problem**: PricingPage.jsx had all text hardcoded in Spanish - not translating when language changed
+- **Solution**: 
+  - Added complete `pricing` translation section for ALL 12 languages with 40+ keys
+  - Updated PricingPage.jsx to use t() for all UI text including:
+    - Title, subtitle, payment methods
+    - Tab labels (Monthly Plans, Buy Credits)
+    - Plan badges (Most Popular, Current Plan)
+    - Price labels (/month, credits/month)
+    - Buttons (Subscribe, Start Free, Buy)
+    - Credit package labels
+    - Benefits (Never expire, Add to plan, One-time payment)
+    - FAQ section (all 4 Q&A pairs)
+    - Toast messages (payment verification, success, errors)
+- **Files Modified**: 
+  - `/app/frontend/src/i18n/translations.js` (added pricing section for ALL 12 languages)
+  - `/app/frontend/src/pages/PricingPage.jsx`
+
 ## Notes
 - **3D Generation**: UI ready, returns placeholder without FAL_API_KEY
 - **Video Generation**: Takes 2-5 minutes per video
