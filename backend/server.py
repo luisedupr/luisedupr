@@ -2486,6 +2486,9 @@ async def get_checkout_status(request: Request, session_id: str, user: dict = De
                 upsert=True
             )
             
+            # Reward referrer with 25 credits if applicable
+            await reward_referrer(user["id"], plan["name"])
+            
             return {
                 "status": status.status,
                 "payment_status": status.payment_status,
