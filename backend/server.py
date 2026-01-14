@@ -21,6 +21,7 @@ import base64
 import asyncio
 from fastapi.responses import StreamingResponse
 import httpx
+import resend
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
