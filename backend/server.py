@@ -554,6 +554,86 @@ async def get_messages(chat_id: str, user: dict = Depends(get_current_user)):
     messages = await db.messages.find({"chat_id": chat_id}, {"_id": 0}).sort("created_at", 1).to_list(500)
     return [MessageResponse(**msg) for msg in messages]
 
+# Helper function to check if web search is needed
+def needs_web_search(message: str) -> bool:
+    """Determine if a user message requires real-time web search."""
+    search_triggers = [
+        # Time-sensitive queries
+        "hoy", "ahora", "actual", "últimas", "recientes", "último", "última",
+        "today", "now", "current", "latest", "recent",
+        # Explicit search requests  
+        "busca", "buscar", "encuentra", "search", "look up", "find",
+        # News/events
+        "noticias", "news", "evento", "event", "sucedió", "happened",
+        # Prices/data
+        "precio", "price", "cotización", "valor", "stock",
+        # Weather
+        "clima", "weather", "temperatura", "pronóstico",
+        # Questions about current things
+        "qué está pasando", "what's happening", "cuánto cuesta", "how much",
+        "quién ganó", "who won", "resultado", "result"
+    ]
+    message_lower = message.lower()
+    return any(trigger in message_lower for trigger in search_triggers)
+
+# Helper function to perform web search
+async def perform_web_search(query: str) -> str:
+    """Perform web search using DuckDuckGo instant answer API."""
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            # Use DuckDuckGo Instant Answer API (free, no key required)
+            response = await client.get(
+                "https://api.duckduckgo.com/",
+                params={
+                    "q": query,
+                    "format": "json",
+                    "no_html": 1,
+                    "skip_disambig": 1
+                }
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                results = []
+                
+                # Get abstract (main result)
+                if data.get("Abstract"):
+                    results.append(f"**Resumen:** {data['Abstract']}")
+                    if data.get("AbstractSource"):
+                        results.append(f"*Fuente: {data['AbstractSource']}*")
+                
+                # Get related topics
+                related = data.get("RelatedTopics", [])[:3]
+                for topic in related:
+                    if isinstance(topic, dict) and topic.get("Text"):
+                        results.append(f"- {topic['Text'][:200]}")
+                
+                # Get definition if available
+                if data.get("Definition"):
+                    results.append(f"**Definición:** {data['Definition']}")
+                
+                if results:
+                    return "\n\n".join(results)
+            
+            # Fallback: Try to get more info with a slightly different approach
+            # Search for news/current info using a simple web scraping approach
+            search_url = f"https://html.duckduckgo.com/html/?q={query}"
+            search_response = await client.get(search_url, follow_redirects=True)
+            
+            if search_response.status_code == 200:
+                # Extract some text snippets (basic extraction)
+                text = search_response.text
+                # Find result snippets between common markers
+                import re
+                snippets = re.findall(r'class="result__snippet"[^>]*>([^<]+)', text)
+                if snippets:
+                    return "**Resultados de búsqueda:**\n\n" + "\n\n".join([f"- {s[:300]}" for s in snippets[:5]])
+            
+            return ""
+    except Exception as e:
+        logger.error(f"Web search error: {e}")
+        return ""
+
 @api_router.post("/chats/{chat_id}/messages", response_model=MessageResponse)
 async def send_message(chat_id: str, data: MessageCreate, user: dict = Depends(get_current_user)):
     chat = await db.chats.find_one({"id": chat_id, "user_id": user["id"]})
@@ -575,22 +655,42 @@ async def send_message(chat_id: str, data: MessageCreate, user: dict = Depends(g
     # Get chat history for context
     history = await db.messages.find({"chat_id": chat_id}, {"_id": 0}).sort("created_at", 1).to_list(50)
     
+    # Check if web search is needed and perform it
+    web_search_context = ""
+    if needs_web_search(data.content):
+        logger.info(f"Performing web search for: {data.content[:50]}...")
+        search_results = await perform_web_search(data.content)
+        if search_results:
+            web_search_context = f"\n\n📡 **Información de Internet (búsqueda en tiempo real):**\n{search_results}\n\n---\n"
+            logger.info("Web search completed successfully")
+    
     # Generate AI response
     try:
+        system_message = """Eres Robotica-AI, un asistente de inteligencia artificial avanzado con acceso a Internet. 
+Eres experto en programación, desarrollo web, creación de aplicaciones y juegos.
+Responde de manera útil, clara y concisa. Puedes usar markdown para formatear tus respuestas.
+Cuando te pidan código, proporciona código completo y funcional.
+
+Si se te proporciona información de búsqueda web, úsala para dar respuestas actualizadas y precisas.
+Siempre menciona cuando uses información de Internet y cita las fuentes si están disponibles."""
+        
         llm_chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
             session_id=f"robotica-{chat_id}",
-            system_message="""Eres Robotica-AI, un asistente de inteligencia artificial avanzado. 
-Eres experto en programación, desarrollo web, creación de aplicaciones y juegos.
-Responde de manera útil, clara y concisa. Puedes usar markdown para formatear tus respuestas.
-Cuando te pidan código, proporciona código completo y funcional."""
+            system_message=system_message
         )
         llm_chat.with_model("openai", "gpt-5.2")
         
         # Build context from history
         context = "\n".join([f"{'Usuario' if m['role'] == 'user' else 'Asistente'}: {m['content']}" for m in history[-10:]])
         
-        user_message = UserMessage(text=f"Historial reciente:\n{context}\n\nUsuario: {data.content}")
+        # Include web search results in the prompt if available
+        prompt_text = f"Historial reciente:\n{context}\n"
+        if web_search_context:
+            prompt_text += f"\n{web_search_context}\n"
+        prompt_text += f"\nUsuario: {data.content}"
+        
+        user_message = UserMessage(text=prompt_text)
         ai_response = await llm_chat.send_message(user_message)
         
     except Exception as e:
