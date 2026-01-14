@@ -490,8 +490,8 @@ export default function PricingPage() {
             /* Credit Packages */
             <div>
               <div className="text-center mb-8">
-                <h3 className="text-xl font-bold text-white mb-2">Comprar Créditos Extra</h3>
-                <p className="text-gray-400">Los créditos extra nunca expiran y se suman a tu plan</p>
+                <h3 className="text-xl font-bold text-white mb-2">{t("pricing.buyExtraCredits")}</h3>
+                <p className="text-gray-400">{t("pricing.extraCreditsDesc")}</p>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-4xl mx-auto">
                 {Object.entries(creditPackages).map(([packageId, pkg], index) => (
@@ -506,7 +506,7 @@ export default function PricingPage() {
                       <Coins className="w-6 h-6 text-white" />
                     </div>
                     <p className="text-2xl font-bold text-white mb-1">{pkg.credits}</p>
-                    <p className="text-gray-400 text-sm mb-4">créditos</p>
+                    <p className="text-gray-400 text-sm mb-4">{t("pricing.credits")}</p>
                     <p className="text-xl font-bold text-purple-400 mb-4">${pkg.price}</p>
                     <Button
                       onClick={() => handleBuyCredits(packageId)}
@@ -516,7 +516,7 @@ export default function PricingPage() {
                       {processingPackage === packageId ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
-                        "Comprar"
+                        t("pricing.buy")
                       )}
                     </Button>
                   </motion.div>
@@ -527,15 +527,15 @@ export default function PricingPage() {
               <div className="mt-8 grid md:grid-cols-3 gap-4 max-w-3xl mx-auto">
                 <div className="flex items-center gap-3 p-4 glass rounded-xl border border-[#27272a]">
                   <Check className="w-5 h-5 text-green-400" />
-                  <span className="text-gray-300 text-sm">Nunca expiran</span>
+                  <span className="text-gray-300 text-sm">{t("pricing.neverExpire")}</span>
                 </div>
                 <div className="flex items-center gap-3 p-4 glass rounded-xl border border-[#27272a]">
                   <Check className="w-5 h-5 text-green-400" />
-                  <span className="text-gray-300 text-sm">Se suman a tu plan</span>
+                  <span className="text-gray-300 text-sm">{t("pricing.addToPlan")}</span>
                 </div>
                 <div className="flex items-center gap-3 p-4 glass rounded-xl border border-[#27272a]">
                   <Check className="w-5 h-5 text-green-400" />
-                  <span className="text-gray-300 text-sm">Pago único</span>
+                  <span className="text-gray-300 text-sm">{t("pricing.oneTimePayment")}</span>
                 </div>
               </div>
             </div>
