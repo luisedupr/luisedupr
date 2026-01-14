@@ -2747,14 +2747,13 @@ async def support_chat(data: SupportChatRequest):
             session_id=f"support-{session_id}",
             system_message=SUPPORT_SYSTEM_PROMPT
         )
+        llm_chat.with_model("openai", "gpt-4o-mini")  # Cheaper model for support
         
-        response = await llm_chat.send_message(
-            UserMessage(text=data.message),
-            model="gpt-4o-mini"  # Cheaper model for support
-        )
+        user_message = UserMessage(text=data.message)
+        response = await llm_chat.send_message(user_message)
         
         return {
-            "response": response.text,
+            "response": response,
             "session_id": session_id
         }
     except Exception as e:
