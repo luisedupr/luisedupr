@@ -31,11 +31,14 @@ export default function PricingPage() {
   const [searchParams] = useSearchParams();
   
   const [plans, setPlans] = useState({});
+  const [creditPackages, setCreditPackages] = useState({});
   const [loading, setLoading] = useState(true);
   const [processingPlan, setProcessingPlan] = useState(null);
+  const [processingPackage, setProcessingPackage] = useState(null);
   const [currentSubscription, setCurrentSubscription] = useState(null);
   const [paymentStatus, setPaymentStatus] = useState(null);
   const [checkingPayment, setCheckingPayment] = useState(false);
+  const [activeTab, setActiveTab] = useState("plans"); // plans or credits
 
   useEffect(() => {
     fetchPlans();
@@ -47,8 +50,12 @@ export default function PricingPage() {
   // Check for payment session return
   useEffect(() => {
     const sessionId = searchParams.get("session_id");
+    const creditsSessionId = searchParams.get("credits_session_id");
     if (sessionId && token) {
       pollPaymentStatus(sessionId);
+    }
+    if (creditsSessionId && token) {
+      pollCreditsStatus(creditsSessionId);
     }
   }, [searchParams, token]);
 
@@ -58,6 +65,7 @@ export default function PricingPage() {
       if (res.ok) {
         const data = await res.json();
         setPlans(data.plans);
+        setCreditPackages(data.credit_packages || {});
       }
     } catch (e) {
       console.error(e);
