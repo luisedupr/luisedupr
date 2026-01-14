@@ -350,10 +350,10 @@ export default function PricingPage() {
             >
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 text-purple-400 text-sm">
                 <Crown className="w-4 h-4" />
-                Tu plan actual: <strong>{currentSubscription.plan_name}</strong>
+                {t("pricing.yourCurrentPlan")}: <strong>{currentSubscription.plan_name}</strong>
                 {currentSubscription.credits && (
                   <span className="text-gray-400">
-                    ({currentSubscription.credits - currentSubscription.credits_used} créditos restantes)
+                    ({currentSubscription.credits - currentSubscription.credits_used} {t("pricing.creditsRemaining")})
                   </span>
                 )}
               </span>
@@ -371,7 +371,7 @@ export default function PricingPage() {
                     : "text-gray-400 hover:text-white"
                 }`}
               >
-                Planes Mensuales
+                {t("pricing.monthlyPlans")}
               </button>
               <button
                 onClick={() => setActiveTab("credits")}
@@ -381,7 +381,7 @@ export default function PricingPage() {
                     : "text-gray-400 hover:text-white"
                 }`}
               >
-                Comprar Créditos
+                {t("pricing.buyCredits")}
               </button>
             </div>
           </div>
