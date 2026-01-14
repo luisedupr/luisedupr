@@ -425,16 +425,67 @@ export default function PricingPage() {
             {/* Payment methods badge */}
             <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#1e1e24] border border-[#27272a]">
               <span className="text-gray-400 text-sm">{t("pricing.paymentMethods")}:</span>
-              <div className="flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-blue-400" />
-                <span className="text-gray-300 text-sm">{t("pricing.card")}</span>
-              </div>
-              <div className="w-px h-4 bg-[#27272a]" />
-              <div className="flex items-center gap-2">
-                <Coins className="w-4 h-4 text-green-400" />
-                <span className="text-gray-300 text-sm">{t("pricing.crypto")}</span>
-              </div>
+              <button
+                onClick={() => setPaymentMethod("stripe")}
+                className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                  paymentMethod === "stripe" ? "bg-blue-500/20 text-blue-400" : "text-gray-300 hover:text-white"
+                }`}
+              >
+                <CreditCard className="w-4 h-4" />
+                <span className="text-sm">{t("pricing.card")}</span>
+              </button>
+              <button
+                onClick={() => setPaymentMethod("paypal")}
+                className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                  paymentMethod === "paypal" ? "bg-blue-500/20 text-blue-400" : "text-gray-300 hover:text-white"
+                }`}
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106z"/>
+                </svg>
+                <span className="text-sm">PayPal</span>
+              </button>
+              <button
+                onClick={() => setPaymentMethod("crypto")}
+                className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all ${
+                  paymentMethod === "crypto" ? "bg-green-500/20 text-green-400" : "text-gray-300 hover:text-white"
+                }`}
+              >
+                <Coins className="w-4 h-4" />
+                <span className="text-sm">{t("pricing.crypto")}</span>
+              </button>
             </div>
+
+            {/* Show crypto wallet info if crypto selected */}
+            {paymentMethod === "crypto" && cryptoInfo && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/30 max-w-md mx-auto"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <Wallet className="w-5 h-5 text-green-400" />
+                  <span className="text-green-400 font-semibold">USDC Wallet ({cryptoInfo.network})</span>
+                </div>
+                <code className="block text-xs text-gray-300 bg-black/30 p-2 rounded break-all">
+                  {cryptoInfo.wallet_address}
+                </code>
+                <p className="text-xs text-gray-400 mt-2">
+                  Send USDC to this address. Include your email in memo.
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="mt-2 text-green-400 border-green-500/30"
+                  onClick={() => {
+                    navigator.clipboard.writeText(cryptoInfo.wallet_address);
+                    toast.success("Wallet address copied!");
+                  }}
+                >
+                  Copy Address
+                </Button>
+              </motion.div>
+            )}
           </motion.div>
 
           {/* Current Plan Badge */}
