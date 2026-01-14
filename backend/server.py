@@ -331,6 +331,7 @@ async def get_user_credits(user_id: str) -> dict:
             "credits": 999999,
             "credits_used": 0,
             "credits_remaining": 999999,
+            "bonus_credits": 0,
             "is_admin": True
         }
     
@@ -340,13 +341,19 @@ async def get_user_credits(user_id: str) -> dict:
         return {
             "plan_id": "free",
             "plan_name": "Free",
-            "credits": 50,
+            "credits": 35,
             "credits_used": 0,
-            "credits_remaining": 50
+            "credits_remaining": 35,
+            "bonus_credits": 0
         }
+    
+    bonus = subscription.get("bonus_credits", 0)
+    remaining = (subscription["credits"] - subscription.get("credits_used", 0)) + bonus
+    
     return {
         **subscription,
-        "credits_remaining": subscription["credits"] - subscription.get("credits_used", 0)
+        "bonus_credits": bonus,
+        "credits_remaining": remaining
     }
 
 async def consume_credits(user_id: str, action: str, details: dict = None) -> bool:
