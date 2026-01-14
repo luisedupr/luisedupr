@@ -93,7 +93,7 @@ export default function PricingPage() {
     const pollInterval = 2000;
 
     if (attempts >= maxAttempts) {
-      setPaymentStatus({ type: "error", message: "Tiempo de espera agotado. Verifica tu email para confirmación." });
+      setPaymentStatus({ type: "error", message: t("pricing.timeoutError") });
       setCheckingPayment(false);
       return;
     }
@@ -105,14 +105,14 @@ export default function PricingPage() {
         headers: { Authorization: `Bearer ${token}` }
       });
 
-      if (!res.ok) throw new Error("Error verificando pago");
+      if (!res.ok) throw new Error(t("pricing.paymentError"));
 
       const data = await res.json();
 
       if (data.payment_status === "paid") {
         setPaymentStatus({ 
           type: "success", 
-          message: `¡Pago exitoso! Tu plan ${data.plan_name} ha sido activado.` 
+          message: t("pricing.paymentSuccess").replace("{plan}", data.plan_name)
         });
         setCheckingPayment(false);
         fetchSubscription();
@@ -120,7 +120,7 @@ export default function PricingPage() {
         window.history.replaceState({}, document.title, "/pricing");
         return;
       } else if (data.status === "expired") {
-        setPaymentStatus({ type: "error", message: "La sesión de pago expiró. Intenta de nuevo." });
+        setPaymentStatus({ type: "error", message: t("pricing.sessionExpired") });
         setCheckingPayment(false);
         return;
       }
@@ -129,7 +129,7 @@ export default function PricingPage() {
       setTimeout(() => pollPaymentStatus(sessionId, attempts + 1), pollInterval);
     } catch (error) {
       console.error(error);
-      setPaymentStatus({ type: "error", message: "Error verificando el pago." });
+      setPaymentStatus({ type: "error", message: t("pricing.paymentError") });
       setCheckingPayment(false);
     }
   };
