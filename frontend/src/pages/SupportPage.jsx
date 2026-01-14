@@ -166,10 +166,10 @@ export default function SupportPage() {
             className="text-center mb-12"
           >
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 font-['Outfit']">
-              Centro de Soporte
+              {t("support.title")}
             </h1>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-              ¿Tienes preguntas? Estamos aquí para ayudarte
+              {t("support.subtitle")}
             </p>
           </motion.div>
 
@@ -185,7 +185,7 @@ export default function SupportPage() {
                 }`}
               >
                 <Bot className="w-4 h-4" />
-                Chat con IA
+                {t("support.chatTab")}
               </button>
               <button
                 onClick={() => setActiveTab("contact")}
@@ -196,7 +196,7 @@ export default function SupportPage() {
                 }`}
               >
                 <Mail className="w-4 h-4" />
-                Contacto
+                {t("support.contactTab")}
               </button>
               <button
                 onClick={() => setActiveTab("faq")}
@@ -207,7 +207,7 @@ export default function SupportPage() {
                 }`}
               >
                 <HelpCircle className="w-4 h-4" />
-                FAQ
+                {t("support.faqTab")}
               </button>
             </div>
           </div>
