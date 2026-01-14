@@ -16,13 +16,13 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const planIcons = {
   free: Sparkles,
   standard: Zap,
-  pro: Crown
+  premium: Crown
 };
 
 const planColors = {
   free: "from-gray-500 to-gray-600",
   standard: "from-purple-500 to-pink-500",
-  pro: "from-amber-500 to-orange-500"
+  premium: "from-amber-500 to-orange-500"
 };
 
 export default function PricingPage() {
