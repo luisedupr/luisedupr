@@ -298,7 +298,7 @@ export default function PricingPage() {
               {checkingPayment ? (
                 <>
                   <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
-                  <span className="text-blue-400">Verificando pago...</span>
+                  <span className="text-blue-400">{t("pricing.verifyingPayment")}</span>
                 </>
               ) : paymentStatus?.type === "success" ? (
                 <>
@@ -321,22 +321,22 @@ export default function PricingPage() {
             className="text-center mb-16"
           >
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 font-['Outfit']">
-              Planes y Precios
+              {t("pricing.title")}
             </h1>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-4">
-              Elige el plan perfecto para potenciar tu creatividad con IA
+              {t("pricing.subtitle")}
             </p>
             {/* Payment methods badge */}
             <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#1e1e24] border border-[#27272a]">
-              <span className="text-gray-400 text-sm">Métodos de pago:</span>
+              <span className="text-gray-400 text-sm">{t("pricing.paymentMethods")}:</span>
               <div className="flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-blue-400" />
-                <span className="text-gray-300 text-sm">Tarjeta</span>
+                <span className="text-gray-300 text-sm">{t("pricing.card")}</span>
               </div>
               <div className="w-px h-4 bg-[#27272a]" />
               <div className="flex items-center gap-2">
                 <Coins className="w-4 h-4 text-green-400" />
-                <span className="text-gray-300 text-sm">USDC / Crypto</span>
+                <span className="text-gray-300 text-sm">{t("pricing.crypto")}</span>
               </div>
             </div>
           </motion.div>
