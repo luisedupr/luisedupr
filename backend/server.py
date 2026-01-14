@@ -2268,7 +2268,7 @@ async def purchase_credits(request: Request, data: CreditPackageRequest, user: d
             "package_id": package_id,
             "credits": str(package["credits"])
         },
-        payment_methods=["card", "crypto"]
+        payment_methods=["card"]
     )
     
     session = await stripe_checkout.create_checkout_session(checkout_request)
@@ -2377,7 +2377,7 @@ async def create_checkout_session(request: Request, data: CheckoutRequest, user:
             "plan_id": plan_id,
             "plan_name": plan["name"]
         },
-        payment_methods=["card", "crypto"]  # Accept both card and crypto (USDC/stablecoins)
+        payment_methods=["card"]  # Accept both card and crypto (USDC/stablecoins)
     )
     
     session = await stripe_checkout.create_checkout_session(checkout_request)
