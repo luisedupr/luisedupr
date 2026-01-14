@@ -2704,6 +2704,9 @@ async def execute_paypal_payment(payment_id: str, payer_id: str, user: dict = De
                     upsert=True
                 )
                 
+                # Reward referrer with 25 credits if applicable
+                await reward_referrer(user["id"], plan["name"])
+                
                 return {
                     "status": "success",
                     "message": f"¡Plan {plan['name']} activado exitosamente!",
