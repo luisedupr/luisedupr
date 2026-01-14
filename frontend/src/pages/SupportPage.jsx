@@ -393,14 +393,14 @@ export default function SupportPage() {
                   {/* Contact Info */}
                   <div className="space-y-6">
                     <div className="glass rounded-2xl border border-[#27272a] p-6">
-                      <h3 className="text-lg font-bold text-white mb-4">Información de Contacto</h3>
+                      <h3 className="text-lg font-bold text-white mb-4">{t("support.contactInfo")}</h3>
                       <div className="space-y-4">
                         <div className="flex items-center gap-4">
                           <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
                             <Mail className="w-5 h-5 text-purple-400" />
                           </div>
                           <div>
-                            <p className="text-gray-400 text-sm">Email</p>
+                            <p className="text-gray-400 text-sm">{t("support.email")}</p>
                             <a href="mailto:support@robotica-aitech.com" className="text-white hover:text-purple-400">
                               support@robotica-aitech.com
                             </a>
@@ -411,8 +411,8 @@ export default function SupportPage() {
                             <Clock className="w-5 h-5 text-green-400" />
                           </div>
                           <div>
-                            <p className="text-gray-400 text-sm">Horario de atención</p>
-                            <p className="text-white">24/7 (Chatbot) | Lun-Vie 9am-6pm (Email)</p>
+                            <p className="text-gray-400 text-sm">{t("support.businessHours")}</p>
+                            <p className="text-white">{t("support.hoursDetails")}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
@@ -420,21 +420,21 @@ export default function SupportPage() {
                             <MessageCircle className="w-5 h-5 text-blue-400" />
                           </div>
                           <div>
-                            <p className="text-gray-400 text-sm">Tiempo de respuesta</p>
-                            <p className="text-white">Chatbot: Inmediato | Email: 24-48 horas</p>
+                            <p className="text-gray-400 text-sm">{t("support.responseTime")}</p>
+                            <p className="text-white">{t("support.responseDetails")}</p>
                           </div>
                         </div>
                       </div>
                     </div>
 
                     <div className="glass rounded-2xl border border-[#27272a] p-6 bg-gradient-to-br from-purple-500/10 to-pink-500/10">
-                      <h3 className="text-lg font-bold text-white mb-2">¿Necesitas ayuda rápida?</h3>
+                      <h3 className="text-lg font-bold text-white mb-2">{t("support.needQuickHelp")}</h3>
                       <p className="text-gray-400 text-sm mb-4">
-                        Nuestro chatbot con IA puede resolver la mayoría de tus dudas al instante.
+                        {t("support.chatbotHelp")}
                       </p>
                       <Button onClick={() => setActiveTab("chat")} className="w-full btn-primary">
                         <Bot className="w-4 h-4 mr-2" />
-                        Ir al Chat
+                        {t("support.goToChat")}
                       </Button>
                     </div>
                   </div>
