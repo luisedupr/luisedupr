@@ -246,6 +246,8 @@ export const translations = {
       bioPlaceholder: "Write something about yourself...",
       editProfile: "Edit",
       saveProfile: "Save",
+      profileUpdated: "Profile updated",
+      errorSaving: "Error saving",
       usageStats: "Usage Statistics",
       totalActions: "Total actions",
       creditsUsed: "Credits used",
