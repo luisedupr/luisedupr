@@ -169,9 +169,9 @@ Backend (FastAPI + MongoDB)
 
 ### Bug #5: Translations Missing in Explore/Support/Profile ✅ FIXED
 - **Problem**: ExplorePage, SupportPage, and ProfilePage had hardcoded strings that didn't change with language
-- **Solution**: Added complete translations for all pages and replaced hardcoded strings with t() function calls
+- **Solution**: Added complete translations for all 12 languages (en, es, fr, de, pt, zh, ja, ko, ar, hi, it, ru) including `explore`, `support`, and `profile` sections
 - **Files Modified**: 
-  - `/app/frontend/src/i18n/translations.js` (added explore, support, profile sections)
+  - `/app/frontend/src/i18n/translations.js` (added explore, support, profile sections for ALL languages)
   - `/app/frontend/src/pages/ExplorePage.jsx`
   - `/app/frontend/src/pages/SupportPage.jsx`
 
