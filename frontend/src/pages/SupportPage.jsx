@@ -230,10 +230,10 @@ export default function SupportPage() {
                         <Bot className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <h3 className="text-white font-semibold">Asistente de Soporte</h3>
+                        <h3 className="text-white font-semibold">{t("support.chatAssistant")}</h3>
                         <p className="text-green-400 text-sm flex items-center gap-1">
                           <span className="w-2 h-2 rounded-full bg-green-400"></span>
-                          En línea
+                          {t("support.online")}
                         </p>
                       </div>
                     </div>
