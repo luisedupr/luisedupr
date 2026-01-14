@@ -40,47 +40,52 @@ EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 # Stripe Config
 STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
 
-# Pricing Plans (similar to Emergent pricing)
+# Pricing Plans (based on Emergent pricing)
 PRICING_PLANS = {
     "free": {
         "name": "Free",
         "price": 0.0,
         "price_yearly": 0.0,
-        "credits": 50,
+        "credits": 10,
         "features": [
-            "50 AI credits/month",
-            "Basic chat (GPT-4o-mini)",
-            "5 image generations",
+            "10 AI credits/month",
+            "Basic chat",
+            "Public projects only",
             "Community support"
+        ]
+    },
+    "standard": {
+        "name": "Standard",
+        "price": 20.0,
+        "price_yearly": 204.0,  # Save $36/year
+        "credits": 100,
+        "features": [
+            "100 AI credits/month",
+            "GPT-5.2 access",
+            "Image generation",
+            "Video generation",
+            "Audio generation (TTS)",
+            "Private projects",
+            "GitHub integration",
+            "Priority support"
         ]
     },
     "pro": {
         "name": "Pro",
-        "price": 20.0,
-        "price_yearly": 192.0,  # 20% discount
-        "credits": 1000,
+        "price": 200.0,
+        "price_yearly": 2004.0,  # Save $396/year
+        "credits": 750,
         "features": [
-            "1,000 AI credits/month",
-            "GPT-5.2 & Claude access",
+            "750 AI credits/month",
+            "All AI models (GPT-5.2, Claude, Gemini)",
             "Unlimited image generation",
-            "Video generation (10/month)",
-            "Audio generation (TTS)",
-            "Priority support"
-        ]
-    },
-    "enterprise": {
-        "name": "Enterprise",
-        "price": 99.0,
-        "price_yearly": 950.0,  # 20% discount
-        "credits": 10000,
-        "features": [
-            "10,000 AI credits/month",
-            "All AI models included",
-            "Unlimited generations",
+            "Unlimited video generation",
             "3D model generation",
-            "API access",
-            "Dedicated support",
-            "Custom integrations"
+            "1M context window",
+            "Ultra thinking mode",
+            "Custom AI agents",
+            "High-performance computing",
+            "Dedicated support"
         ]
     }
 }
