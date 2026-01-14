@@ -3,15 +3,17 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { 
   Cpu, Check, Sparkles, Zap, Crown, ArrowLeft, 
-  CreditCard, Loader2, CheckCircle, XCircle, Coins
+  CreditCard, Loader2, CheckCircle, XCircle, Coins, Wallet
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { useAuth } from "../App";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const PAYPAL_CLIENT_ID = process.env.REACT_APP_PAYPAL_CLIENT_ID;
 
 const planIcons = {
   free: Sparkles,
