@@ -621,17 +621,42 @@ async def perform_web_search(query: str) -> str:
             
             # Method 2: Wikipedia API for factual queries
             try:
+                import re as regex
+                import urllib.parse
+                
                 # Clean query for Wikipedia
-                wiki_query = query.replace("busca", "").replace("información", "").replace("actual", "").strip()
-                wiki_response = await client.get(
-                    "https://es.wikipedia.org/api/rest_v1/page/summary/" + wiki_query.replace(" ", "_"),
-                    headers={"Accept": "application/json"}
+                wiki_query = regex.sub(r'(busca|buscar|información|actual|sobre|qué es|what is)', '', query, flags=regex.IGNORECASE).strip()
+                
+                # First search Wikipedia for relevant articles
+                wiki_search_params = {
+                    "action": "query",
+                    "list": "search",
+                    "srsearch": wiki_query,
+                    "format": "json",
+                    "srlimit": 2
+                }
+                wiki_search_response = await client.get(
+                    "https://es.wikipedia.org/w/api.php",
+                    params=wiki_search_params
                 )
                 
-                if wiki_response.status_code == 200:
-                    wiki_data = wiki_response.json()
-                    if wiki_data.get("extract"):
-                        results.append(f"📚 **Wikipedia:** {wiki_data['extract'][:500]}")
+                if wiki_search_response.status_code == 200:
+                    search_data = wiki_search_response.json()
+                    search_results = search_data.get("query", {}).get("search", [])
+                    
+                    if search_results:
+                        # Get summary of first result
+                        first_title = search_results[0].get("title", "")
+                        encoded_title = urllib.parse.quote(first_title)
+                        summary_response = await client.get(
+                            f"https://es.wikipedia.org/api/rest_v1/page/summary/{encoded_title}",
+                            headers={"Accept": "application/json"}
+                        )
+                        
+                        if summary_response.status_code == 200:
+                            wiki_data = summary_response.json()
+                            if wiki_data.get("extract"):
+                                results.append(f"📚 **Wikipedia ({first_title}):** {wiki_data['extract'][:600]}")
             except Exception as e:
                 logger.debug(f"Wikipedia API failed: {e}")
             
