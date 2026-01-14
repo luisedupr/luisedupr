@@ -412,23 +412,23 @@ export default function ChatPage() {
         </ScrollArea>
 
         {/* Input Area */}
-        <div className="border-t border-[#27272a] p-4">
+        <div className="border-t border-[#27272a] p-4 pb-6 md:pb-4">
           <div className="max-w-3xl mx-auto">
-            <div className="glass rounded-xl p-2 flex gap-2">
+            <div className="glass rounded-xl p-2 md:p-2 flex gap-2 items-end">
               <Textarea
                 ref={textareaRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={t("chat.typePlaceholder")}
-                className="flex-1 bg-transparent border-0 resize-none text-white placeholder:text-gray-500 focus-visible:ring-0 min-h-[50px] max-h-[200px]"
-                rows={1}
+                className="flex-1 bg-transparent border-0 resize-none text-white placeholder:text-gray-500 focus-visible:ring-0 min-h-[100px] md:min-h-[60px] max-h-[200px] text-base"
+                rows={3}
                 data-testid="chat-input"
               />
               <Button
                 onClick={sendMessage}
                 disabled={!input.trim() || sending}
-                className="btn-primary h-12 w-12 rounded-lg p-0"
+                className="btn-primary h-12 w-12 md:h-12 md:w-12 rounded-lg p-0 flex-shrink-0"
                 data-testid="send-message-btn"
               >
                 {sending ? (
