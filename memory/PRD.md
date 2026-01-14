@@ -167,6 +167,14 @@ Backend (FastAPI + MongoDB)
 - **Solution**: Updated renderMarkdown function to support image syntax ![alt](url)
 - **Files Modified**: `/app/frontend/src/pages/ChatPage.jsx`
 
+### Bug #5: Translations Missing in Explore/Support/Profile ✅ FIXED
+- **Problem**: ExplorePage, SupportPage, and ProfilePage had hardcoded strings that didn't change with language
+- **Solution**: Added complete translations for all pages and replaced hardcoded strings with t() function calls
+- **Files Modified**: 
+  - `/app/frontend/src/i18n/translations.js` (added explore, support, profile sections)
+  - `/app/frontend/src/pages/ExplorePage.jsx`
+  - `/app/frontend/src/pages/SupportPage.jsx`
+
 ## Notes
 - **3D Generation**: UI ready, returns placeholder without FAL_API_KEY
 - **Video Generation**: Takes 2-5 minutes per video
