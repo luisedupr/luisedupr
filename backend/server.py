@@ -566,54 +566,101 @@ def needs_web_search(message: str) -> bool:
         # News/events
         "noticias", "news", "evento", "event", "sucedió", "happened",
         # Prices/data
-        "precio", "price", "cotización", "valor", "stock",
+        "precio", "price", "cotización", "valor", "stock", "bitcoin", "crypto",
         # Weather
         "clima", "weather", "temperatura", "pronóstico",
         # Questions about current things
         "qué está pasando", "what's happening", "cuánto cuesta", "how much",
-        "quién ganó", "who won", "resultado", "result"
+        "quién ganó", "who won", "resultado", "result",
+        # Internet
+        "internet", "web", "online"
     ]
     message_lower = message.lower()
     return any(trigger in message_lower for trigger in search_triggers)
 
 # Helper function to perform web search
 async def perform_web_search(query: str) -> str:
-    """Perform web search using DuckDuckGo instant answer API."""
+    """Perform web search using multiple sources for reliability."""
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/json",
+        "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"
+    }
+    
+    results = []
+    
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            # Use DuckDuckGo Instant Answer API (free, no key required)
-            response = await client.get(
-                "https://api.duckduckgo.com/",
-                params={
-                    "q": query,
-                    "format": "json",
-                    "no_html": 1,
-                    "skip_disambig": 1
-                }
-            )
+        async with httpx.AsyncClient(timeout=15.0, headers=headers, follow_redirects=True) as client:
+            # Method 1: DuckDuckGo Instant Answer API
+            try:
+                ddg_response = await client.get(
+                    "https://api.duckduckgo.com/",
+                    params={
+                        "q": query,
+                        "format": "json",
+                        "no_html": 1,
+                        "skip_disambig": 1
+                    }
+                )
+                
+                if ddg_response.status_code == 200:
+                    data = ddg_response.json()
+                    
+                    if data.get("Abstract"):
+                        results.append(f"📖 **{data.get('AbstractSource', 'Fuente')}:** {data['Abstract']}")
+                    
+                    if data.get("Answer"):
+                        results.append(f"✅ **Respuesta:** {data['Answer']}")
+                    
+                    related = data.get("RelatedTopics", [])[:3]
+                    for topic in related:
+                        if isinstance(topic, dict) and topic.get("Text"):
+                            results.append(f"• {topic['Text'][:250]}")
+            except Exception as e:
+                logger.warning(f"DuckDuckGo API failed: {e}")
             
-            if response.status_code == 200:
-                data = response.json()
-                results = []
+            # Method 2: Wikipedia API for factual queries
+            try:
+                # Clean query for Wikipedia
+                wiki_query = query.replace("busca", "").replace("información", "").replace("actual", "").strip()
+                wiki_response = await client.get(
+                    "https://es.wikipedia.org/api/rest_v1/page/summary/" + wiki_query.replace(" ", "_"),
+                    headers={"Accept": "application/json"}
+                )
                 
-                # Get abstract (main result)
-                if data.get("Abstract"):
-                    results.append(f"**Resumen:** {data['Abstract']}")
-                    if data.get("AbstractSource"):
-                        results.append(f"*Fuente: {data['AbstractSource']}*")
-                
-                # Get related topics
-                related = data.get("RelatedTopics", [])[:3]
-                for topic in related:
-                    if isinstance(topic, dict) and topic.get("Text"):
-                        results.append(f"- {topic['Text'][:200]}")
-                
-                # Get definition if available
-                if data.get("Definition"):
-                    results.append(f"**Definición:** {data['Definition']}")
-                
-                if results:
-                    return "\n\n".join(results)
+                if wiki_response.status_code == 200:
+                    wiki_data = wiki_response.json()
+                    if wiki_data.get("extract"):
+                        results.append(f"📚 **Wikipedia:** {wiki_data['extract'][:500]}")
+            except Exception as e:
+                logger.debug(f"Wikipedia API failed: {e}")
+            
+            # Method 3: Try HTML scraping as fallback
+            if not results:
+                try:
+                    import re
+                    search_url = f"https://html.duckduckgo.com/html/?q={query}"
+                    html_response = await client.get(search_url)
+                    
+                    if html_response.status_code == 200:
+                        text = html_response.text
+                        # Extract snippets
+                        snippets = re.findall(r'class="result__snippet"[^>]*>([^<]+)', text)
+                        for snippet in snippets[:5]:
+                            clean_snippet = snippet.strip()
+                            if len(clean_snippet) > 50:
+                                results.append(f"🔍 {clean_snippet[:300]}")
+                except Exception as e:
+                    logger.warning(f"HTML scraping failed: {e}")
+            
+            if results:
+                return "\n\n".join(results)
+            
+            return ""
+            
+    except Exception as e:
+        logger.error(f"Web search error: {e}")
+        return ""
             
             # Fallback: Try to get more info with a slightly different approach
             # Search for news/current info using a simple web scraping approach
