@@ -63,6 +63,12 @@ export default function SupportPage() {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages]);
 
+  // Update welcome message when language changes
+  useEffect(() => {
+    setChatMessages([{ role: "assistant", content: getWelcomeMessage() }]);
+    setSessionId(null); // Reset session on language change
+  }, [i18n.language]);
+
   useEffect(() => {
     if (user) {
       setContactForm(prev => ({
