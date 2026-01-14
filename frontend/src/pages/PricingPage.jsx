@@ -414,7 +414,7 @@ export default function PricingPage() {
                     {isPopular && (
                       <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                         <span className="px-4 py-1 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-semibold">
-                          Más Popular
+                          {t("pricing.mostPopular")}
                         </span>
                       </div>
                     )}
@@ -422,7 +422,7 @@ export default function PricingPage() {
                     {isCurrentPlan && (
                       <div className="absolute -top-3 right-4">
                         <span className="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-semibold">
-                          Plan Actual
+                          {t("pricing.currentPlan")}
                         </span>
                       </div>
                     )}
