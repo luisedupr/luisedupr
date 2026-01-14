@@ -472,13 +472,13 @@ export default function PricingPage() {
                       {processingPlan === planId ? (
                         <Loader2 className="w-5 h-5 animate-spin" />
                       ) : isCurrentPlan ? (
-                        "Plan Actual"
+                        t("pricing.currentPlan")
                       ) : plan.price === 0 ? (
-                        "Comenzar Gratis"
+                        t("pricing.startFree")
                       ) : (
                         <>
                           <CreditCard className="w-4 h-4 mr-2" />
-                          Suscribirse
+                          {t("pricing.subscribe")}
                         </>
                       )}
                     </Button>
