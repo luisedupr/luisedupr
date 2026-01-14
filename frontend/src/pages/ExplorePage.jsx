@@ -60,7 +60,7 @@ export default function ExplorePage() {
 
   const cloneProject = async (projectId) => {
     if (!token) {
-      toast.error("Inicia sesión para clonar proyectos");
+      toast.error(t("explore.loginToClone"));
       navigate("/auth");
       return;
     }
@@ -73,13 +73,13 @@ export default function ExplorePage() {
       
       if (res.ok) {
         const cloned = await res.json();
-        toast.success("¡Proyecto clonado exitosamente!");
+        toast.success(t("explore.cloneSuccess"));
         navigate(`/editor/${cloned.id}`);
       } else {
-        toast.error("Error al clonar el proyecto");
+        toast.error(t("explore.cloneError"));
       }
     } catch (e) {
-      toast.error("Error al clonar el proyecto");
+      toast.error(t("explore.cloneError"));
     }
   };
 
