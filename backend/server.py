@@ -163,6 +163,9 @@ class UserResponse(BaseModel):
     email: str
     name: str
     created_at: str
+    is_admin: Optional[bool] = False
+    plan_id: Optional[str] = None
+    credits: Optional[int] = 0
 
 class TokenResponse(BaseModel):
     token: str
