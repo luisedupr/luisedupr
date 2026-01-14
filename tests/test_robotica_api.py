@@ -7,7 +7,7 @@ import requests
 import os
 import uuid
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://creative-ai-hub-116.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://aistudio-dev-1.preview.emergentagent.com').rstrip('/')
 
 # Test user credentials
 TEST_EMAIL = f"test_{uuid.uuid4().hex[:8]}@example.com"

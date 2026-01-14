@@ -1,139 +1,212 @@
 <analysis>**original_problem_statement:**
-The user wants to build a comprehensive AI application named Robotica AI. The initial request was for an app similar to ChatGPT that could also create websites, applications, and games. This has evolved through several iterations to include:
--   A core AI chat functionality with streaming responses.
--   A code generation feature.
--   An AI Studio for content creation:
-    -   Image generation
-    -   Video generation
-    -   3D and 4D model generation
-    -   Audio (Text-to-Speech) generation
--   A library of code templates.
--   Multi-language support, with the ability to switch between languages.
--   The user explicitly requested to use the  for all applicable integrations.
+The user wants to build a comprehensive, production-ready AI SaaS application named Robotica-AI. The application should serve as an all-in-one AI Studio and development platform.
 
-**User's preferred language**: Spanish (español). The agent MUST continue to respond in Spanish, even though the application's default language has been set to English per the user's request.
+**PRODUCT REQUIREMENTS:**
+-   **Core AI Chat:** A ChatGPT-like interface with real-time streaming responses, internet access for up-to-date information, and the ability to display images within the chat.
+-   **AI Studio (Content Creation):**
+    -   Image Generation ()
+    -   Video Generation ()
+    -   Audio (Text-to-Speech) Generation ()
+    -   3D Model Generation (via )
+    -   Clarification needed on 4D Model Generation.
+-   **Code Generation & Sharing:**
+    -   A library of code templates.
+    -   A public Explore page where users can share their projects.
+    -   Ability for other users to clone public projects.
+-   **SaaS Features:**
+    -   A complete subscription system with multiple pricing tiers (Free, Standard, Pro) and annual discounts, integrated with Stripe for both credit card and cryptocurrency (USDC) payments.
+    -   A system for users to purchase one-off credit packs that do not expire.
+    -   A credit consumption system where different AI actions have different credit costs.
+    -   User authentication (JWT), profiles, payment history, usage analytics, and a referral system.
+    -   An admin role with unlimited credits.
+-   **User Engagement:**
+    -   A notification system to alert creators when their projects are cloned.
+-   **Support:**
+    -   A support center with an AI chatbot and a contact form that forwards messages to a specified support email.
+-   **Internationalization (i18n):** Multi-language support with a language switcher.
+-   **Custom Domain:** The application should be deployable and accessible via a custom domain ().
+
+**User's preferred language**: Spanish (español). The agent MUST respond in Spanish.
 
 **what currently exists?**
-A functional full-stack application, Robotica AI, built with a FastAPI backend, React frontend, and MongoDB.
--   **Core Features:** User authentication (JWT), a ChatGPT-like interface with real-time streaming responses, and a basic code project generator.
--   **AI Studio:** A dedicated page for generative AI that includes functionality for Image Generation (via Gemini Nano Banana) and Video Generation (via Sora 2).
--   **Internationalization (i18n):** The app supports multiple languages (English, Spanish, French, German, etc.) with a language switcher component, using .
--   **Templates:** A page exists for code templates, though it's currently being expanded.
+A feature-rich, full-stack application built with FastAPI, React, and MongoDB. Almost all requested features have been implemented, including user authentication, a complete AI Studio (Image, Video, Audio, 3D placeholder), a subscription system with Stripe (handling both monthly plans and one-off credit packs), public project sharing, a notification system, an admin account with unlimited credits, and a support center with a contact form and AI chatbot. The application name has been updated to Robotica-AI across the codebase.
+
+The application is fully functional in the preview environment but is awaiting live payment keys and has several user-reported bugs that need to be fixed before deployment.
 
 **Last working item**:
--   Last item agent was working: The agent was performing a large, multi-part update based on the user's request to add audio generation, 3D/4D capabilities, and more code templates. The agent had successfully added the backend endpoint for audio generation and was in the process of updating the frontend  to add the UI for audio generation and improve the progress indicator for long-running tasks like video generation.
+-   Last item agent was working: The agent just received a list of three bugs and one feature request from the user and was about to start working on the first one.
+    1.  **Bug:** The language selection does not persist between pages.
+    2.  **Bug:** The chat input area is too small on mobile devices.
+    3.  **Bug/Feature:** The chat lacks real-time internet access.
+    4.  **Feature:** The chat cannot display images in its responses.
 -   Status: **IN PROGRESS**
--   Agent Testing Done: N
--   Which testing method agent to use?: **both**. Once the current set of features (audio generation, 3D generation, new templates) is implemented, the agent must call the testing agent () to perform a full end-to-end test of the backend logic and the new frontend components in the .
--   User Testing Done: N
+-   Agent Testing Done: N (for the newly reported bugs)
+-   Which testing method agent to use?: **both**. Use the frontend testing agent to verify the language persistence fix and the mobile UI fix. The backend testing agent will be needed to test the new internet search integration for the chat.
+-   User Testing Done: Y (The user discovered and reported the current list of bugs).
 
 **All Pending/In progress Issue list**:
--   Issue 1: An ESLint error occurred in  due to a React hook being called inside a callback. This was fixed by refactoring the code to call the hook at the top level of the component.
-    -   Status: **RESOLVED**
+-   Issue 1: **Language selection does not persist across pages (P0)**
+-   Issue 2: **Chat input area is too small on mobile devices (P1)**
+-   Issue 3: **Chat does not have real-time internet access (P1)**
+-   Issue 4: **Chat cannot display images in its responses (P2)**
+
+**Issues Detail:**
+-   **Issue 1: Language selection not persisting**
+    -   Attempted fixes: None yet.
+    -   Next debug checklist:
+        1.  Inspect  to verify how  is configured. It's likely not using a persistence layer.
+        2.  Integrate  package and configure it to use  to save and retrieve the selected language.
+        3.  Ensure the  component correctly calls  and that the change is saved to .
+    -   Why fix this issue and what will be achieved with the fix?: Provides a consistent user experience by remembering the user's language preference as they navigate the app.
+    -   Status: **NOT STARTED**
+    -   Is recurring issue?: N
+    -   Should Test frontend/backend/both after fix?: frontend
+
+-   **Issue 2: Chat input small on mobile**
+    -   Attempted fixes: None yet.
+    -   Next debug checklist:
+        1.  View .
+        2.  Identify the  or  containing the text input and send button.
+        3.  Use responsive Tailwind CSS classes (e.g., , ) to ensure the input area has a larger and more user-friendly height on small screens.
+    -   Why fix this issue and what will be achieved with the fix?: Improves mobile usability, which is critical for a modern web application.
+    -   Status: **NOT STARTED**
+    -   Is recurring issue?: N
+    -   Should Test frontend/backend/both after fix?: frontend (via screenshot with mobile viewport)
+
+-   **Issue 3: Chat lacks internet access**
+    -   Attempted fixes: None yet.
+    -   Next debug checklist:
+        1.  This is a feature implementation, not just a bug fix.
+        2.  In , modify the streaming chat endpoint ().
+        3.  Before calling the LLM, add logic to determine if a web search is needed (e.g., based on keywords or an explicit instruction).
+        4.  If so, call the , gather the results, and pass them as context to the LLM prompt.
+    -   Why fix this issue and what will be achieved with the fix?: Fulfills a core user requirement for the chatbot to provide current, real-time information, making it much more powerful and competitive.
+    -   Status: **NOT STARTED**
+    -   Is recurring issue?: N
+    -   Should Test frontend/backend/both after fix?: backend
 
 **In progress Task List**:
--   Task 1: **Complete the implementation of the AI Studio and Template Library enhancements (P0)**
-    -   Where to resume: The agent needs to continue editing . The immediate next step is to add the frontend UI for the new audio generation feature (which already has a backend endpoint) and a better progress/loading indicator for the video generation feature.
-    -   What will be achieved with this?: This will complete the user's request for audio generation and provide a better user experience for long-running generative tasks.
+-   Task 1: **Resolve User-Reported Issues and Feature Requests (P0)**
+    -   Where to resume: Start with Issue 1: Language selection not persisting. The agent has acknowledged the list of issues and needs to begin implementation.
+    -   What will be achieved with this?: This will fix critical bugs affecting user experience and add core requested features to the chat functionality, moving the app closer to a production-ready state.
     -   Status: **IN PROGRESS**
     -   Should Test frontend/backend/both after fix?: both
     -   Blocked on something: No
 
 **Upcoming and Future Tasks**
 -   **Upcoming Tasks:**
-    -   **Implement 3D Generation (P1):** Integrate the  playbook to add text-to-3D model generation capabilities to the .
-    -   **Expand Code Template Library (P1):** Continue adding the new code templates to  as requested.
-    -   **Clarify 4D Generation Requirement (P1):** The user mentioned 4D generation. This is an ambiguous term. The agent must use  to clarify what the user means by this before attempting implementation.
+    -   **Integrate Live Payment Keys (P0):** The user is setting up Zoho, Stripe, and PayPal accounts. The agent must prompt the user for the live API keys ( for Stripe, Client ID/Secret for PayPal) and replace the test keys in  and .
+    -   **Implement 3D Generation (P1):** Integrate the  playbook to add text-to-3D model generation, replacing the current placeholder in .
+    -   **Implement Image Display in Chat (P2):** Modify the chat to support rendering images generated by the AI. This requires backend changes to the response format and frontend changes in .
+    -   **Clarify 4D Generation Requirement (P2):** The user's request for 4D generation is still undefined. The agent must ask for clarification before any implementation.
 -   **Future Tasks:**
-    -   **Advanced Internationalization (P2):** The current  file will become very large. Refactor to a more scalable solution, such as loading language files dynamically.
-    -   **Refactor StudioPage.jsx (P2):** This component is becoming large and complex. It should be broken down into smaller, more manageable child components (e.g., , , ).
-    -   **Integrate Audio Narration/Music (P2):** The agent previously suggested integrating OpenAI TTS for voice narration or music generation. This can be explored further.
+    -   **Refactor  (P1):** The main backend file is now over 2,500 lines long and handles everything. It urgently needs to be refactored into a modular structure (e.g., separate routers for payments, generation, auth; separate files for models).
+    -   **Refactor  (P2):** The component is large and should be broken down into smaller child components (e.g., , ).
+    -   **Refactor  (P2):** Split the large translation file into smaller, dynamically loaded files per language to improve scalability.
 
 **Completed work in this session**
--   Phase 1: Initial MVP of Robotica AI with user authentication, chat (GPT-5.2), and code generation.
--   Phase 2: Added Image Generation (Gemini Nano Banana) and a full internationalization (i18n) system with a language switcher. Implemented streaming for chat responses.
--   Phase 3: Added Video Generation (Sora 2), a code template library, and a unified AI Studio page. Resolved a critical ESLint bug that was breaking a page.
-
-**Earlier issues found/mentioned but not fixed**
--   None. The agent has successfully addressed all issues identified so far.
-
-**Known issue recurrence from previous fork**
--   None.
+-   **AI Studio Verification:** Confirmed UI for Image, Video, Audio, and 3D generation is functional.
+-   **Full E2E Testing:** Ran  successfully, confirming all existing features worked.
+-   **Public Project Sharing:** Implemented the Explore page, project publishing, and cloning.
+-   **Notification System:** Added notifications for when a user's project is cloned.
+-   **Stripe Payment System:** Integrated subscriptions and one-off credit pack purchases, including support for **Credit Card** and **USDC/Crypto**.
+-   **Advanced SaaS Features:** Implemented a full credit system, user profiles with stats, a referral system, and usage history.
+-   **Admin Account:** Created a special admin role with unlimited credits, accessible via a secret endpoint.
+-   **Support Center:** Built a support page with an AI chatbot and a Resend-powered contact form.
+-   **Pricing Overhaul:** Updated pricing plans and credit packs multiple times based on user feedback.
+-   **Branding:** Removed the Made with Emergent badge and renamed the app to Robotica-AI.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Backend:** FastAPI, MongoDB (via Pydantic models), JWT for authentication.
--   **Frontend:** React, Tailwind CSS, Shadcn/UI components.
--   **Integrations:**  library for handling LLM calls,  for internationalization.
--   **Real-time:** Server-Sent Events (SSE) for streaming chat responses.
+-   **Backend:** FastAPI, MongoDB, JWT, Server-Sent Events (SSE).
+-   **Frontend:** React, Tailwind CSS, Shadcn/UI, .
+-   **Integrations:**  (for all LLMs),  (for payments),  (for emails).
 
 **key DB schema**
 -   **users:** 
--   **chats:** 
--   **messages:** 
 -   **projects:** 
-
-**changes in tech stack**
--   None.
+-   **subscriptions:** 
+-   **notifications:** 
+-   **usage_history:** 
 
 **All files of reference**
--   : The single source for all backend logic, including all API endpoints, database models, and integration calls.
--   : The primary workspace for current and upcoming tasks. It will house the UI for all generative AI features.
--   : Contains all text strings for the multi-language feature. It is being frequently updated.
--   : Defines the application's routes. It's updated whenever a new page is added.
--   : Contains the evolving product requirements and a log of completed work.
+-   : The single, massive file for all backend logic. **CRITICAL FILE.**
+-   : For fixing mobile UI and implementing new chat features.
+-   : For fixing the language persistence bug.
+-   : Recently created and heavily modified.
+-   : Contains user stats, referral info, etc.
+-   : Contains the new support chatbot and contact form.
+-   : Needs to be updated with live payment keys.
 
 **Areas that need refactoring**:
--   ****: This file is becoming a monolith for all generative features. It should be refactored into smaller components for each type of generator (Image, Video, Audio, 3D) to improve maintainability.
--   ****: As more languages and features are added, this file will become unmanageably large. It should be split into separate files per language or feature, and loaded dynamically.
+-   ****: This is the highest priority. The file is over 2500 lines and mixes auth, payments, chat, generation, user profiles, and more. It must be broken down into a modular structure with separate routers and models for maintainability.
+-   ****: Is becoming a large component and should be broken into smaller, feature-specific components.
+-   ****: Is growing very large and should be split by language for dynamic loading.
 
 **key api endpoints**
--   , 
--   : (GET, POST) for managing chats.
--   : (POST) for sending a message, supports streaming.
--   : (POST) for image generation.
--   : (POST) for video generation.
--   : (POST) for audio generation.
--   : (GET, POST) for managing code projects.
+-   : (POST) For the new support chatbot.
+-   : (POST) To send an email via the contact form.
+-   : (POST) To buy one-off credit packs.
+-   : (POST) To subscribe to a monthly plan.
+-   : (GET, PUT) For managing user profiles.
+-   : (GET) To get user credit balance.
+-   : (GET) To get user referral stats.
+-   : (GET) To fetch public projects.
+-   : (POST) To make a project public.
+-   : (GET, POST, DELETE) For managing notifications.
 
 **Critical Info for New Agent**
--   The user adds features in large batches. It is critical to get all integration playbooks first, plan the implementation, and then execute in parallel where possible.
--   The user has an undefined requirement for **4D generation**. You must ask for clarification before proceeding with any implementation for this.
--   All AI/LLM integrations must use the **Emergent LLM Key**.
--   After every major feature implementation, you must run the  to ensure no regressions have been introduced.
+-   The user has repeatedly expressed confusion about why their custom domain () is not working. You must be prepared to clearly and patiently explain the difference between the **Preview URL** (for development) and the need to **Deploy** the application to make the custom domain live.
+-   The payment system is currently using **Stripe test keys**. The application cannot accept real money until the user provides their **LIVE** keys for Stripe and/or PayPal. This is a critical blocker for launch.
+-   The backend  is a monolith and is becoming unmanageable. Prioritize refactoring it into smaller, organized modules as a high-priority future task.
+-   The next set of tasks is to fix the user-reported bugs. Start with the i18n persistence issue.
 
 **documents and test reports created in this job**
--   
--   
--   
+-    (heavily updated)
 -   
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (Msg 155):** yes make the next actions item - User agrees to the agent's suggestion to implement the next set of features (audio, 3D/4D, UI polish). **Status: IN PROGRESS**
-2.  **User (Msg 114):** add all language, add streaming response for real-time chat and implement code template library also that I can create image or video and 3d or 4D - This large request was mostly completed in Phase 3, but the 3D/4D part is still pending. **Status: PARTIALLY COMPLETE**
-3.  **User (Msg 48):** si hasle todo eso y hasmela en ingles y se pueda cambiar a todos los idiomas - Request for image generation and multi-language support. **Status: COMPLETED**
+1.  **User:** Requests fixes for i18n persistence, mobile chat UI, and asks for real-time internet access and image generation in the chat. **Status: IN PROGRESS**
+2.  **User:** Asks to add a support chatbot and contact form. **Status: COMPLETED**
+3.  **User:** Specifies new prices for monthly plans and one-off credit packs. **Status: COMPLETED**
+4.  **User:** Asks if they need to deploy for changes to take effect. **Status: Agent explained.**
+5.  **User:** Asks if they can buy extra credits separately. **Status: COMPLETED**
+6.  **User:** Asks again why the domain isn't working. **Status: Agent explained.**
+7.  **User:** Asks to change pricing to match Emergent's. **Status: COMPLETED**
+8.  **User:** Asks if prices should be higher. **Status: Agent provided suggestions.**
+9.  **User:** Asks again why the domain isn't working. **Status: Agent explained.**
+10. **User:** States they are waiting for their Zoho email to set up payment accounts. **Status: ACKNOWLEDGED / PENDING USER**
 
 **Project Health Check:**
--   **Functional:** The application is fully functional with the features implemented up to the end of Phase 3.
--   **Mocked:** No features are mocked.
+-   **Functional:** The application is highly functional in the preview environment.
+-   **Broken:** The language switcher does not work as expected across pages. The mobile chat UI is poor. Chat lacks requested real-time features.
+-   **Mocked:** 3D Generation is a UI placeholder. The payment system uses test keys, not live ones.
 
 **3rd Party Integrations**
 -   **OpenAI GPT-5.2 (Text Generation)** — uses Emergent LLM Key
 -   **Gemini Nano Banana (Image Generation)** — uses Emergent LLM Key
 -   **Sora 2 (Video Generation)** — uses Emergent LLM Key
--   **OpenAI TTS (Audio Generation)** — uses Emergent LLM Key (Implementation in progress)
--   **fal.ai (3D Generation)** — uses Emergent LLM Key (Integration planned)
+-   **OpenAI TTS (Audio Generation)** — uses Emergent LLM Key
+-   **fal.ai (3D Generation)** — Planned, uses User API Key
+-   **Stripe (Payments)** — Implemented, requires User API Key (currently using test key)
+-   **Resend (Transactional Email)** — Implemented, requires User API Key (playbook provided a test key)
 
 **Testing status**
--   Testing agent used after significant changes: **YES**. It has been run 3 times successfully after each major phase.
+-   Testing agent used after significant changes: YES. The agent ran a full test suite after completing the AI studio, and all tests passed. No new tests have been run for features added since (payments, profiles, support, etc.).
 -   Troubleshoot agent used after agent stuck in loop: NO
--   Test files created: None, testing was performed by .
--   Known regressions: None.
+-   Test files created:  was created by the testing agent.
+-   Known regressions: The language switcher functionality appears to be a regression or was never fully tested across pages.
 
 **Credentials to test flow:**
--   N/A. The application uses self-registration. The testing agent handles creating its own test users.
+-   **Admin User:**
+    -   Email: 
+    -   Password: 
+    -   This user has unlimited credits.
+-   **Normal User:** Register a new user through the UI. They will start on the Free plan.
 
 **What agent forgot to execute**
--   The agent has not yet asked the user for clarification on the **4D generation** requirement. This is a blocking ambiguity for that specific feature.</analysis>
+-   The agent has not yet implemented the live API keys for Stripe/PayPal as the user has not provided them.
+-   The agent has not yet clarified the user's requirement for 4D generation.
+-   The agent has not added comprehensive tests for the many new features added after the last test run (payments, profiles, credits, notifications, support). A full regression test is needed.</analysis>
