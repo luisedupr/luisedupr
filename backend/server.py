@@ -40,15 +40,15 @@ EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 # Stripe Config
 STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
 
-# Pricing Plans (based on Emergent pricing)
+# Pricing Plans
 PRICING_PLANS = {
     "free": {
         "name": "Free",
         "price": 0.0,
         "price_yearly": 0.0,
-        "credits": 10,
+        "credits": 35,
         "features": [
-            "10 AI credits/month",
+            "35 AI credits/month",
             "Basic chat",
             "Public projects only",
             "Community support"
@@ -56,11 +56,11 @@ PRICING_PLANS = {
     },
     "standard": {
         "name": "Standard",
-        "price": 20.0,
-        "price_yearly": 204.0,  # Save $36/year
-        "credits": 100,
+        "price": 25.0,
+        "price_yearly": 255.0,  # Save $45/year
+        "credits": 200,
         "features": [
-            "100 AI credits/month",
+            "200 AI credits/month",
             "GPT-5.2 access",
             "Image generation",
             "Video generation",
@@ -70,13 +70,13 @@ PRICING_PLANS = {
             "Priority support"
         ]
     },
-    "pro": {
-        "name": "Pro",
+    "premium": {
+        "name": "Premium",
         "price": 200.0,
-        "price_yearly": 2004.0,  # Save $396/year
-        "credits": 750,
+        "price_yearly": 2040.0,  # Save $360/year
+        "credits": 1200,
         "features": [
-            "750 AI credits/month",
+            "1,200 AI credits/month",
             "All AI models (GPT-5.2, Claude, Gemini)",
             "Unlimited image generation",
             "Unlimited video generation",
@@ -87,6 +87,35 @@ PRICING_PLANS = {
             "High-performance computing",
             "Dedicated support"
         ]
+    }
+}
+
+# Credit Packages (extra credits - never expire)
+CREDIT_PACKAGES = {
+    "pack_25": {
+        "name": "25 Credits",
+        "credits": 25,
+        "price": 5.0
+    },
+    "pack_50": {
+        "name": "50 Credits",
+        "credits": 50,
+        "price": 10.0
+    },
+    "pack_100": {
+        "name": "100 Credits",
+        "credits": 100,
+        "price": 20.0
+    },
+    "pack_500": {
+        "name": "500 Credits",
+        "credits": 500,
+        "price": 50.0
+    },
+    "pack_1000": {
+        "name": "1,000 Credits",
+        "credits": 1000,
+        "price": 75.0
     }
 }
 
