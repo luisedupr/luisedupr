@@ -548,24 +548,24 @@ export default function PricingPage() {
             transition={{ delay: 0.5 }}
             className="mt-20"
           >
-            <h2 className="text-2xl font-bold text-white text-center mb-8">Preguntas Frecuentes</h2>
+            <h2 className="text-2xl font-bold text-white text-center mb-8">{t("pricing.faqTitle")}</h2>
             <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
               {[
                 {
-                  q: "¿Qué son los créditos de IA?",
-                  a: "Los créditos se usan para generar contenido con IA. Cada generación de imagen, video o conversación consume créditos según su complejidad."
+                  q: t("pricing.faq.q1"),
+                  a: t("pricing.faq.a1")
                 },
                 {
-                  q: "¿Los créditos extra expiran?",
-                  a: "¡No! Los créditos que compras por separado nunca expiran y se suman a los créditos de tu plan mensual."
+                  q: t("pricing.faq.q2"),
+                  a: t("pricing.faq.a2")
                 },
                 {
-                  q: "¿Puedo pagar con criptomonedas?",
-                  a: "¡Sí! Aceptamos USDC y otras stablecoins a través de Stripe. Simplemente selecciona 'Crypto' como método de pago en el checkout."
+                  q: t("pricing.faq.q3"),
+                  a: t("pricing.faq.a3")
                 },
                 {
-                  q: "¿Puedo cancelar cuando quiera?",
-                  a: "Sí, puedes cancelar tu suscripción en cualquier momento. Mantendrás acceso hasta el final del período pagado."
+                  q: t("pricing.faq.q4"),
+                  a: t("pricing.faq.a4")
                 }
               ].map((faq, i) => (
                 <div key={i} className="glass rounded-xl p-6 border border-[#27272a]">
