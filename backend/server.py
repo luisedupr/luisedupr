@@ -2547,6 +2547,149 @@ async def check_admin_status(user: dict = Depends(get_current_user)):
         "plan": "Admin (Unlimited)" if is_admin else "Regular"
     }
 
+# ==================== SUPPORT CHATBOT ====================
+
+SUPPORT_SYSTEM_PROMPT = """Eres el asistente de soporte de Robotica-AI, una plataforma de inteligencia artificial que permite:
+- Chat con IA (GPT-5.2)
+- Generación de imágenes
+- Generación de videos (Sora 2)
+- Generación de audio (Text-to-Speech)
+- Generación de modelos 3D
+- Creación de código (websites, apps, juegos)
+
+PLANES:
+- Free: $0/mes - 35 créditos
+- Standard: $25/mes - 200 créditos  
+- Premium: $200/mes - 1,200 créditos
+
+CRÉDITOS EXTRA (nunca expiran):
+- 25 créditos: $5
+- 50 créditos: $10
+- 100 créditos: $20
+- 500 créditos: $50
+- 1,000 créditos: $75
+
+COSTO POR ACCIÓN:
+- Chat: 1 crédito
+- Imagen: 5 créditos
+- Video: 50 créditos
+- Audio: 3 créditos
+- 3D: 25 créditos
+- Código: 2 créditos
+
+Responde de forma amable, concisa y profesional en español. Si no puedes resolver algo, sugiere contactar a support@robotica-aitech.com"""
+
+class SupportChatRequest(BaseModel):
+    message: str
+    session_id: Optional[str] = None
+
+@api_router.post("/support/chat")
+async def support_chat(data: SupportChatRequest):
+    """AI Support chatbot - no authentication required"""
+    try:
+        session_id = data.session_id or str(uuid.uuid4())
+        
+        llm_chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"support-{session_id}",
+            system_message=SUPPORT_SYSTEM_PROMPT
+        )
+        
+        response = await llm_chat.send_message(
+            UserMessage(text=data.message),
+            model="gpt-4o-mini"  # Cheaper model for support
+        )
+        
+        return {
+            "response": response.text,
+            "session_id": session_id
+        }
+    except Exception as e:
+        logger.error(f"Support chat error: {e}")
+        return {
+            "response": "Lo siento, hubo un error. Por favor contacta a support@robotica-aitech.com",
+            "session_id": data.session_id or str(uuid.uuid4())
+        }
+
+# ==================== CONTACT FORM ====================
+
+class ContactRequest(BaseModel):
+    name: str
+    email: EmailStr
+    subject: str
+    message: str
+
+@api_router.post("/contact")
+async def send_contact_message(data: ContactRequest):
+    """Send contact form email to support"""
+    try:
+        # Save to database
+        contact_id = str(uuid.uuid4())
+        contact_doc = {
+            "id": contact_id,
+            "name": data.name,
+            "email": data.email,
+            "subject": data.subject,
+            "message": data.message,
+            "status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.contact_messages.insert_one(contact_doc)
+        
+        # Send email if Resend is configured
+        if RESEND_API_KEY:
+            html_content = f"""
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <div style="background: linear-gradient(135deg, #8b5cf6, #a855f7); padding: 20px; border-radius: 10px 10px 0 0;">
+                    <h1 style="color: white; margin: 0;">Nuevo Mensaje de Contacto</h1>
+                </div>
+                <div style="background: #1e1e24; padding: 30px; border-radius: 0 0 10px 10px; color: #e5e5e5;">
+                    <p><strong style="color: #a855f7;">Nombre:</strong> {data.name}</p>
+                    <p><strong style="color: #a855f7;">Email:</strong> {data.email}</p>
+                    <p><strong style="color: #a855f7;">Asunto:</strong> {data.subject}</p>
+                    <hr style="border-color: #333;">
+                    <p><strong style="color: #a855f7;">Mensaje:</strong></p>
+                    <p style="background: #27272a; padding: 15px; border-radius: 8px;">{data.message}</p>
+                    <hr style="border-color: #333;">
+                    <p style="color: #888; font-size: 12px;">ID: {contact_id}</p>
+                </div>
+            </div>
+            """
+            
+            params = {
+                "from": SENDER_EMAIL,
+                "to": [SUPPORT_EMAIL],
+                "subject": f"[Contacto] {data.subject}",
+                "html": html_content,
+                "reply_to": data.email
+            }
+            
+            try:
+                await asyncio.to_thread(resend.Emails.send, params)
+                await db.contact_messages.update_one({"id": contact_id}, {"$set": {"status": "sent"}})
+            except Exception as email_error:
+                logger.error(f"Email send error: {email_error}")
+                # Still return success - message is saved in DB
+        
+        return {
+            "success": True,
+            "message": "¡Mensaje enviado! Te responderemos pronto.",
+            "contact_id": contact_id
+        }
+        
+    except Exception as e:
+        logger.error(f"Contact form error: {e}")
+        raise HTTPException(status_code=500, detail="Error al enviar el mensaje")
+
+@api_router.get("/contact/messages")
+async def get_contact_messages(user: dict = Depends(get_current_user)):
+    """Get all contact messages (admin only)"""
+    if not user.get("is_admin") and user.get("email") not in ADMIN_EMAILS:
+        raise HTTPException(status_code=403, detail="Solo administradores")
+    
+    messages = await db.contact_messages.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return {"messages": messages}
+
 # ==================== ROOT ENDPOINT ====================
 
 @api_router.get("/")
