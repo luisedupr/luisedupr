@@ -88,7 +88,7 @@ export default function SupportPage() {
   const sendContactForm = async (e) => {
     e.preventDefault();
     if (!contactForm.name || !contactForm.email || !contactForm.subject || !contactForm.message) {
-      toast.error("Por favor completa todos los campos");
+      toast.error(t("support.fillAllFields"));
       return;
     }
 
@@ -102,12 +102,12 @@ export default function SupportPage() {
 
       if (res.ok) {
         setContactSent(true);
-        toast.success("¡Mensaje enviado correctamente!");
+        toast.success(t("support.messageSent"));
       } else {
         throw new Error("Error al enviar");
       }
     } catch (e) {
-      toast.error("Error al enviar el mensaje. Intenta de nuevo.");
+      toast.error(t("support.errorSending"));
     } finally {
       setContactLoading(false);
     }
