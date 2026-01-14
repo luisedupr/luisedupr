@@ -245,15 +245,37 @@ export default function ChatPage() {
 
   return (
     <div className="min-h-screen bg-[#050505] flex" data-testid="chat-page">
+      {/* Mobile Menu Button */}
+      <button
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        className="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-[#1e1e24] text-white border border-[#27272a]"
+        data-testid="mobile-menu-btn"
+      >
+        {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+      </button>
+
+      {/* Sidebar Overlay for Mobile */}
+      {sidebarOpen && (
+        <div 
+          className="md:hidden fixed inset-0 bg-black/50 z-30"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 glass border-r border-[#27272a] flex flex-col flex-shrink-0">
+      <aside className={`
+        fixed md:relative inset-y-0 left-0 z-40
+        w-64 glass border-r border-[#27272a] flex flex-col flex-shrink-0
+        transform transition-transform duration-300 ease-in-out
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+      `}>
         <div className="p-4 border-b border-[#27272a]">
           <Link to="/dashboard" className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-4">
             <ArrowLeft className="w-4 h-4" />
             {t("chat.dashboard")}
           </Link>
           <Button 
-            onClick={createNewChat}
+            onClick={() => { createNewChat(); setSidebarOpen(false); }}
             className="w-full btn-primary justify-center gap-2"
             data-testid="new-chat-sidebar-btn"
           >
@@ -265,7 +287,7 @@ export default function ChatPage() {
         <ScrollArea className="flex-1">
           <div className="p-2 space-y-1">
             {chats.map(chat => (
-              <Link key={chat.id} to={`/chat/${chat.id}`}>
+              <Link key={chat.id} to={`/chat/${chat.id}`} onClick={() => setSidebarOpen(false)}>
                 <div 
                   className={`p-3 rounded-lg flex items-center justify-between group transition-colors ${
                     chatId === chat.id 
@@ -299,6 +321,10 @@ export default function ChatPage() {
             data-testid="chat-logout-btn"
           >
             <LogOut className="w-4 h-4" />
+            {t("dashboard.logout")}
+          </Button>
+        </div>
+      </aside>
             {t("dashboard.logout")}
           </Button>
         </div>
