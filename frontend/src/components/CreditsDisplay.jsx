@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Coins, TrendingUp, AlertTriangle } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "../App";
@@ -8,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export function CreditsDisplay({ variant = "full" }) {
+  const { t } = useTranslation();
   const { token } = useAuth();
   const [credits, setCredits] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -63,7 +65,7 @@ export function CreditsDisplay({ variant = "full" }) {
             <Coins className={`w-4 h-4 ${isLow ? "text-red-400" : "text-yellow-400"}`} />
           </div>
           <div>
-            <p className="text-sm text-gray-400">Créditos</p>
+            <p className="text-sm text-gray-400">{t("credits.title")}</p>
             <p className={`text-lg font-bold ${isLow ? "text-red-400" : "text-white"}`}>
               {remaining} <span className="text-gray-500 text-sm font-normal">/ {total}</span>
             </p>
@@ -98,7 +100,7 @@ export function CreditsDisplay({ variant = "full" }) {
             className="flex items-center gap-2 p-2 rounded-lg bg-red-500/10 border border-red-500/20 mb-3"
           >
             <AlertTriangle className="w-4 h-4 text-red-400" />
-            <span className="text-xs text-red-400">Créditos bajos. ¡Actualiza tu plan!</span>
+            <span className="text-xs text-red-400">{t("credits.lowCredits")}</span>
           </motion.div>
         </AnimatePresence>
       )}
@@ -106,7 +108,7 @@ export function CreditsDisplay({ variant = "full" }) {
       <Link to="/pricing">
         <Button size="sm" className="w-full btn-primary">
           <TrendingUp className="w-4 h-4 mr-2" />
-          Obtener más créditos
+          {t("credits.getMore")}
         </Button>
       </Link>
     </div>
@@ -114,13 +116,15 @@ export function CreditsDisplay({ variant = "full" }) {
 }
 
 export function CreditsCost({ action }) {
+  const { t } = useTranslation();
+  
   const costs = {
-    chat_message: { cost: 1, label: "mensaje" },
-    image_generation: { cost: 5, label: "imagen" },
-    video_generation: { cost: 50, label: "video" },
-    audio_generation: { cost: 3, label: "audio" },
-    "3d_generation": { cost: 25, label: "modelo 3D" },
-    code_generation: { cost: 2, label: "código" }
+    chat_message: { cost: 1, label: t("credits.actions.message") },
+    image_generation: { cost: 5, label: t("credits.actions.image") },
+    video_generation: { cost: 50, label: t("credits.actions.video") },
+    audio_generation: { cost: 3, label: t("credits.actions.audio") },
+    "3d_generation": { cost: 25, label: t("credits.actions.model3d") },
+    code_generation: { cost: 2, label: t("credits.actions.code") }
   };
 
   const info = costs[action];
@@ -129,7 +133,7 @@ export function CreditsCost({ action }) {
   return (
     <span className="inline-flex items-center gap-1 text-xs text-gray-400">
       <Coins className="w-3 h-3 text-yellow-500" />
-      {info.cost} créditos/{info.label}
+      {info.cost} {t("credits.creditsPerAction")}/{info.label}
     </span>
   );
 }
