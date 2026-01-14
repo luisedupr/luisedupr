@@ -15,12 +15,17 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-// Simple markdown renderer
+// Simple markdown renderer with image support
 const renderMarkdown = (text) => {
   if (!text) return "";
   
+  // Images (must be before other patterns)
+  let html = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+    return `<img src="${src}" alt="${alt}" class="max-w-full rounded-lg my-4 mx-auto block" style="max-height: 400px; object-fit: contain;" loading="lazy" />`;
+  });
+  
   // Code blocks
-  let html = text.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
+  html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
     return `<pre class="bg-[#1e1e24] p-4 rounded-lg my-2 overflow-x-auto"><code class="text-sm">${code.trim()}</code></pre>`;
   });
   
@@ -37,6 +42,9 @@ const renderMarkdown = (text) => {
   html = html.replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-4 mb-2">$1</h3>');
   html = html.replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold mt-4 mb-2">$1</h2>');
   html = html.replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold mt-4 mb-2">$1</h1>');
+  
+  // Links
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-purple-400 hover:text-purple-300 underline">$1</a>');
   
   // Lists
   html = html.replace(/^- (.+)$/gm, '<li class="ml-4">• $1</li>');
