@@ -604,7 +604,10 @@ export const translations = {
       messagesWillAppear: "Los mensajes de contacto aparecerán aquí",
       from: "De",
       replyByEmail: "Responder por email",
-      anonymous: "Anónimo"
+      anonymous: "Anónimo",
+      accessDenied: "Acceso denegado - Solo administradores",
+      noPermission: "No tienes permisos de administrador",
+      errorLoading: "Error al cargar mensajes"
     },
     credits: {
       title: "Créditos",
