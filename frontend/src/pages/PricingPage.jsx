@@ -176,12 +176,12 @@ export default function PricingPage() {
 
   const handleSubscribe = async (planId) => {
     if (!token) {
-      toast.error("Debes iniciar sesión para suscribirte");
+      toast.error(t("pricing.loginRequired"));
       return;
     }
 
     if (planId === "free") {
-      toast.info("Ya tienes acceso al plan gratuito");
+      toast.info(t("pricing.alreadyFree"));
       return;
     }
 
