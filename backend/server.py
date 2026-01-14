@@ -581,16 +581,16 @@ def needs_web_search(message: str) -> bool:
 # Helper function to perform web search
 async def perform_web_search(query: str) -> str:
     """Perform web search using multiple sources for reliability."""
+    # Use a proper bot User-Agent that Wikipedia accepts
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/json",
-        "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"
+        "User-Agent": "RoboticaAI/1.0 (https://robotica-aitech.com; support@robotica-aitech.com) Python/3.11",
+        "Accept": "application/json"
     }
     
     results = []
     
     try:
-        async with httpx.AsyncClient(timeout=15.0, headers=headers, follow_redirects=True) as client:
+        async with httpx.AsyncClient(timeout=20.0, headers=headers, follow_redirects=True) as client:
             # Method 1: DuckDuckGo Instant Answer API
             try:
                 ddg_response = await client.get(
