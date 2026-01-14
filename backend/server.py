@@ -488,18 +488,34 @@ async def register(data: UserCreate, referral_code: Optional[str] = None):
 @api_router.post("/auth/login", response_model=TokenResponse)
 async def login(data: UserLogin):
     user = await db.users.find_one({"email": data.email}, {"_id": 0})
-    if not user or not verify_password(data.password, user["password"]):
+    if not user or not verify_password(data.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="Credenciales inválidas")
     
     token = create_token(user["id"])
     return TokenResponse(
         token=token,
-        user=UserResponse(id=user["id"], email=user["email"], name=user["name"], created_at=user["created_at"])
+        user=UserResponse(
+            id=user["id"], 
+            email=user["email"], 
+            name=user["name"], 
+            created_at=user["created_at"],
+            is_admin=user.get("is_admin", False),
+            plan_id=user.get("plan_id"),
+            credits=user.get("credits", 0)
+        )
     )
 
 @api_router.get("/auth/me", response_model=UserResponse)
 async def get_me(user: dict = Depends(get_current_user)):
-    return UserResponse(id=user["id"], email=user["email"], name=user["name"], created_at=user["created_at"])
+    return UserResponse(
+        id=user["id"], 
+        email=user["email"], 
+        name=user["name"], 
+        created_at=user["created_at"],
+        is_admin=user.get("is_admin", False),
+        plan_id=user.get("plan_id"),
+        credits=user.get("credits", 0)
+    )
 
 # ==================== CHAT ENDPOINTS ====================
 
