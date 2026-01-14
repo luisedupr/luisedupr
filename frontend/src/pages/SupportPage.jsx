@@ -87,7 +87,8 @@ export default function SupportPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: userMessage,
-          session_id: sessionId
+          session_id: sessionId,
+          language: i18n.language
         })
       });
 
@@ -95,9 +96,23 @@ export default function SupportPage() {
       setSessionId(data.session_id);
       setChatMessages(prev => [...prev, { role: "assistant", content: data.response }]);
     } catch (e) {
+      const errorMessages = {
+        es: "Lo siento, hubo un error. Por favor intenta de nuevo o contacta a support@robotica-aitech.com",
+        en: "Sorry, there was an error. Please try again or contact support@robotica-aitech.com",
+        fr: "Désolé, une erreur s'est produite. Veuillez réessayer ou contacter support@robotica-aitech.com",
+        de: "Entschuldigung, es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder kontaktieren Sie support@robotica-aitech.com",
+        pt: "Desculpe, ocorreu um erro. Por favor, tente novamente ou entre em contato com support@robotica-aitech.com",
+        zh: "抱歉，发生错误。请重试或联系 support@robotica-aitech.com",
+        ja: "申し訳ありません、エラーが発生しました。もう一度お試しいただくか、support@robotica-aitech.com までご連絡ください",
+        ko: "죄송합니다. 오류가 발생했습니다. 다시 시도하거나 support@robotica-aitech.com으로 문의해 주세요",
+        ar: "عذراً، حدث خطأ. يرجى المحاولة مرة أخرى أو التواصل مع support@robotica-aitech.com",
+        hi: "क्षमा करें, एक त्रुटि हुई। कृपया पुनः प्रयास करें या support@robotica-aitech.com से संपर्क करें",
+        it: "Spiacente, si è verificato un errore. Riprova o contatta support@robotica-aitech.com",
+        ru: "Извините, произошла ошибка. Пожалуйста, попробуйте снова или свяжитесь с support@robotica-aitech.com"
+      };
       setChatMessages(prev => [...prev, { 
         role: "assistant", 
-        content: "Lo siento, hubo un error. Por favor intenta de nuevo o contacta a support@robotica-aitech.com" 
+        content: errorMessages[i18n.language] || errorMessages.en
       }]);
     } finally {
       setChatLoading(false);
