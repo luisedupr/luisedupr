@@ -139,7 +139,7 @@ export default function PricingPage() {
     const pollInterval = 2000;
 
     if (attempts >= maxAttempts) {
-      setPaymentStatus({ type: "error", message: "Tiempo de espera agotado. Verifica tu email para confirmación." });
+      setPaymentStatus({ type: "error", message: t("pricing.timeoutError") });
       setCheckingPayment(false);
       return;
     }
@@ -151,14 +151,14 @@ export default function PricingPage() {
         headers: { Authorization: `Bearer ${token}` }
       });
 
-      if (!res.ok) throw new Error("Error verificando pago");
+      if (!res.ok) throw new Error(t("pricing.paymentError"));
 
       const data = await res.json();
 
       if (data.payment_status === "paid") {
         setPaymentStatus({ 
           type: "success", 
-          message: `¡${data.credits_added} créditos añadidos a tu cuenta!` 
+          message: t("pricing.creditsAdded").replace("{credits}", data.credits_added)
         });
         setCheckingPayment(false);
         fetchSubscription();
@@ -169,7 +169,7 @@ export default function PricingPage() {
       setTimeout(() => pollCreditsStatus(sessionId, attempts + 1), pollInterval);
     } catch (error) {
       console.error(error);
-      setPaymentStatus({ type: "error", message: "Error verificando el pago." });
+      setPaymentStatus({ type: "error", message: t("pricing.paymentError") });
       setCheckingPayment(false);
     }
   };
