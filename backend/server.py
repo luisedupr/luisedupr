@@ -42,6 +42,23 @@ EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 # Stripe Config
 STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
 
+# PayPal Config
+PAYPAL_CLIENT_ID = os.environ.get('PAYPAL_CLIENT_ID')
+PAYPAL_CLIENT_SECRET = os.environ.get('PAYPAL_CLIENT_SECRET')
+PAYPAL_MODE = os.environ.get('PAYPAL_MODE', 'live')
+
+# Configure PayPal
+if PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET:
+    paypalrestsdk.configure({
+        "mode": PAYPAL_MODE,
+        "client_id": PAYPAL_CLIENT_ID,
+        "client_secret": PAYPAL_CLIENT_SECRET
+    })
+
+# USDC Wallet Config
+USDC_WALLET_ADDRESS = os.environ.get('USDC_WALLET_ADDRESS')
+USDC_NETWORK = os.environ.get('USDC_NETWORK', 'ethereum')
+
 # Email Config (Resend)
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
 SUPPORT_EMAIL = "support@robotica-aitech.com"
