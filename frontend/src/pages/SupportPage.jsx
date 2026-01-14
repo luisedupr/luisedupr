@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { 
   Cpu, Send, MessageCircle, Mail, User, FileText, 
   ArrowLeft, Bot, Loader2, CheckCircle, Phone, MapPin,
@@ -16,6 +17,7 @@ import { motion, AnimatePresence } from "framer-motion";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export default function SupportPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("chat");
   
