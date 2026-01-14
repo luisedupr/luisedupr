@@ -453,6 +453,42 @@ def generate_referral_code(user_id: str) -> str:
     hash_obj = hashlib.md5(user_id.encode())
     return f"REF{hash_obj.hexdigest()[:8].upper()}"
 
+async def reward_referrer(user_id: str, plan_name: str):
+    """Give 25 credits to the referrer when referred user pays for a plan"""
+    # Find the user who paid
+    user = await db.users.find_one({"id": user_id})
+    if not user or not user.get("referred_by"):
+        return None
+    
+    # Check if referrer was already rewarded for this user
+    existing_reward = await db.referral_rewards.find_one({
+        "referrer_id": user["referred_by"],
+        "referred_user_id": user_id
+    })
+    
+    if existing_reward:
+        return None  # Already rewarded
+    
+    # Give 25 credits to referrer
+    await db.subscriptions.update_one(
+        {"user_id": user["referred_by"]},
+        {"$inc": {"credits": 25}},
+        upsert=True
+    )
+    
+    # Record the reward
+    await db.referral_rewards.insert_one({
+        "id": str(uuid.uuid4()),
+        "referrer_id": user["referred_by"],
+        "referred_user_id": user_id,
+        "plan_name": plan_name,
+        "credits_given": 25,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    logger.info(f"Referral reward: 25 credits given to {user['referred_by']} for referral {user_id}")
+    return user["referred_by"]
+
 # ==================== AUTH ENDPOINTS ====================
 
 @api_router.post("/auth/register", response_model=TokenResponse)
@@ -477,17 +513,11 @@ async def register(data: UserCreate, referral_code: Optional[str] = None):
         "created_at": now
     }
     
-    # Check if referred by someone
+    # Check if referred by someone (save reference, reward later when they pay)
     if referral_code:
         referrer = await db.users.find_one({"referral_code": referral_code})
         if referrer:
             user_doc["referred_by"] = referrer["id"]
-            # Give bonus credits to referrer (25 credits)
-            await db.subscriptions.update_one(
-                {"user_id": referrer["id"]},
-                {"$inc": {"credits": 25}},
-                upsert=True
-            )
             # Give bonus credits to new user (10 credits)
             await db.subscriptions.update_one(
                 {"user_id": user_id},
