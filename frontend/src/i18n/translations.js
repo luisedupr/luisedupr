@@ -599,6 +599,20 @@ export const translations = {
       replyByEmail: "Responder por email",
       anonymous: "Anónimo"
     },
+    credits: {
+      title: "Créditos",
+      getMore: "Obtener más créditos",
+      lowCredits: "Créditos bajos. ¡Mejora tu plan!",
+      creditsPerAction: "créditos",
+      actions: {
+        message: "mensaje",
+        image: "imagen",
+        video: "video",
+        audio: "audio",
+        model3d: "modelo 3D",
+        code: "código"
+      }
+    },
     common: {
       loading: "Cargando...",
       error: "Error",
