@@ -278,7 +278,7 @@ export default function SupportPage() {
                         value={chatInput}
                         onChange={(e) => setChatInput(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && sendChatMessage()}
-                        placeholder="Escribe tu pregunta..."
+                        placeholder={t("support.typePlaceholder")}
                         className="bg-[#1e1e24] border-[#27272a] text-white"
                         disabled={chatLoading}
                       />
