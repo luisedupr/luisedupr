@@ -299,7 +299,7 @@ export default function ExplorePage() {
                         </span>
                         <span className="flex items-center gap-1">
                           <TrendingUp className="w-3 h-3" />
-                          {project.clone_count || 0} clones
+                          {project.clone_count || 0} {t("explore.clones")}
                         </span>
                       </div>
 
