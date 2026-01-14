@@ -55,7 +55,8 @@ export default function AdminPage() {
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "N/A";
-    return new Date(dateStr).toLocaleString();
+    const locale = i18n.language === "es" ? "es-ES" : i18n.language === "fr" ? "fr-FR" : "en-US";
+    return new Date(dateStr).toLocaleString(locale);
   };
 
   if (!user?.is_admin) {
@@ -71,12 +72,12 @@ export default function AdminPage() {
             <Link to="/dashboard">
               <Button variant="ghost" className="text-gray-400 hover:text-white">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Dashboard
+                {t("common.dashboard")}
               </Button>
             </Link>
             <div className="h-6 w-px bg-[#27272a]" />
             <h1 className="text-xl font-bold text-white font-['Outfit']">
-              Panel de Administración
+              {t("admin.title")}
             </h1>
           </div>
           <div className="flex items-center gap-4">
@@ -87,7 +88,7 @@ export default function AdminPage() {
               className="border-[#27272a] text-white hover:bg-[#1e1e24]"
             >
               <RefreshCw className="w-4 h-4 mr-2" />
-              Actualizar
+              {t("admin.refresh")}
             </Button>
           </div>
         </div>
@@ -103,7 +104,7 @@ export default function AdminPage() {
               </div>
               <div>
                 <p className="text-3xl font-bold text-white">{messages.length}</p>
-                <p className="text-gray-500">Mensajes Totales</p>
+                <p className="text-gray-500">{t("admin.totalMessages")}</p>
               </div>
             </div>
           </div>
@@ -116,7 +117,7 @@ export default function AdminPage() {
                 <p className="text-3xl font-bold text-white">
                   {messages.filter(m => m.status === "pending").length}
                 </p>
-                <p className="text-gray-500">Pendientes</p>
+                <p className="text-gray-500">{t("admin.pending")}</p>
               </div>
             </div>
           </div>
@@ -129,7 +130,7 @@ export default function AdminPage() {
                 <p className="text-3xl font-bold text-white">
                   {messages.filter(m => m.status === "resolved").length}
                 </p>
-                <p className="text-gray-500">Resueltos</p>
+                <p className="text-gray-500">{t("admin.resolved")}</p>
               </div>
             </div>
           </div>
@@ -138,8 +139,8 @@ export default function AdminPage() {
         {/* Messages List */}
         <div className="glass rounded-2xl border border-[#27272a] overflow-hidden">
           <div className="p-6 border-b border-[#27272a]">
-            <h2 className="text-xl font-bold text-white">Mensajes de Contacto</h2>
-            <p className="text-gray-500">Mensajes recibidos desde el formulario de soporte</p>
+            <h2 className="text-xl font-bold text-white">{t("admin.contactMessages")}</h2>
+            <p className="text-gray-500">{t("admin.contactMessagesDesc")}</p>
           </div>
 
           {loading ? (
@@ -151,8 +152,8 @@ export default function AdminPage() {
               <div className="w-20 h-20 rounded-full bg-[#1e1e24] flex items-center justify-center mx-auto mb-4">
                 <Inbox className="w-10 h-10 text-gray-600" />
               </div>
-              <h3 className="text-xl font-semibold text-white mb-2">No hay mensajes</h3>
-              <p className="text-gray-500">Los mensajes de contacto aparecerán aquí</p>
+              <h3 className="text-xl font-semibold text-white mb-2">{t("admin.noMessages")}</h3>
+              <p className="text-gray-500">{t("admin.messagesWillAppear")}</p>
             </div>
           ) : (
             <div className="divide-y divide-[#27272a]">
