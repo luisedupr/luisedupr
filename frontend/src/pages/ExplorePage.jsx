@@ -311,7 +311,7 @@ export default function ExplorePage() {
                           className="flex-1 border-[#27272a] text-gray-300 hover:text-white hover:bg-[#1e1e24]"
                         >
                           <Eye className="w-4 h-4 mr-1" />
-                          Preview
+                          {t("explore.preview")}
                         </Button>
                         <Button
                           size="sm"
@@ -320,7 +320,7 @@ export default function ExplorePage() {
                           data-testid={`clone-btn-${project.id}`}
                         >
                           <Copy className="w-4 h-4 mr-1" />
-                          Clone
+                          {t("explore.clone")}
                         </Button>
                       </div>
                     </div>
