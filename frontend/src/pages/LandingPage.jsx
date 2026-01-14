@@ -45,6 +45,12 @@ export default function LandingPage({ user }) {
                 Pricing
               </Button>
             </Link>
+            <Link to="/support">
+              <Button variant="ghost" className="text-gray-300 hover:text-white" data-testid="support-link">
+                <HelpCircle className="w-4 h-4 mr-2" />
+                Support
+              </Button>
+            </Link>
             <LanguageSwitcher variant="compact" />
             {user ? (
               <Link to="/dashboard">
