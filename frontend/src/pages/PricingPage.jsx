@@ -288,7 +288,7 @@ export default function PricingPage() {
               {Object.entries(plans).map(([planId, plan], index) => {
                 const Icon = planIcons[planId] || Sparkles;
                 const isCurrentPlan = currentSubscription?.plan_id === planId;
-                const isPopular = planId === "pro";
+                const isPopular = planId === "standard";
                 
                 return (
                   <motion.div
