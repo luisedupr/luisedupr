@@ -1,0 +1,490 @@
+import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { 
+  Cpu, Send, MessageCircle, Mail, User, FileText, 
+  ArrowLeft, Bot, Loader2, CheckCircle, Phone, MapPin,
+  Clock, HelpCircle, X
+} from "lucide-react";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
+import { LanguageSwitcher } from "../components/LanguageSwitcher";
+import { useAuth } from "../App";
+import { toast } from "sonner";
+import { motion, AnimatePresence } from "framer-motion";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+export default function SupportPage() {
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState("chat");
+  
+  // Chat state
+  const [chatMessages, setChatMessages] = useState([
+    { role: "assistant", content: "¡Hola! Soy el asistente de Robotica-AI. ¿En qué puedo ayudarte hoy?" }
+  ]);
+  const [chatInput, setChatInput] = useState("");
+  const [chatLoading, setChatLoading] = useState(false);
+  const [sessionId, setSessionId] = useState(null);
+  const chatEndRef = useRef(null);
+  
+  // Contact form state
+  const [contactForm, setContactForm] = useState({
+    name: user?.name || "",
+    email: user?.email || "",
+    subject: "",
+    message: ""
+  });
+  const [contactLoading, setContactLoading] = useState(false);
+  const [contactSent, setContactSent] = useState(false);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chatMessages]);
+
+  useEffect(() => {
+    if (user) {
+      setContactForm(prev => ({
+        ...prev,
+        name: user.name || prev.name,
+        email: user.email || prev.email
+      }));
+    }
+  }, [user]);
+
+  const sendChatMessage = async () => {
+    if (!chatInput.trim() || chatLoading) return;
+
+    const userMessage = chatInput.trim();
+    setChatInput("");
+    setChatMessages(prev => [...prev, { role: "user", content: userMessage }]);
+    setChatLoading(true);
+
+    try {
+      const res = await fetch(`${API}/support/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: userMessage,
+          session_id: sessionId
+        })
+      });
+
+      const data = await res.json();
+      setSessionId(data.session_id);
+      setChatMessages(prev => [...prev, { role: "assistant", content: data.response }]);
+    } catch (e) {
+      setChatMessages(prev => [...prev, { 
+        role: "assistant", 
+        content: "Lo siento, hubo un error. Por favor intenta de nuevo o contacta a support@robotica-aitech.com" 
+      }]);
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  const sendContactForm = async (e) => {
+    e.preventDefault();
+    if (!contactForm.name || !contactForm.email || !contactForm.subject || !contactForm.message) {
+      toast.error("Por favor completa todos los campos");
+      return;
+    }
+
+    setContactLoading(true);
+    try {
+      const res = await fetch(`${API}/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(contactForm)
+      });
+
+      if (res.ok) {
+        setContactSent(true);
+        toast.success("¡Mensaje enviado correctamente!");
+      } else {
+        throw new Error("Error al enviar");
+      }
+    } catch (e) {
+      toast.error("Error al enviar el mensaje. Intenta de nuevo.");
+    } finally {
+      setContactLoading(false);
+    }
+  };
+
+  const faqs = [
+    {
+      q: "¿Cómo funcionan los créditos?",
+      a: "Los créditos se usan para cada generación de contenido. Chat usa 1 crédito, imágenes 5, videos 50, audio 3 y 3D 25 créditos."
+    },
+    {
+      q: "¿Los créditos extra expiran?",
+      a: "¡No! Los créditos que compras por separado nunca expiran y se suman a tu plan mensual."
+    },
+    {
+      q: "¿Puedo cancelar mi suscripción?",
+      a: "Sí, puedes cancelar en cualquier momento. Mantendrás acceso hasta el final del período pagado."
+    },
+    {
+      q: "¿Qué métodos de pago aceptan?",
+      a: "Aceptamos tarjetas de crédito/débito y criptomonedas (USDC) a través de Stripe."
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#050505]" data-testid="support-page">
+      {/* Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-[#27272a]">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center">
+              <Cpu className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-lg font-bold text-white font-['Outfit']">Robotica-AI</span>
+          </Link>
+
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher variant="compact" />
+            <Link to={user ? "/dashboard" : "/"}>
+              <Button variant="outline" className="border-[#27272a] text-white hover:bg-[#1e1e24]">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                {user ? "Dashboard" : "Inicio"}
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="pt-24 pb-16 px-6">
+        <div className="max-w-6xl mx-auto">
+          {/* Hero */}
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center mb-12"
+          >
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 font-['Outfit']">
+              Centro de Soporte
+            </h1>
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+              ¿Tienes preguntas? Estamos aquí para ayudarte
+            </p>
+          </motion.div>
+
+          {/* Tabs */}
+          <div className="flex justify-center mb-8">
+            <div className="inline-flex bg-[#1e1e24] rounded-xl p-1">
+              <button
+                onClick={() => setActiveTab("chat")}
+                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+                  activeTab === "chat" 
+                    ? "bg-purple-500 text-white" 
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Bot className="w-4 h-4" />
+                Chat con IA
+              </button>
+              <button
+                onClick={() => setActiveTab("contact")}
+                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+                  activeTab === "contact" 
+                    ? "bg-purple-500 text-white" 
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <Mail className="w-4 h-4" />
+                Contacto
+              </button>
+              <button
+                onClick={() => setActiveTab("faq")}
+                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+                  activeTab === "faq" 
+                    ? "bg-purple-500 text-white" 
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                <HelpCircle className="w-4 h-4" />
+                FAQ
+              </button>
+            </div>
+          </div>
+
+          {/* Chat Tab */}
+          <AnimatePresence mode="wait">
+            {activeTab === "chat" && (
+              <motion.div
+                key="chat"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className="max-w-3xl mx-auto"
+              >
+                <div className="glass rounded-2xl border border-[#27272a] overflow-hidden">
+                  {/* Chat Header */}
+                  <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 p-4 border-b border-[#27272a]">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                        <Bot className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <h3 className="text-white font-semibold">Asistente de Soporte</h3>
+                        <p className="text-green-400 text-sm flex items-center gap-1">
+                          <span className="w-2 h-2 rounded-full bg-green-400"></span>
+                          En línea
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Chat Messages */}
+                  <div className="h-96 overflow-y-auto p-4 space-y-4">
+                    {chatMessages.map((msg, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                      >
+                        <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                          msg.role === "user" 
+                            ? "bg-purple-500 text-white" 
+                            : "bg-[#27272a] text-gray-200"
+                        }`}>
+                          <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+                        </div>
+                      </motion.div>
+                    ))}
+                    {chatLoading && (
+                      <div className="flex justify-start">
+                        <div className="bg-[#27272a] rounded-2xl px-4 py-3">
+                          <div className="flex gap-1">
+                            <div className="w-2 h-2 rounded-full bg-gray-400 typing-dot"></div>
+                            <div className="w-2 h-2 rounded-full bg-gray-400 typing-dot"></div>
+                            <div className="w-2 h-2 rounded-full bg-gray-400 typing-dot"></div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    <div ref={chatEndRef} />
+                  </div>
+
+                  {/* Chat Input */}
+                  <div className="p-4 border-t border-[#27272a]">
+                    <div className="flex gap-2">
+                      <Input
+                        value={chatInput}
+                        onChange={(e) => setChatInput(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && sendChatMessage()}
+                        placeholder="Escribe tu pregunta..."
+                        className="bg-[#1e1e24] border-[#27272a] text-white"
+                        disabled={chatLoading}
+                      />
+                      <Button 
+                        onClick={sendChatMessage} 
+                        disabled={chatLoading || !chatInput.trim()}
+                        className="btn-primary"
+                      >
+                        <Send className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Contact Tab */}
+            {activeTab === "contact" && (
+              <motion.div
+                key="contact"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className="max-w-4xl mx-auto"
+              >
+                <div className="grid md:grid-cols-2 gap-8">
+                  {/* Contact Form */}
+                  <div className="glass rounded-2xl border border-[#27272a] p-8">
+                    {contactSent ? (
+                      <div className="text-center py-8">
+                        <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
+                          <CheckCircle className="w-8 h-8 text-green-400" />
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">¡Mensaje Enviado!</h3>
+                        <p className="text-gray-400 mb-4">Te responderemos lo antes posible</p>
+                        <Button onClick={() => {
+                          setContactSent(false);
+                          setContactForm({ ...contactForm, subject: "", message: "" });
+                        }} variant="outline" className="border-[#27272a] text-white">
+                          Enviar otro mensaje
+                        </Button>
+                      </div>
+                    ) : (
+                      <>
+                        <h3 className="text-xl font-bold text-white mb-6">Envíanos un mensaje</h3>
+                        <form onSubmit={sendContactForm} className="space-y-4">
+                          <div>
+                            <label className="text-sm text-gray-400 mb-1 block">Nombre</label>
+                            <div className="relative">
+                              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                              <Input
+                                value={contactForm.name}
+                                onChange={(e) => setContactForm({...contactForm, name: e.target.value})}
+                                placeholder="Tu nombre"
+                                className="pl-10 bg-[#1e1e24] border-[#27272a] text-white"
+                                required
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="text-sm text-gray-400 mb-1 block">Email</label>
+                            <div className="relative">
+                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                              <Input
+                                type="email"
+                                value={contactForm.email}
+                                onChange={(e) => setContactForm({...contactForm, email: e.target.value})}
+                                placeholder="tu@email.com"
+                                className="pl-10 bg-[#1e1e24] border-[#27272a] text-white"
+                                required
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="text-sm text-gray-400 mb-1 block">Asunto</label>
+                            <div className="relative">
+                              <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                              <Input
+                                value={contactForm.subject}
+                                onChange={(e) => setContactForm({...contactForm, subject: e.target.value})}
+                                placeholder="¿En qué podemos ayudarte?"
+                                className="pl-10 bg-[#1e1e24] border-[#27272a] text-white"
+                                required
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="text-sm text-gray-400 mb-1 block">Mensaje</label>
+                            <Textarea
+                              value={contactForm.message}
+                              onChange={(e) => setContactForm({...contactForm, message: e.target.value})}
+                              placeholder="Describe tu consulta..."
+                              className="bg-[#1e1e24] border-[#27272a] text-white min-h-32"
+                              required
+                            />
+                          </div>
+                          <Button type="submit" disabled={contactLoading} className="w-full btn-primary">
+                            {contactLoading ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <>
+                                <Send className="w-4 h-4 mr-2" />
+                                Enviar Mensaje
+                              </>
+                            )}
+                          </Button>
+                        </form>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Contact Info */}
+                  <div className="space-y-6">
+                    <div className="glass rounded-2xl border border-[#27272a] p-6">
+                      <h3 className="text-lg font-bold text-white mb-4">Información de Contacto</h3>
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                            <Mail className="w-5 h-5 text-purple-400" />
+                          </div>
+                          <div>
+                            <p className="text-gray-400 text-sm">Email</p>
+                            <a href="mailto:support@robotica-aitech.com" className="text-white hover:text-purple-400">
+                              support@robotica-aitech.com
+                            </a>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
+                            <Clock className="w-5 h-5 text-green-400" />
+                          </div>
+                          <div>
+                            <p className="text-gray-400 text-sm">Horario de atención</p>
+                            <p className="text-white">24/7 (Chatbot) | Lun-Vie 9am-6pm (Email)</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                            <MessageCircle className="w-5 h-5 text-blue-400" />
+                          </div>
+                          <div>
+                            <p className="text-gray-400 text-sm">Tiempo de respuesta</p>
+                            <p className="text-white">Chatbot: Inmediato | Email: 24-48 horas</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="glass rounded-2xl border border-[#27272a] p-6 bg-gradient-to-br from-purple-500/10 to-pink-500/10">
+                      <h3 className="text-lg font-bold text-white mb-2">¿Necesitas ayuda rápida?</h3>
+                      <p className="text-gray-400 text-sm mb-4">
+                        Nuestro chatbot con IA puede resolver la mayoría de tus dudas al instante.
+                      </p>
+                      <Button onClick={() => setActiveTab("chat")} className="w-full btn-primary">
+                        <Bot className="w-4 h-4 mr-2" />
+                        Ir al Chat
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* FAQ Tab */}
+            {activeTab === "faq" && (
+              <motion.div
+                key="faq"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className="max-w-3xl mx-auto"
+              >
+                <div className="space-y-4">
+                  {faqs.map((faq, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.1 }}
+                      className="glass rounded-xl border border-[#27272a] p-6"
+                    >
+                      <h4 className="text-white font-semibold mb-2 flex items-start gap-2">
+                        <HelpCircle className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
+                        {faq.q}
+                      </h4>
+                      <p className="text-gray-400 ml-7">{faq.a}</p>
+                    </motion.div>
+                  ))}
+                </div>
+
+                <div className="mt-8 text-center">
+                  <p className="text-gray-400 mb-4">¿No encontraste tu respuesta?</p>
+                  <div className="flex gap-4 justify-center">
+                    <Button onClick={() => setActiveTab("chat")} variant="outline" className="border-[#27272a] text-white">
+                      <Bot className="w-4 h-4 mr-2" />
+                      Pregunta al Chatbot
+                    </Button>
+                    <Button onClick={() => setActiveTab("contact")} className="btn-primary">
+                      <Mail className="w-4 h-4 mr-2" />
+                      Contáctanos
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </main>
+    </div>
+  );
+}
