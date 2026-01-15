@@ -164,9 +164,16 @@ export default function LandingPage({ user }) {
                   {t("landing.startCreating")}
                 </Button>
               </Link>
-              <Button variant="outline" className="btn-secondary rounded-full px-8 py-6 text-lg">
-                {t("landing.viewDemo")}
-              </Button>
+              {!isInstalled && (
+                <Button 
+                  onClick={handleInstallClick}
+                  className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white rounded-full px-8 py-6 text-lg"
+                  data-testid="hero-install-btn"
+                >
+                  <Smartphone className="mr-2 w-5 h-5" />
+                  {t("landing.downloadApp") || "Download App"}
+                </Button>
+              )}
             </div>
           </motion.div>
 
@@ -186,6 +193,49 @@ export default function LandingPage({ user }) {
           </motion.div>
         </div>
       </section>
+
+      {/* Download App Section */}
+      {!isInstalled && (
+        <section className="py-16 px-6">
+          <div className="max-w-4xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="glass rounded-2xl p-8 md:p-12 border border-green-500/30 relative overflow-hidden"
+            >
+              <div className="absolute top-0 right-0 w-64 h-64 bg-green-500/10 rounded-full blur-3xl" />
+              <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
+                <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center flex-shrink-0">
+                  <Smartphone className="w-12 h-12 text-white" />
+                </div>
+                <div className="flex-1 text-center md:text-left">
+                  <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">
+                    {t("landing.downloadAppTitle") || "Download Robotica-AI"}
+                  </h3>
+                  <p className="text-gray-400 mb-4">
+                    {t("landing.downloadAppDesc") || "Install our app for quick access from your home screen. Works offline and loads instantly!"}
+                  </p>
+                  <div className="flex flex-wrap gap-3 justify-center md:justify-start">
+                    <Button 
+                      onClick={handleInstallClick}
+                      className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white rounded-full px-6"
+                    >
+                      <Download className="mr-2 w-4 h-4" />
+                      {isIOS ? "iOS (Safari)" : "Android / Chrome"}
+                    </Button>
+                    <div className="flex items-center gap-2 text-gray-500 text-sm">
+                      <span>✓ {t("landing.freeInstall") || "Free"}</span>
+                      <span>•</span>
+                      <span>✓ {t("landing.noAppStore") || "No App Store needed"}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+      )}
 
       {/* Features Grid */}
       <section className="py-24 px-6">
