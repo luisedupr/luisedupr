@@ -284,6 +284,17 @@ export default function ProfilePage() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Security Section - MFA */}
+                  <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <Shield className="w-5 h-5 text-purple-400" />
+                    {t("profile.security")}
+                  </h2>
+                  <MFASetup 
+                    token={token}
+                    mfaEnabled={profile.mfa_enabled || false}
+                    onMFAChange={(enabled) => setProfile({ ...profile, mfa_enabled: enabled })}
+                  />
                 </motion.div>
               )}
 
