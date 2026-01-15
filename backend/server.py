@@ -1121,7 +1121,7 @@ async def perform_web_search(query: str) -> str:
     results = []
     
     try:
-        async with httpx.AsyncClient(timeout=20.0, headers=headers, follow_redirects=True) as client:
+        async with httpx.AsyncClient(timeout=15.0, headers=headers, follow_redirects=True) as client:
             # Method 1: DuckDuckGo Instant Answer API
             try:
                 ddg_response = await client.get(
@@ -1156,7 +1156,7 @@ async def perform_web_search(query: str) -> str:
                 import urllib.parse
                 
                 # Clean query for Wikipedia
-                wiki_query = regex.sub(r'(busca|buscar|información|actual|sobre|qué es|what is)', '', query, flags=regex.IGNORECASE).strip()
+                wiki_query = regex.sub(r'(busca|buscar|información|actual|sobre|qué es|what is|noticias|news)', '', query, flags=regex.IGNORECASE).strip()
                 
                 # First search Wikipedia for relevant articles
                 wiki_search_params = {
@@ -1191,8 +1191,8 @@ async def perform_web_search(query: str) -> str:
             except Exception as e:
                 logger.debug(f"Wikipedia API failed: {e}")
             
-            # Method 3: Try HTML scraping as fallback
-            if not results:
+            # Method 3: Try HTML scraping as fallback for news
+            if len(results) < 2:
                 try:
                     import re
                     search_url = f"https://html.duckduckgo.com/html/?q={query}"
@@ -1202,7 +1202,7 @@ async def perform_web_search(query: str) -> str:
                         text = html_response.text
                         # Extract snippets
                         snippets = re.findall(r'class="result__snippet"[^>]*>([^<]+)', text)
-                        for snippet in snippets[:5]:
+                        for snippet in snippets[:3]:
                             clean_snippet = snippet.strip()
                             if len(clean_snippet) > 50:
                                 results.append(f"🔍 {clean_snippet[:300]}")
@@ -1210,13 +1210,13 @@ async def perform_web_search(query: str) -> str:
                     logger.warning(f"HTML scraping failed: {e}")
             
             if results:
-                return "\n\n".join(results)
+                return f"Fecha de búsqueda: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n\n" + "\n\n".join(results)
             
-            return ""
+            return "No se encontraron resultados relevantes en la búsqueda web."
             
     except Exception as e:
         logger.error(f"Web search error: {e}")
-        return ""
+        return f"Error en la búsqueda web: {str(e)}"
 
 @api_router.post("/chats/{chat_id}/messages", response_model=MessageResponse)
 async def send_message(chat_id: str, data: MessageCreate, user: dict = Depends(get_current_user)):
