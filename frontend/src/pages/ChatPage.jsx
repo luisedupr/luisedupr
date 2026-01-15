@@ -174,7 +174,7 @@ export default function ChatPage() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`
           },
-          body: JSON.stringify({ title: "Nuevo chat" })
+          body: JSON.stringify({ title: t("chat.newChat") })
         });
         
         if (res.ok) {
@@ -184,7 +184,7 @@ export default function ChatPage() {
           navigate(`/chat/${chat.id}`, { replace: true });
         }
       } catch (e) {
-        toast.error("Error al crear chat");
+        toast.error(t("chat.errorCreating"));
         return;
       }
     }
