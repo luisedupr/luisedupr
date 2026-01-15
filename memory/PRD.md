@@ -124,6 +124,9 @@ Backend (FastAPI + MongoDB)
 | POST | /api/auth/register | User registration |
 | POST | /api/auth/login | User login |
 | GET | /api/auth/me | Get current user |
+| POST | /api/auth/forgot-password | Request password reset email |
+| POST | /api/auth/reset-password | Reset password with token |
+| GET | /api/auth/verify-reset-token | Verify if reset token is valid |
 | GET/POST/PUT/DELETE | /api/chats/* | Chat CRUD |
 | GET/POST | /api/chats/{id}/messages | Chat messages |
 | POST | /api/chats/{id}/stream | Streaming chat (SSE) |
