@@ -658,7 +658,14 @@ export const translations = {
       disclaimer: "Robotica-AI puede cometer errores. Verifica la información importante.",
       copied: "Copiado",
       copy: "Copiar",
-      typing: "Pensando..."
+      typing: "Pensando...",
+      errorCreating: "Error al crear chat",
+      errorDeleting: "Error al eliminar",
+      chatDeleted: "Chat eliminado",
+      errorSending: "Error al enviar mensaje",
+      errorGettingResponse: "Error al obtener respuesta",
+      copiedToClipboard: "Copiado al portapapeles",
+      errorCopying: "Error al copiar"
     },
     projects: {
       title: "Mis Proyectos",
