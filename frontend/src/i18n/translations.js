@@ -12,6 +12,12 @@ export const translations = {
       modelLabel: "AI Model",
       possibilities: "Possibilities",
       available: "Available",
+      installApp: "Install App",
+      downloadApp: "Download App",
+      downloadAppTitle: "Download Robotica-AI",
+      downloadAppDesc: "Install our app for quick access from your home screen. Works offline and loads instantly!",
+      freeInstall: "Free",
+      noAppStore: "No App Store needed",
       featuresTitle: "Everything you need to create",
       featuresSubtitle: "A complete platform to develop your ideas with artificial intelligence",
       features: {
