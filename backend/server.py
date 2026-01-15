@@ -206,7 +206,7 @@ class ChatResponse(BaseModel):
 
 class MessageCreate(BaseModel):
     content: str
-    chat_id: str
+    chat_id: Optional[str] = None  # Optional since it comes from URL path
 
 class MessageResponse(BaseModel):
     id: str
