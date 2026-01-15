@@ -66,12 +66,12 @@ export default function CodeEditorPage() {
       if (res.ok) {
         setProject(await res.json());
       } else {
-        toast.error("Proyecto no encontrado");
+        toast.error(t("editor.projectNotFound"));
         navigate("/projects");
       }
     } catch (e) {
       console.error(e);
-      toast.error("Error al cargar proyecto");
+      toast.error(t("editor.errorLoading"));
     } finally {
       setLoading(false);
     }
@@ -96,10 +96,10 @@ export default function CodeEditorPage() {
       if (res.ok) {
         toast.success(t("editor.saved"));
       } else {
-        throw new Error("Error al guardar");
+        throw new Error(t("editor.errorSaving"));
       }
     } catch (e) {
-      toast.error("Error al guardar proyecto");
+      toast.error(t("editor.errorSaving"));
     } finally {
       setSaving(false);
     }
@@ -107,7 +107,7 @@ export default function CodeEditorPage() {
 
   const generateCode = async () => {
     if (!prompt.trim()) {
-      toast.error("Escribe una descripción de lo que quieres crear");
+      toast.error(t("editor.enterDescription"));
       return;
     }
 
@@ -138,10 +138,10 @@ export default function CodeEditorPage() {
         setPrompt("");
       } else {
         const error = await res.json();
-        throw new Error(error.detail || "Error al generar código");
+        throw new Error(error.detail || t("editor.errorGenerating"));
       }
     } catch (e) {
-      toast.error(e.message || "Error al generar código");
+      toast.error(e.message || t("editor.errorGenerating"));
     } finally {
       setGenerating(false);
     }
