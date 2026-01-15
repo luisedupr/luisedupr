@@ -1081,21 +1081,30 @@ def needs_web_search(message: str) -> bool:
     """Determine if a user message requires real-time web search."""
     search_triggers = [
         # Time-sensitive queries
-        "hoy", "ahora", "actual", "últimas", "recientes", "último", "última",
-        "today", "now", "current", "latest", "recent",
+        "hoy", "ahora", "actual", "últimas", "recientes", "último", "última", "ayer",
+        "today", "now", "current", "latest", "recent", "yesterday", "this week", "esta semana",
         # Explicit search requests  
-        "busca", "buscar", "encuentra", "search", "look up", "find",
+        "busca", "buscar", "encuentra", "search", "look up", "find", "google", "investiga",
         # News/events
-        "noticias", "news", "evento", "event", "sucedió", "happened",
+        "noticias", "news", "noticia", "evento", "event", "sucedió", "happened", "pasó", "ocurrió",
         # Prices/data
-        "precio", "price", "cotización", "valor", "stock", "bitcoin", "crypto",
+        "precio", "price", "cotización", "valor", "stock", "bitcoin", "crypto", "criptomoneda",
+        "dolar", "dollar", "euro", "bolsa", "mercado",
         # Weather
-        "clima", "weather", "temperatura", "pronóstico",
+        "clima", "weather", "temperatura", "pronóstico", "lluvia", "sol",
         # Questions about current things
         "qué está pasando", "what's happening", "cuánto cuesta", "how much",
-        "quién ganó", "who won", "resultado", "result",
-        # Internet
-        "internet", "web", "online"
+        "quién ganó", "who won", "resultado", "result", "ganador", "winner",
+        # Internet/real-time
+        "internet", "web", "online", "en línea", "tiempo real", "real time",
+        # Sports
+        "partido", "match", "game", "juego", "score", "marcador", "liga", "league",
+        "futbol", "football", "soccer", "basketball", "tenis",
+        # Politics/world
+        "presidente", "president", "gobierno", "government", "elecciones", "election",
+        "política", "politics", "guerra", "war", "conflicto",
+        # Technology/trends
+        "lanzamiento", "launch", "nuevo", "new", "tendencia", "trend", "viral"
     ]
     message_lower = message.lower()
     return any(trigger in message_lower for trigger in search_triggers)
