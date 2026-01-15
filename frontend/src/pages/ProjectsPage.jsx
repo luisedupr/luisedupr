@@ -329,7 +329,7 @@ export default function ProjectsPage() {
                             </div>
                             {project.is_public && (
                               <span className="px-2 py-0.5 bg-green-500/20 text-green-400 text-xs rounded-full">
-                                Public
+                                {t("projects.public")}
                               </span>
                             )}
                           </div>
@@ -337,7 +337,7 @@ export default function ProjectsPage() {
                             <button
                               onClick={(e) => togglePublish(project.id, e)}
                               className={`p-2 ${project.is_public ? 'text-green-400 hover:text-gray-400' : 'text-gray-500 hover:text-green-400'}`}
-                              title={project.is_public ? "Hacer privado" : "Publicar"}
+                              title={project.is_public ? t("projects.makePrivate") : t("projects.publish")}
                               data-testid={`publish-project-${project.id}`}
                             >
                               {project.is_public ? <Lock className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
