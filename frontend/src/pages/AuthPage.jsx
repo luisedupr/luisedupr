@@ -140,7 +140,18 @@ export default function AuthPage({ login }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-gray-300">{t("auth.password")}</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-gray-300">{t("auth.password")}</Label>
+                {isLogin && (
+                  <Link 
+                    to="/forgot-password" 
+                    className="text-sm text-purple-400 hover:text-purple-300 transition-colors"
+                    data-testid="forgot-password-link"
+                  >
+                    {t("auth.forgotPassword")}
+                  </Link>
+                )}
+              </div>
               <div className="relative">
                 <Input
                   id="password"
