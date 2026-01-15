@@ -494,7 +494,42 @@ export const translations = {
       brandHighlight: "con inteligencia artificial",
       brandDescription: "Genera sitios web, aplicaciones, juegos, imágenes, videos y modelos 3D simplemente describiendo lo que quieres crear.",
       welcomeBack: "¡Bienvenido de vuelta!",
-      accountCreated: "¡Cuenta creada exitosamente!"
+      accountCreated: "¡Cuenta creada exitosamente!",
+      forgotPassword: "¿Olvidaste tu contraseña?"
+    },
+    forgotPassword: {
+      title: "¿Olvidaste tu contraseña?",
+      subtitle: "Ingresa tu email y te enviaremos un enlace para restablecer tu contraseña.",
+      sendLink: "Enviar enlace",
+      emailSent: "¡Email enviado exitosamente!",
+      emailSentDesc: "Hemos enviado un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada y spam.",
+      checkEmail: "Revisa tu email",
+      backToLogin: "Volver al login",
+      rememberPassword: "¿Recuerdas tu contraseña?",
+      error: "Ocurrió un error. Por favor intenta de nuevo.",
+      brandTitle: "Recupera el acceso",
+      brandHighlight: "a tu cuenta",
+      brandDescription: "Te ayudaremos a recuperar el acceso a tu cuenta de forma rápida y segura."
+    },
+    resetPassword: {
+      title: "Crear nueva contraseña",
+      subtitle: "Ingresa una nueva contraseña para",
+      newPassword: "Nueva contraseña",
+      confirmPassword: "Confirmar contraseña",
+      resetButton: "Restablecer contraseña",
+      success: "¡Contraseña restablecida!",
+      successTitle: "¡Contraseña cambiada!",
+      successDesc: "Tu contraseña ha sido actualizada. Redirigiendo al login...",
+      passwordsNoMatch: "Las contraseñas no coinciden",
+      passwordTooShort: "La contraseña debe tener al menos 6 caracteres",
+      error: "Ocurrió un error. Por favor intenta de nuevo.",
+      invalidToken: "Enlace inválido o expirado",
+      invalidTokenDesc: "Este enlace para restablecer la contraseña es inválido o ha expirado. Por favor solicita uno nuevo.",
+      requestNewLink: "Solicitar nuevo enlace",
+      verifying: "Verificando enlace...",
+      brandTitle: "Crea una nueva",
+      brandHighlight: "contraseña segura",
+      brandDescription: "Elige una contraseña fuerte para mantener tu cuenta segura."
     },
     dashboard: {
       hello: "Hola",
