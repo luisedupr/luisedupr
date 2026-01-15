@@ -2,22 +2,39 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#000000" />
-        <meta name="description" content="A product of emergent.sh" />
-        <!--
-        manifest.json provides metadata used when your web app is installed on a
-        user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-        -->
-        <!--
-        Notice the use of %PUBLIC_URL% in the tags above.
-        It will be replaced with the URL of the `public` folder during the build.
-        Only files inside the `public` folder can be referenced from the HTML.
-
-        Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-        work correctly both with client-side routing and a non-root public URL.
-        Learn how to configure a non-root public URL by running `npm run build`.
-        -->
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+        <meta name="theme-color" content="#7c3aed" />
+        <meta name="description" content="Robotica-AI - Create images, videos, audio, 3D models and chat with AI. Your all-in-one AI creative studio." />
+        
+        <!-- PWA Manifest -->
+        <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+        
+        <!-- iOS PWA Support -->
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="Robotica-AI" />
+        <link rel="apple-touch-icon" href="%PUBLIC_URL%/icons/icon-192x192.png" />
+        <link rel="apple-touch-icon" sizes="152x152" href="%PUBLIC_URL%/icons/icon-152x152.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="%PUBLIC_URL%/icons/icon-192x192.png" />
+        <link rel="apple-touch-icon" sizes="167x167" href="%PUBLIC_URL%/icons/icon-192x192.png" />
+        
+        <!-- iOS Splash Screens -->
+        <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/icons/icon-512x512.png" />
+        
+        <!-- Favicon -->
+        <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/icons/icon-72x72.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="%PUBLIC_URL%/icons/icon-72x72.png" />
+        
+        <!-- Microsoft Tiles -->
+        <meta name="msapplication-TileColor" content="#7c3aed" />
+        <meta name="msapplication-TileImage" content="%PUBLIC_URL%/icons/icon-144x144.png" />
+        
+        <!-- Open Graph / Social -->
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Robotica-AI - AI Studio & Platform" />
+        <meta property="og:description" content="Create images, videos, audio, 3D models and chat with AI" />
+        <meta property="og:image" content="%PUBLIC_URL%/icons/icon-512x512.png" />
+        
         <title>Robotica-AI</title>
         <script src="https://assets.emergent.sh/scripts/emergent-main.js"></script>
         <!--
