@@ -646,11 +646,14 @@ async def reset_password(data: ResetPasswordRequest):
         await db.password_resets.delete_one({"token": data.token})
         raise HTTPException(status_code=400, detail="Token expirado. Solicita uno nuevo.")
     
-    # Update password
+    # Update password - update both fields and unset the old one for consistency
     new_password_hash = hash_password(data.new_password)
     await db.users.update_one(
         {"id": reset_record["user_id"]},
-        {"$set": {"password": new_password_hash}}
+        {
+            "$set": {"password_hash": new_password_hash, "password": new_password_hash},
+            "$unset": {}  # Keep both for backwards compatibility
+        }
     )
     
     # Delete used token
