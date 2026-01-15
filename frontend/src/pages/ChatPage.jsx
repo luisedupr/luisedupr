@@ -215,10 +215,10 @@ export default function ChatPage() {
         setMessages(prev => [...prev, aiMessage]);
         fetchChats(); // Refresh chat list for updated titles
       } else {
-        throw new Error("Error al enviar mensaje");
+        throw new Error(t("chat.errorSending"));
       }
     } catch (e) {
-      toast.error("Error al obtener respuesta");
+      toast.error(t("chat.errorGettingResponse"));
       setMessages(prev => prev.filter(m => m.id !== userMessage.id));
     } finally {
       setSending(false);
