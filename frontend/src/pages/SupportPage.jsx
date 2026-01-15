@@ -155,20 +155,20 @@ export default function SupportPage() {
 
   const faqs = [
     {
-      q: "¿Cómo funcionan los créditos?",
-      a: "Los créditos se usan para cada generación de contenido. Chat usa 1 crédito, imágenes 5, videos 50, audio 3 y 3D 25 créditos."
+      q: t("support.faq1Question"),
+      a: t("support.faq1Answer")
     },
     {
-      q: "¿Los créditos extra expiran?",
-      a: "¡No! Los créditos que compras por separado nunca expiran y se suman a tu plan mensual."
+      q: t("support.faq2Question"),
+      a: t("support.faq2Answer")
     },
     {
-      q: "¿Puedo cancelar mi suscripción?",
-      a: "Sí, puedes cancelar en cualquier momento. Mantendrás acceso hasta el final del período pagado."
+      q: t("support.faq3Question"),
+      a: t("support.faq3Answer")
     },
     {
-      q: "¿Qué métodos de pago aceptan?",
-      a: "Aceptamos tarjetas de crédito/débito y criptomonedas (USDC) a través de Stripe."
+      q: t("support.faq4Question"),
+      a: t("support.faq4Answer")
     }
   ];
 
