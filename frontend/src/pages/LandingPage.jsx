@@ -194,45 +194,142 @@ export default function LandingPage({ user }) {
         </div>
       </section>
 
-      {/* Download App Section */}
+      {/* Download App Section with Instructions */}
       {!isInstalled && (
-        <section className="py-16 px-6">
-          <div className="max-w-4xl mx-auto">
+        <section className="py-16 px-6" id="install-app">
+          <div className="max-w-5xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="glass rounded-2xl p-8 md:p-12 border border-green-500/30 relative overflow-hidden"
+              className="text-center mb-10"
             >
-              <div className="absolute top-0 right-0 w-64 h-64 bg-green-500/10 rounded-full blur-3xl" />
-              <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
-                <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center flex-shrink-0">
-                  <Smartphone className="w-12 h-12 text-white" />
-                </div>
-                <div className="flex-1 text-center md:text-left">
-                  <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">
-                    {t("landing.downloadAppTitle") || "Download Robotica-AI"}
-                  </h3>
-                  <p className="text-gray-400 mb-4">
-                    {t("landing.downloadAppDesc") || "Install our app for quick access from your home screen. Works offline and loads instantly!"}
-                  </p>
-                  <div className="flex flex-wrap gap-3 justify-center md:justify-start">
-                    <Button 
-                      onClick={handleInstallClick}
-                      className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white rounded-full px-6"
-                    >
-                      <Download className="mr-2 w-4 h-4" />
-                      {isIOS ? "iOS (Safari)" : "Android / Chrome"}
-                    </Button>
-                    <div className="flex items-center gap-2 text-gray-500 text-sm">
-                      <span>✓ {t("landing.freeInstall") || "Free"}</span>
-                      <span>•</span>
-                      <span>✓ {t("landing.noAppStore") || "No App Store needed"}</span>
-                    </div>
-                  </div>
-                </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 font-['Outfit']">
+                📱 {t("landing.downloadAppTitle") || "Download Robotica-AI"}
+              </h2>
+              <p className="text-gray-400 max-w-2xl mx-auto">
+                {t("landing.downloadAppDesc") || "Install our app for quick access from your home screen. Works offline and loads instantly!"}
+              </p>
+              <div className="flex items-center justify-center gap-4 mt-4 text-sm">
+                <span className="text-green-400">✓ {t("landing.freeInstall") || "Free"}</span>
+                <span className="text-gray-600">•</span>
+                <span className="text-green-400">✓ {t("landing.noAppStore") || "No App Store needed"}</span>
+                <span className="text-gray-600">•</span>
+                <span className="text-green-400">✓ {t("landing.worksOffline") || "Works offline"}</span>
               </div>
             </motion.div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Android / Chrome Instructions */}
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="glass rounded-2xl p-6 border border-green-500/30 relative overflow-hidden"
+              >
+                <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/10 rounded-full blur-2xl" />
+                <div className="relative z-10">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
+                      <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.523 2.047a.5.5 0 0 0-.886-.31l-1.97 2.477a8.5 8.5 0 0 0-5.334 0L7.363 1.737a.5.5 0 0 0-.886.31L6.5 3.5l-.024.09A8.5 8.5 0 0 0 3.5 11.5v1a8.5 8.5 0 0 0 17 0v-1a8.5 8.5 0 0 0-2.976-7.91L17.5 3.5l.023-.09zM8.5 11a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm7 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-white">Android / Chrome</h3>
+                      <p className="text-gray-400 text-sm">Google Chrome browser</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="flex items-start gap-3">
+                      <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">1</span>
+                      <div>
+                        <p className="font-medium text-white">{t("landing.androidStep1Title") || "Open in Chrome"}</p>
+                        <p className="text-sm text-gray-400">{t("landing.androidStep1Desc") || "Make sure you're using Google Chrome"}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">2</span>
+                      <div>
+                        <p className="font-medium text-white">{t("landing.androidStep2Title") || "Tap menu ⋮"}</p>
+                        <p className="text-sm text-gray-400">{t("landing.androidStep2Desc") || "Three dots in the top right corner"}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">3</span>
+                      <div>
+                        <p className="font-medium text-white">{t("landing.androidStep3Title") || "\"Install app\" or \"Add to Home\""}</p>
+                        <p className="text-sm text-gray-400">{t("landing.androidStep3Desc") || "Select this option from the menu"}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Button 
+                    onClick={handleInstallClick}
+                    className="w-full mt-6 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white"
+                  >
+                    <Download className="mr-2 w-4 h-4" />
+                    {t("landing.installNow") || "Install Now"}
+                  </Button>
+                </div>
+              </motion.div>
+
+              {/* iOS / Safari Instructions */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="glass rounded-2xl p-6 border border-blue-500/30 relative overflow-hidden"
+              >
+                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl" />
+                <div className="relative z-10">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
+                      <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-white">iPhone / iPad</h3>
+                      <p className="text-gray-400 text-sm">Safari browser</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="flex items-start gap-3">
+                      <span className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">1</span>
+                      <div>
+                        <p className="font-medium text-white">{t("landing.iosStep1Title") || "Open in Safari"}</p>
+                        <p className="text-sm text-gray-400">{t("landing.iosStep1Desc") || "Must be Safari, not Chrome or other apps"}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <span className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">2</span>
+                      <div>
+                        <p className="font-medium text-white">{t("landing.iosStep2Title") || "Tap Share ↑"}</p>
+                        <p className="text-sm text-gray-400">{t("landing.iosStep2Desc") || "The icon with arrow pointing up in Safari"}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <span className="w-7 h-7 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">3</span>
+                      <div>
+                        <p className="font-medium text-white">{t("landing.iosStep3Title") || "\"Add to Home Screen\""}</p>
+                        <p className="text-sm text-gray-400">{t("landing.iosStep3Desc") || "Scroll down and select this option"}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Button 
+                    onClick={handleInstallClick}
+                    className="w-full mt-6 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
+                  >
+                    <Download className="mr-2 w-4 h-4" />
+                    {t("landing.viewInstructions") || "View Instructions"}
+                  </Button>
+                </div>
+              </motion.div>
+            </div>
           </div>
         </section>
       )}
