@@ -150,6 +150,26 @@ Backend (FastAPI + MongoDB)
 
 ## Recent Bug Fixes (January 14, 2025)
 
+### Feature: Password Reset ✅ IMPLEMENTED (January 15, 2025)
+- **Description**: Complete "Forgot Password" flow for account recovery
+- **Components**:
+  - `ForgotPasswordPage.jsx` - Email input form to request reset link
+  - `ResetPasswordPage.jsx` - New password form with token validation
+- **Backend Endpoints**:
+  - `POST /api/auth/forgot-password` - Generates reset token, sends email via Resend
+  - `POST /api/auth/reset-password` - Validates token and updates password
+  - `GET /api/auth/verify-reset-token` - Checks if token is valid
+- **Translations**: Added forgotPassword and resetPassword sections for all 12 languages
+- **Email Service**: Uses Resend API (requires domain verification for production emails)
+- **Token Expiry**: 1 hour
+- **Files Modified**: 
+  - `/app/backend/server.py`
+  - `/app/frontend/src/App.js`
+  - `/app/frontend/src/pages/AuthPage.jsx`
+  - `/app/frontend/src/pages/ForgotPasswordPage.jsx` (NEW)
+  - `/app/frontend/src/pages/ResetPasswordPage.jsx` (NEW)
+  - `/app/frontend/src/i18n/translations.js`
+
 ### Bug #1: Language Persistence ✅ FIXED
 - **Problem**: Language selection did not persist when navigating between pages
 - **Solution**: Updated i18n configuration to save language to localStorage on change
