@@ -755,6 +755,18 @@ export const translations = {
       size: "Tamaño",
       model: "Modelo"
     },
+    audioGen: {
+      title: "Generador de Audio",
+      promptPlaceholder: "Ingresa texto para convertir a voz...",
+      generate: "Generar Audio",
+      generating: "Generando audio...",
+      download: "Descargar",
+      generated: "Audio generado exitosamente",
+      error: "Error al generar audio",
+      textTooLong: "Texto muy largo. Máx 4096 caracteres.",
+      voice: "Voz",
+      speed: "Velocidad"
+    },
     model3d: {
       title: "Generador de Modelos 3D",
       promptPlaceholder: "Describe el modelo 3D que quieres crear...",
@@ -763,7 +775,8 @@ export const translations = {
       download: "Descargar",
       generated: "Modelo 3D generado exitosamente",
       error: "Error al generar modelo 3D",
-      format: "Formato"
+      format: "Formato",
+      previewReady: "Vista previa 3D lista"
     },
     studio: {
       title: "Estudio IA",
