@@ -82,23 +82,35 @@ export default function LandingPage({ user }) {
           </Link>
           <div className="flex items-center gap-3">
             <Link to="/explore">
-              <Button variant="ghost" className="text-gray-300 hover:text-white" data-testid="explore-link">
+              <Button variant="ghost" className="text-gray-300 hover:text-white hidden md:flex" data-testid="explore-link">
                 <Users className="w-4 h-4 mr-2" />
                 Explore
               </Button>
             </Link>
             <Link to="/pricing">
-              <Button variant="ghost" className="text-gray-300 hover:text-white" data-testid="pricing-link">
+              <Button variant="ghost" className="text-gray-300 hover:text-white hidden md:flex" data-testid="pricing-link">
                 <CreditCard className="w-4 h-4 mr-2" />
                 Pricing
               </Button>
             </Link>
             <Link to="/support">
-              <Button variant="ghost" className="text-gray-300 hover:text-white" data-testid="support-link">
+              <Button variant="ghost" className="text-gray-300 hover:text-white hidden md:flex" data-testid="support-link">
                 <HelpCircle className="w-4 h-4 mr-2" />
                 Support
               </Button>
             </Link>
+            {!isInstalled && (
+              <Button 
+                variant="ghost" 
+                className="text-green-400 hover:text-green-300 hover:bg-green-500/10"
+                onClick={handleInstallClick}
+                data-testid="install-app-btn"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                <span className="hidden sm:inline">{t("landing.installApp") || "Install App"}</span>
+                <span className="sm:hidden">App</span>
+              </Button>
+            )}
             <LanguageSwitcher variant="compact" />
             {user ? (
               <Link to="/dashboard">
