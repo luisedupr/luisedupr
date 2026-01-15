@@ -3,7 +3,7 @@
 ## Overview
 **App Name:** Robotica AI  
 **Created:** December 2024  
-**Last Updated:** January 2025  
+**Last Updated:** January 15, 2025  
 **Stack:** FastAPI + React + MongoDB  
 **AI Models:** GPT-5.2 (chat), GPT Image 1 (images), Sora 2 (videos), OpenAI TTS (audio)
 
@@ -19,6 +19,13 @@ Create a comprehensive AI creation platform similar to ChatGPT that allows creat
 6. **International Users** - Use platform in their native language
 
 ## Core Features Implemented ✅
+
+### Authentication & Security
+- JWT-based authentication (email/password)
+- **Google OAuth (Emergent Auth)** - Social login with Google ✅ NEW
+- **Two-Factor Authentication (MFA/2FA)** - TOTP-based with backup codes ✅ NEW
+- Password reset via email (Resend)
+- User profile management
 
 ### AI Chat (GPT-5.2)
 - Real-time conversations with GPT-5.2
