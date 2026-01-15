@@ -1127,6 +1127,60 @@ async def perform_web_search(query: str) -> str:
     try:
         async with httpx.AsyncClient(timeout=15.0, headers=headers, follow_redirects=True) as client:
             
+            # Check for news queries - use NewsAPI.ai
+            news_keywords = ["noticias", "news", "últimas", "latest", "hoy", "today", "actual", 
+                           "pasó", "happened", "evento", "event", "noticia", "sucedió", 
+                           "breaking", "trending", "viral", "última hora"]
+            if NEWSAPI_AI_KEY and any(kw in query_lower for kw in news_keywords):
+                try:
+                    # Detect language - Spanish or English
+                    lang = "spa" if any(w in query_lower for w in ["noticias", "últimas", "hoy", "qué", "pasó"]) else "eng"
+                    
+                    # Extract topic keywords
+                    import re
+                    topic_words = re.sub(r'(noticias|news|últimas|latest|dame|give me|cuáles|what|son|are|las|the|de|about|hoy|today|sobre)', '', query_lower, flags=re.IGNORECASE).strip()
+                    
+                    news_response = await client.get(
+                        "https://eventregistry.org/api/v1/article/getArticles",
+                        params={
+                            "apiKey": NEWSAPI_AI_KEY,
+                            "keyword": topic_words if topic_words else "breaking news",
+                            "lang": lang,
+                            "articlesCount": 5,
+                            "articlesSortBy": "date",
+                            "resultType": "articles"
+                        }
+                    )
+                    
+                    if news_response.status_code == 200:
+                        news_data = news_response.json()
+                        articles = news_data.get("articles", {}).get("results", [])
+                        
+                        if articles:
+                            news_results = ["📰 **Noticias en Tiempo Real:**\n"]
+                            for i, article in enumerate(articles[:5], 1):
+                                title = article.get("title", "Sin título")
+                                # Decode HTML entities
+                                import html
+                                title = html.unescape(title)
+                                source = article.get("source", {}).get("title", "Fuente desconocida")
+                                date_str = article.get("dateTime", "")[:16].replace("T", " ")
+                                url = article.get("url", "")
+                                body = article.get("body", "")[:200] + "..." if article.get("body") else ""
+                                
+                                news_results.append(f"**{i}. {title}**")
+                                news_results.append(f"   📍 *{source}* | 🕐 {date_str}")
+                                if body:
+                                    news_results.append(f"   {body}")
+                                if url:
+                                    news_results.append(f"   🔗 [Leer más]({url})")
+                                news_results.append("")
+                            
+                            results.append("\n".join(news_results))
+                            results.append("*Fuente: NewsAPI.ai - Noticias en tiempo real*")
+                except Exception as e:
+                    logger.warning(f"NewsAPI.ai failed: {e}")
+            
             # Check for crypto price queries - use Blockchain.info API (no rate limits)
             crypto_keywords = ["bitcoin", "btc", "ethereum", "eth", "crypto", "criptomoneda", "precio"]
             if any(kw in query_lower for kw in crypto_keywords):
@@ -1143,92 +1197,75 @@ async def perform_web_search(query: str) -> str:
                 except Exception as e:
                     logger.warning(f"Blockchain.info API failed: {e}")
             
-            # Method 1: DuckDuckGo Instant Answer API
-            try:
-                ddg_response = await client.get(
-                    "https://api.duckduckgo.com/",
-                    params={
-                        "q": query,
-                        "format": "json",
-                        "no_html": 1,
-                        "skip_disambig": 1
-                    }
-                )
-                
-                if ddg_response.status_code == 200:
-                    data = ddg_response.json()
-                    
-                    if data.get("Abstract"):
-                        results.append(f"📖 **{data.get('AbstractSource', 'Fuente')}:** {data['Abstract']}")
-                    
-                    if data.get("Answer"):
-                        results.append(f"✅ **Respuesta:** {data['Answer']}")
-                    
-                    related = data.get("RelatedTopics", [])[:3]
-                    for topic in related:
-                        if isinstance(topic, dict) and topic.get("Text"):
-                            results.append(f"• {topic['Text'][:250]}")
-            except Exception as e:
-                logger.warning(f"DuckDuckGo API failed: {e}")
-            
-            # Method 2: Wikipedia API for factual queries
-            try:
-                import re as regex
-                import urllib.parse
-                
-                # Clean query for Wikipedia
-                wiki_query = regex.sub(r'(busca|buscar|información|actual|sobre|qué es|what is|noticias|news|precio|price)', '', query, flags=regex.IGNORECASE).strip()
-                
-                # First search Wikipedia for relevant articles
-                wiki_search_params = {
-                    "action": "query",
-                    "list": "search",
-                    "srsearch": wiki_query,
-                    "format": "json",
-                    "srlimit": 2
-                }
-                wiki_search_response = await client.get(
-                    "https://es.wikipedia.org/w/api.php",
-                    params=wiki_search_params
-                )
-                
-                if wiki_search_response.status_code == 200:
-                    search_data = wiki_search_response.json()
-                    search_results = search_data.get("query", {}).get("search", [])
-                    
-                    if search_results:
-                        # Get summary of first result
-                        first_title = search_results[0].get("title", "")
-                        encoded_title = urllib.parse.quote(first_title)
-                        summary_response = await client.get(
-                            f"https://es.wikipedia.org/api/rest_v1/page/summary/{encoded_title}",
-                            headers={"Accept": "application/json"}
-                        )
-                        
-                        if summary_response.status_code == 200:
-                            wiki_data = summary_response.json()
-                            if wiki_data.get("extract"):
-                                results.append(f"📚 **Wikipedia ({first_title}):** {wiki_data['extract'][:600]}")
-            except Exception as e:
-                logger.debug(f"Wikipedia API failed: {e}")
-            
-            # Method 3: Try HTML scraping as fallback for news
+            # Method 1: DuckDuckGo Instant Answer API (skip if we already have news)
             if len(results) < 2:
                 try:
-                    import re
-                    search_url = f"https://html.duckduckgo.com/html/?q={query}"
-                    html_response = await client.get(search_url)
+                    ddg_response = await client.get(
+                        "https://api.duckduckgo.com/",
+                        params={
+                            "q": query,
+                            "format": "json",
+                            "no_html": 1,
+                            "skip_disambig": 1
+                        }
+                    )
                     
-                    if html_response.status_code == 200:
-                        text = html_response.text
-                        # Extract snippets
-                        snippets = re.findall(r'class="result__snippet"[^>]*>([^<]+)', text)
-                        for snippet in snippets[:3]:
-                            clean_snippet = snippet.strip()
-                            if len(clean_snippet) > 50:
-                                results.append(f"🔍 {clean_snippet[:300]}")
+                    if ddg_response.status_code == 200:
+                        data = ddg_response.json()
+                        
+                        if data.get("Abstract"):
+                            results.append(f"📖 **{data.get('AbstractSource', 'Fuente')}:** {data['Abstract']}")
+                        
+                        if data.get("Answer"):
+                            results.append(f"✅ **Respuesta:** {data['Answer']}")
+                        
+                        related = data.get("RelatedTopics", [])[:3]
+                        for topic in related:
+                            if isinstance(topic, dict) and topic.get("Text"):
+                                results.append(f"• {topic['Text'][:250]}")
                 except Exception as e:
-                    logger.warning(f"HTML scraping failed: {e}")
+                    logger.warning(f"DuckDuckGo API failed: {e}")
+            
+            # Method 2: Wikipedia API for factual queries (skip if we already have enough)
+            if len(results) < 2:
+                try:
+                    import re as regex
+                    import urllib.parse
+                    
+                    # Clean query for Wikipedia
+                    wiki_query = regex.sub(r'(busca|buscar|información|actual|sobre|qué es|what is|noticias|news|precio|price)', '', query, flags=regex.IGNORECASE).strip()
+                    
+                    if wiki_query and len(wiki_query) > 2:
+                        wiki_search_params = {
+                            "action": "query",
+                            "list": "search",
+                            "srsearch": wiki_query,
+                            "format": "json",
+                            "srlimit": 2
+                        }
+                        wiki_search_response = await client.get(
+                            "https://es.wikipedia.org/w/api.php",
+                            params=wiki_search_params
+                        )
+                        
+                        if wiki_search_response.status_code == 200:
+                            search_data = wiki_search_response.json()
+                            search_results = search_data.get("query", {}).get("search", [])
+                            
+                            if search_results:
+                                first_title = search_results[0].get("title", "")
+                                encoded_title = urllib.parse.quote(first_title)
+                                summary_response = await client.get(
+                                    f"https://es.wikipedia.org/api/rest_v1/page/summary/{encoded_title}",
+                                    headers={"Accept": "application/json"}
+                                )
+                                
+                                if summary_response.status_code == 200:
+                                    wiki_data = summary_response.json()
+                                    if wiki_data.get("extract"):
+                                        results.append(f"📚 **Wikipedia ({first_title}):** {wiki_data['extract'][:600]}")
+                except Exception as e:
+                    logger.debug(f"Wikipedia API failed: {e}")
             
             if results:
                 return f"Fecha de búsqueda: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}\n\n" + "\n\n".join(results)
