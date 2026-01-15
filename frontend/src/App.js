@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import "./i18n";
 import LandingPage from "./pages/LandingPage";
 import AuthPage from "./pages/AuthPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import Dashboard from "./pages/Dashboard";
 import ChatPage from "./pages/ChatPage";
 import ProjectsPage from "./pages/ProjectsPage";
@@ -119,6 +121,8 @@ function AppContent() {
         <Routes>
           <Route path="/" element={<LandingPage user={user} />} />
           <Route path="/auth" element={user ? <Navigate to="/dashboard" /> : <AuthPage login={login} />} />
+          <Route path="/forgot-password" element={user ? <Navigate to="/dashboard" /> : <ForgotPasswordPage />} />
+          <Route path="/reset-password" element={user ? <Navigate to="/dashboard" /> : <ResetPasswordPage />} />
           <Route 
             path="/dashboard" 
             element={
