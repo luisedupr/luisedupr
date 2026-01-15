@@ -452,6 +452,7 @@ export const translations = {
       save: "Save",
       cancel: "Cancel",
       close: "Close",
+      back: "Back",
       language: "Language",
       settings: "Settings",
       home: "Home",
