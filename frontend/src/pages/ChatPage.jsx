@@ -230,9 +230,9 @@ export default function ChatPage() {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
-      toast.success("Copiado al portapapeles");
+      toast.success(t("chat.copiedToClipboard"));
     } catch (e) {
-      toast.error("Error al copiar");
+      toast.error(t("chat.errorCopying"));
     }
   };
 
