@@ -61,8 +61,9 @@ USDC_NETWORK = os.environ.get('USDC_NETWORK', 'ethereum')
 
 # Email Config (Resend)
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
-SUPPORT_EMAIL = "support@robotica-aitech.com"
+SUPPORT_EMAIL = "support@robotica-iatech.com"
 SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+RESEND_FROM_EMAIL = os.environ.get('RESEND_FROM_EMAIL', 'onboarding@resend.dev')
 
 # Initialize Resend
 if RESEND_API_KEY:
