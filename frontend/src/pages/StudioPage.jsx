@@ -135,9 +135,9 @@ export default function StudioPage() {
       if (res.ok) {
         const data = await res.json();
         setGenerated3d(data);
-        toast.success(data.status === "placeholder" ? "3D preview ready" : t("model3d.generated"));
+        toast.success(data.status === "placeholder" ? t("model3d.previewReady") : t("model3d.generated"));
       } else {
-        throw new Error("Error");
+        throw new Error(t("model3d.error"));
       }
     } catch (e) {
       toast.error(t("model3d.error"));
@@ -150,7 +150,7 @@ export default function StudioPage() {
   const generateAudio = async () => {
     if (!audioText.trim()) return;
     if (audioText.length > 4096) {
-      toast.error("Text too long. Max 4096 characters.");
+      toast.error(t("audioGen.textTooLong"));
       return;
     }
     setGeneratingAudio(true);
@@ -168,12 +168,12 @@ export default function StudioPage() {
       if (res.ok) {
         const data = await res.json();
         setGeneratedAudio(data.audio_base64);
-        toast.success("Audio generated successfully");
+        toast.success(t("audioGen.generated"));
       } else {
-        throw new Error("Error");
+        throw new Error(t("audioGen.error"));
       }
     } catch (e) {
-      toast.error("Error generating audio");
+      toast.error(t("audioGen.error"));
     } finally {
       setGeneratingAudio(false);
     }
