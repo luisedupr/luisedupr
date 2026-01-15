@@ -2919,14 +2919,25 @@ async def get_referral_info(user: dict = Depends(get_current_user)):
     if not user.get("referral_code"):
         await db.users.update_one({"id": user["id"]}, {"$set": {"referral_code": referral_code}})
     
-    # Count referrals
+    # Get all referrals
     referrals = await db.users.find({"referred_by": user["id"]}, {"_id": 0, "id": 1, "name": 1, "created_at": 1}).to_list(100)
-    credits_earned = len(referrals) * 25  # 25 credits per referral
+    
+    # Get paid referrals (those who have paid for a plan)
+    paid_rewards = await db.referral_rewards.find({"referrer_id": user["id"]}, {"_id": 0}).to_list(100)
+    paid_referral_ids = [r["referred_user_id"] for r in paid_rewards]
+    
+    # Mark which referrals have paid
+    for ref in referrals:
+        ref["has_paid"] = ref["id"] in paid_referral_ids
+    
+    # Credits earned = 25 per PAID referral only
+    credits_earned = len(paid_rewards) * 25
     
     return {
         "referral_code": referral_code,
         "referral_link": f"https://robotica-aitech.com/auth?ref={referral_code}",
         "referrals_count": len(referrals),
+        "paid_referrals_count": len(paid_rewards),
         "credits_earned": credits_earned,
         "referrals": referrals
     }
@@ -2944,14 +2955,10 @@ async def apply_referral_code(code: str, user: dict = Depends(get_current_user))
     if referrer["id"] == user["id"]:
         raise HTTPException(status_code=400, detail="No puedes usar tu propio código")
     
-    # Update user as referred
+    # Update user as referred (credits will be given when they pay for a plan)
     await db.users.update_one({"id": user["id"]}, {"$set": {"referred_by": referrer["id"]}})
     
-    # Give bonus credits
-    await db.subscriptions.update_one({"user_id": referrer["id"]}, {"$inc": {"credits": 25}}, upsert=True)
-    await db.subscriptions.update_one({"user_id": user["id"]}, {"$inc": {"credits": 10}}, upsert=True)
-    
-    return {"message": "¡Código aplicado! Ganaste 10 créditos extra", "credits_earned": 10}
+    return {"message": "¡Código aplicado! Tu referidor recibirá 25 créditos cuando actives un plan pago."}
 
 # ==================== ADMIN ENDPOINTS ====================
 
