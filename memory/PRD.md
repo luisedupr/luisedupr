@@ -157,6 +157,36 @@ Backend (FastAPI + MongoDB)
 
 ## Recent Bug Fixes (January 14, 2025)
 
+### Feature: Google OAuth ✅ IMPLEMENTED (January 15, 2025)
+- **Description**: Social login with Google using Emergent Auth
+- **Components**:
+  - `AuthPage.jsx` - Updated with "Continue with Google" button
+  - `AuthCallback.jsx` - New component to handle OAuth callback
+  - `App.js` - Updated routing to detect session_id in URL hash
+- **Backend Endpoint**: `POST /api/auth/google/callback`
+- **Flow**: User clicks Google button → Redirects to Emergent Auth → Returns with session_id → Exchanges for JWT token
+- **New Users**: Automatically created with 35 free credits
+- **Existing Users**: Merged by email
+
+### Feature: Two-Factor Authentication (MFA) ✅ IMPLEMENTED (January 15, 2025)
+- **Description**: TOTP-based 2FA with backup codes
+- **Components**:
+  - `MFASetup.jsx` - Setup wizard with QR code and backup codes
+  - `MFAVerify.jsx` - Login verification component
+  - `ProfilePage.jsx` - Security section with 2FA toggle
+- **Backend Endpoints**:
+  - `GET /api/auth/mfa/status` - Get MFA status
+  - `POST /api/auth/mfa/setup` - Generate TOTP secret and QR
+  - `POST /api/auth/mfa/verify` - Verify and enable MFA
+  - `POST /api/auth/mfa/disable` - Disable MFA
+  - `POST /api/auth/mfa/login-verify` - Verify MFA during login
+- **Features**:
+  - QR code generation for authenticator apps
+  - Manual entry option (secret key)
+  - 8 backup codes (single use)
+  - Compatible with Google Authenticator, Authy, etc.
+- **Translations**: Added mfa section for all 12 languages
+
 ### Feature: Password Reset ✅ IMPLEMENTED (January 15, 2025)
 - **Description**: Complete "Forgot Password" flow for account recovery
 - **Components**:
