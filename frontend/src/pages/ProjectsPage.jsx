@@ -377,24 +377,24 @@ export default function ProjectsPage() {
       <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
         <DialogContent className="bg-[#121217] border-[#27272a] text-white max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-xl font-['Outfit']">Crear Nuevo Proyecto</DialogTitle>
+            <DialogTitle className="text-xl font-['Outfit']">{t("projects.createTitle")}</DialogTitle>
           </DialogHeader>
           
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="project-name" className="text-gray-300">Nombre del proyecto</Label>
+              <Label htmlFor="project-name" className="text-gray-300">{t("projects.projectName")}</Label>
               <Input
                 id="project-name"
                 value={newProject.name}
                 onChange={(e) => setNewProject({ ...newProject, name: e.target.value })}
-                placeholder="Mi proyecto increíble"
+                placeholder={t("projects.projectNamePlaceholder")}
                 className="bg-[#1e1e24] border-[#27272a] text-white"
                 data-testid="project-name-input"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-gray-300">Tipo de proyecto</Label>
+              <Label className="text-gray-300">{t("projects.projectType")}</Label>
               <Select 
                 value={newProject.type} 
                 onValueChange={(value) => setNewProject({ ...newProject, type: value })}
@@ -416,12 +416,12 @@ export default function ProjectsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="project-desc" className="text-gray-300">Descripción (opcional)</Label>
+              <Label htmlFor="project-desc" className="text-gray-300">{t("projects.descriptionOptional")}</Label>
               <Textarea
                 id="project-desc"
                 value={newProject.description}
                 onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
-                placeholder="Describe tu proyecto..."
+                placeholder={t("projects.descriptionPlaceholder")}
                 className="bg-[#1e1e24] border-[#27272a] text-white resize-none"
                 rows={3}
                 data-testid="project-description-input"
@@ -435,7 +435,7 @@ export default function ProjectsPage() {
               onClick={() => setShowCreateModal(false)}
               className="text-gray-400"
             >
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button 
               onClick={createProject}
@@ -443,7 +443,7 @@ export default function ProjectsPage() {
               className="btn-primary"
               data-testid="create-project-submit"
             >
-              {creating ? "Creando..." : "Crear Proyecto"}
+              {creating ? t("projects.creating") : t("projects.createProject")}
             </Button>
           </DialogFooter>
         </DialogContent>
