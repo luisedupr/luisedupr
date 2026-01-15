@@ -589,8 +589,9 @@ async def forgot_password(data: ForgotPasswordRequest):
         "created_at": datetime.now(timezone.utc).isoformat()
     })
     
-    # Build reset URL
-    reset_url = f"https://robotica-aitech.com/reset-password?token={reset_token}"
+    # Build reset URL - use frontend URL or default
+    frontend_url = os.environ.get('FRONTEND_URL', 'https://robotica-ai.preview.emergentagent.com')
+    reset_url = f"{frontend_url}/reset-password?token={reset_token}"
     
     # Try to send email via Resend
     if RESEND_API_KEY:
