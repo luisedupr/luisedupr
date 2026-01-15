@@ -681,6 +681,317 @@ async def verify_reset_token(token: str):
     
     return {"valid": True, "email": reset_record["email"]}
 
+# ==================== GOOGLE OAUTH (EMERGENT AUTH) ====================
+
+class GoogleAuthCallback(BaseModel):
+    session_id: str
+
+@api_router.post("/auth/google/callback")
+async def google_auth_callback(data: GoogleAuthCallback, response: Response):
+    """
+    Process Google OAuth callback from Emergent Auth
+    REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+    """
+    try:
+        # Exchange session_id for user data from Emergent Auth
+        async with httpx.AsyncClient() as client:
+            auth_response = await client.get(
+                "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+                headers={"X-Session-ID": data.session_id}
+            )
+            
+            if auth_response.status_code != 200:
+                raise HTTPException(status_code=401, detail="Invalid session ID")
+            
+            google_user = auth_response.json()
+        
+        # Check if user exists
+        existing_user = await db.users.find_one({"email": google_user["email"]}, {"_id": 0})
+        
+        if existing_user:
+            # Update existing user with Google data
+            await db.users.update_one(
+                {"email": google_user["email"]},
+                {"$set": {
+                    "name": google_user.get("name", existing_user.get("name")),
+                    "picture": google_user.get("picture"),
+                    "google_id": google_user.get("id"),
+                    "auth_provider": "google",
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }}
+            )
+            user_id = existing_user["id"]
+            is_new_user = False
+        else:
+            # Create new user
+            user_id = str(uuid.uuid4())
+            referral_code = secrets.token_urlsafe(8)
+            
+            new_user = {
+                "id": user_id,
+                "email": google_user["email"],
+                "name": google_user.get("name", google_user["email"].split("@")[0]),
+                "picture": google_user.get("picture"),
+                "google_id": google_user.get("id"),
+                "auth_provider": "google",
+                "password_hash": None,  # No password for Google users
+                "referral_code": referral_code,
+                "credits": 35,  # Free credits for new users
+                "mfa_enabled": False,
+                "mfa_secret": None,
+                "is_admin": google_user["email"] in ADMIN_EMAILS,
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "updated_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.users.insert_one(new_user)
+            is_new_user = True
+        
+        # Store session token from Emergent
+        session_token = google_user.get("session_token")
+        if session_token:
+            await db.user_sessions.update_one(
+                {"user_id": user_id},
+                {"$set": {
+                    "user_id": user_id,
+                    "session_token": session_token,
+                    "expires_at": datetime.now(timezone.utc) + timedelta(days=7),
+                    "created_at": datetime.now(timezone.utc)
+                }},
+                upsert=True
+            )
+        
+        # Create our JWT token
+        token = create_token(user_id)
+        
+        # Get updated user
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        
+        # Set session cookie
+        response.set_cookie(
+            key="session_token",
+            value=session_token or token,
+            httponly=True,
+            secure=True,
+            samesite="none",
+            max_age=7 * 24 * 60 * 60,  # 7 days
+            path="/"
+        )
+        
+        return {
+            "token": token,
+            "user": {
+                "id": user["id"],
+                "email": user["email"],
+                "name": user["name"],
+                "picture": user.get("picture"),
+                "is_admin": user.get("is_admin", False),
+                "mfa_enabled": user.get("mfa_enabled", False),
+                "auth_provider": "google"
+            },
+            "is_new_user": is_new_user
+        }
+        
+    except httpx.HTTPError as e:
+        logger.error(f"Google auth error: {e}")
+        raise HTTPException(status_code=500, detail="Error authenticating with Google")
+
+# ==================== MFA (TOTP) ENDPOINTS ====================
+
+class MFASetupResponse(BaseModel):
+    secret: str
+    qr_code: str
+    otpauth_url: str
+
+class MFAVerifyRequest(BaseModel):
+    code: str
+
+class MFADisableRequest(BaseModel):
+    code: str
+    password: Optional[str] = None
+
+@api_router.post("/auth/mfa/setup", response_model=MFASetupResponse)
+async def setup_mfa(user: dict = Depends(get_current_user)):
+    """Setup MFA for user - generates secret and QR code"""
+    
+    if user.get("mfa_enabled"):
+        raise HTTPException(status_code=400, detail="MFA ya está habilitado")
+    
+    # Generate new TOTP secret
+    secret = pyotp.random_base32()
+    
+    # Create TOTP object
+    totp = pyotp.TOTP(secret)
+    
+    # Generate provisioning URI for authenticator apps
+    otpauth_url = totp.provisioning_uri(
+        name=user["email"],
+        issuer_name="Robotica-AI"
+    )
+    
+    # Generate QR code
+    qr = qrcode.QRCode(version=1, box_size=10, border=5)
+    qr.add_data(otpauth_url)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="black", back_color="white")
+    
+    # Convert to base64
+    buffered = BytesIO()
+    img.save(buffered, format="PNG")
+    qr_base64 = base64.b64encode(buffered.getvalue()).decode()
+    
+    # Store secret temporarily (not enabled yet)
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"mfa_secret_pending": secret}}
+    )
+    
+    return MFASetupResponse(
+        secret=secret,
+        qr_code=f"data:image/png;base64,{qr_base64}",
+        otpauth_url=otpauth_url
+    )
+
+@api_router.post("/auth/mfa/verify")
+async def verify_mfa_setup(data: MFAVerifyRequest, user: dict = Depends(get_current_user)):
+    """Verify MFA code and enable MFA for user"""
+    
+    pending_secret = user.get("mfa_secret_pending")
+    if not pending_secret:
+        raise HTTPException(status_code=400, detail="No hay configuración MFA pendiente")
+    
+    totp = pyotp.TOTP(pending_secret)
+    
+    if not totp.verify(data.code, valid_window=1):
+        raise HTTPException(status_code=400, detail="Código inválido")
+    
+    # Enable MFA
+    await db.users.update_one(
+        {"id": user["id"]},
+        {
+            "$set": {
+                "mfa_enabled": True,
+                "mfa_secret": pending_secret
+            },
+            "$unset": {"mfa_secret_pending": ""}
+        }
+    )
+    
+    # Generate backup codes
+    backup_codes = [secrets.token_hex(4) for _ in range(8)]
+    
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"mfa_backup_codes": [bcrypt.hashpw(code.encode(), bcrypt.gensalt()).decode() for code in backup_codes]}}
+    )
+    
+    return {
+        "message": "MFA habilitado exitosamente",
+        "backup_codes": backup_codes,
+        "warning": "Guarda estos códigos de respaldo en un lugar seguro. No podrás verlos de nuevo."
+    }
+
+@api_router.post("/auth/mfa/disable")
+async def disable_mfa(data: MFADisableRequest, user: dict = Depends(get_current_user)):
+    """Disable MFA for user"""
+    
+    if not user.get("mfa_enabled"):
+        raise HTTPException(status_code=400, detail="MFA no está habilitado")
+    
+    # Verify the code
+    totp = pyotp.TOTP(user.get("mfa_secret", ""))
+    
+    if not totp.verify(data.code, valid_window=1):
+        raise HTTPException(status_code=400, detail="Código inválido")
+    
+    # For users with password, also verify password
+    if user.get("password_hash") and data.password:
+        if not verify_password(data.password, user["password_hash"]):
+            raise HTTPException(status_code=400, detail="Contraseña inválida")
+    
+    # Disable MFA
+    await db.users.update_one(
+        {"id": user["id"]},
+        {
+            "$set": {"mfa_enabled": False},
+            "$unset": {"mfa_secret": "", "mfa_backup_codes": ""}
+        }
+    )
+    
+    return {"message": "MFA deshabilitado exitosamente"}
+
+@api_router.get("/auth/mfa/status")
+async def get_mfa_status(user: dict = Depends(get_current_user)):
+    """Get MFA status for user"""
+    return {
+        "mfa_enabled": user.get("mfa_enabled", False),
+        "auth_provider": user.get("auth_provider", "email")
+    }
+
+class MFALoginVerify(BaseModel):
+    email: str
+    code: str
+    temp_token: str
+
+@api_router.post("/auth/mfa/login-verify")
+async def verify_mfa_login(data: MFALoginVerify):
+    """Verify MFA code during login"""
+    
+    # Verify temp token
+    try:
+        payload = jwt.decode(data.temp_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != "mfa_pending":
+            raise HTTPException(status_code=400, detail="Token inválido")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=400, detail="Token inválido o expirado")
+    
+    user = await db.users.find_one({"email": data.email}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    # Check TOTP code
+    totp = pyotp.TOTP(user.get("mfa_secret", ""))
+    
+    if totp.verify(data.code, valid_window=1):
+        # MFA verified - create full token
+        token = create_token(user["id"])
+        return {
+            "token": token,
+            "user": {
+                "id": user["id"],
+                "email": user["email"],
+                "name": user["name"],
+                "is_admin": user.get("is_admin", False),
+                "mfa_enabled": True
+            }
+        }
+    
+    # Check backup codes
+    backup_codes = user.get("mfa_backup_codes", [])
+    for i, hashed_code in enumerate(backup_codes):
+        if bcrypt.checkpw(data.code.encode(), hashed_code.encode()):
+            # Remove used backup code
+            backup_codes.pop(i)
+            await db.users.update_one(
+                {"id": user["id"]},
+                {"$set": {"mfa_backup_codes": backup_codes}}
+            )
+            
+            token = create_token(user["id"])
+            return {
+                "token": token,
+                "user": {
+                    "id": user["id"],
+                    "email": user["email"],
+                    "name": user["name"],
+                    "is_admin": user.get("is_admin", False),
+                    "mfa_enabled": True
+                },
+                "backup_code_used": True,
+                "remaining_backup_codes": len(backup_codes)
+            }
+    
+    raise HTTPException(status_code=400, detail="Código inválido")
+
 @api_router.get("/auth/me", response_model=UserResponse)
 async def get_me(user: dict = Depends(get_current_user)):
     return UserResponse(
