@@ -17,6 +17,7 @@ import PricingPage from "./pages/PricingPage";
 import ProfilePage from "./pages/ProfilePage";
 import SupportPage from "./pages/SupportPage";
 import AdminPage from "./pages/AdminPage";
+import { InstallPWA } from "./components/InstallPWA";
 import "./App.css";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
