@@ -386,6 +386,12 @@ export const translations = {
       modelLabel: "Modelo IA",
       possibilities: "Posibilidades",
       available: "Disponible",
+      installApp: "Instalar App",
+      downloadApp: "Descargar App",
+      downloadAppTitle: "Descarga Robotica-AI",
+      downloadAppDesc: "Instala nuestra app para acceso rápido desde tu pantalla de inicio. ¡Funciona offline y carga instantáneamente!",
+      freeInstall: "Gratis",
+      noAppStore: "Sin tienda de apps",
       featuresTitle: "Todo lo que necesitas para crear",
       featuresSubtitle: "Una plataforma completa para desarrollar tus ideas con inteligencia artificial",
       features: {
