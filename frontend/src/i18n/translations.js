@@ -713,7 +713,12 @@ export const translations = {
       generate: "Generar",
       codeGenerated: "Código generado exitosamente",
       downloaded: "Proyecto descargado",
-      codeCopied: "Código copiado"
+      codeCopied: "Código copiado",
+      projectNotFound: "Proyecto no encontrado",
+      errorLoading: "Error al cargar proyecto",
+      errorSaving: "Error al guardar proyecto",
+      enterDescription: "Escribe una descripción de lo que quieres crear",
+      errorGenerating: "Error al generar código"
     },
     imageGen: {
       title: "Generador de Imágenes",
