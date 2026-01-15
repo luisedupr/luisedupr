@@ -128,7 +128,7 @@ export default function ChatPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ title: "Nuevo chat" })
+        body: JSON.stringify({ title: t("chat.newChat") })
       });
       
       if (res.ok) {
@@ -137,7 +137,7 @@ export default function ChatPage() {
         navigate(`/chat/${chat.id}`);
       }
     } catch (e) {
-      toast.error("Error al crear chat");
+      toast.error(t("chat.errorCreating"));
     }
   };
 
@@ -154,9 +154,9 @@ export default function ChatPage() {
       if (chatId === id) {
         navigate("/chat");
       }
-      toast.success("Chat eliminado");
+      toast.success(t("chat.chatDeleted"));
     } catch (e) {
-      toast.error("Error al eliminar");
+      toast.error(t("chat.errorDeleting"));
     }
   };
 
