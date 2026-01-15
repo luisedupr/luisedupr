@@ -825,7 +825,8 @@ export const translations = {
       amount: "Monto",
       status: "Estado",
       date: "Fecha",
-      logout: "Cerrar sesión"
+      logout: "Cerrar sesión",
+      security: "Seguridad"
     },
     admin: {
       title: "Panel de Administración",
