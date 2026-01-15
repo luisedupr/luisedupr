@@ -51,7 +51,7 @@ export default function Dashboard() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ title: "New chat" })
+        body: JSON.stringify({ title: t("chat.newChat") })
       });
       
       if (res.ok) {
@@ -59,7 +59,7 @@ export default function Dashboard() {
         navigate(`/chat/${chat.id}`);
       }
     } catch (e) {
-      toast.error("Error creating chat");
+      toast.error(t("chat.errorCreating"));
     }
   };
 
@@ -75,7 +75,7 @@ export default function Dashboard() {
       setChats(chats.filter(c => c.id !== chatId));
       toast.success(t("dashboard.chatDeleted"));
     } catch (e) {
-      toast.error("Error");
+      toast.error(t("common.error"));
     }
   };
 
@@ -91,7 +91,7 @@ export default function Dashboard() {
       setProjects(projects.filter(p => p.id !== projectId));
       toast.success(t("dashboard.projectDeleted"));
     } catch (e) {
-      toast.error("Error");
+      toast.error(t("common.error"));
     }
   };
 
