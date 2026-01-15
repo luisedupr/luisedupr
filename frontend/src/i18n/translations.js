@@ -913,6 +913,7 @@ export const translations = {
       save: "Guardar",
       cancel: "Cancelar",
       close: "Cerrar",
+      back: "Atrás",
       language: "Idioma",
       settings: "Configuración",
       home: "Inicio",
