@@ -119,90 +119,105 @@ function AppContent() {
         }}
       />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<LandingPage user={user} />} />
-          <Route path="/auth" element={user ? <Navigate to="/dashboard" /> : <AuthPage login={login} />} />
-          <Route path="/forgot-password" element={user ? <Navigate to="/dashboard" /> : <ForgotPasswordPage />} />
-          <Route path="/reset-password" element={user ? <Navigate to="/dashboard" /> : <ResetPasswordPage />} />
-          <Route 
-            path="/dashboard" 
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/chat/:chatId?" 
-            element={
-              <ProtectedRoute>
-                <ChatPage />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/projects" 
-            element={
-              <ProtectedRoute>
-                <ProjectsPage />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/editor/:projectId" 
-            element={
-              <ProtectedRoute>
-                <CodeEditorPage />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/images" 
-            element={
-              <ProtectedRoute>
-                <ImageGeneratorPage />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/studio" 
-            element={
-              <ProtectedRoute>
-                <StudioPage />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/templates" 
-            element={
-              <ProtectedRoute>
-                <TemplatesPage />
-              </ProtectedRoute>
-            } 
-          />
-          <Route path="/explore" element={<ExplorePage />} />
-          <Route path="/pricing" element={<PricingPage />} />
-          <Route path="/support" element={<SupportPage />} />
-          <Route 
-            path="/profile" 
-            element={
-              <ProtectedRoute>
-                <ProfilePage />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/admin" 
-            element={
-              <ProtectedRoute>
-                <AdminPage />
-              </ProtectedRoute>
-            } 
-          />
-        </Routes>
+        <AppRouter login={login} user={user} />
       </BrowserRouter>
       <InstallPWA />
     </>
+  );
+}
+
+// Separate router component to handle Google Auth callback
+function AppRouter({ login, user }) {
+  const location = useLocation();
+  
+  // Check URL fragment for session_id (Google Auth callback)
+  // This must be synchronous during render to prevent race conditions
+  if (location.hash?.includes('session_id=')) {
+    return <AuthCallback login={login} />;
+  }
+
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage user={user} />} />
+      <Route path="/auth" element={user ? <Navigate to="/dashboard" /> : <AuthPage login={login} />} />
+      <Route path="/forgot-password" element={user ? <Navigate to="/dashboard" /> : <ForgotPasswordPage />} />
+      <Route path="/reset-password" element={user ? <Navigate to="/dashboard" /> : <ResetPasswordPage />} />
+      <Route 
+        path="/dashboard" 
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/chat/:chatId?" 
+        element={
+          <ProtectedRoute>
+            <ChatPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/projects" 
+        element={
+          <ProtectedRoute>
+            <ProjectsPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/editor/:projectId" 
+        element={
+          <ProtectedRoute>
+            <CodeEditorPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/images" 
+        element={
+          <ProtectedRoute>
+            <ImageGeneratorPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/studio" 
+        element={
+          <ProtectedRoute>
+            <StudioPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/templates" 
+        element={
+          <ProtectedRoute>
+            <TemplatesPage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route path="/explore" element={<ExplorePage />} />
+      <Route path="/pricing" element={<PricingPage />} />
+      <Route path="/support" element={<SupportPage />} />
+      <Route 
+        path="/profile" 
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/admin" 
+        element={
+          <ProtectedRoute>
+            <AdminPage />
+          </ProtectedRoute>
+        } 
+      />
+    </Routes>
   );
 }
 
