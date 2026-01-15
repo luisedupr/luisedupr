@@ -70,7 +70,42 @@ export const translations = {
       brandHighlight: "with artificial intelligence",
       brandDescription: "Generate websites, applications, games, images, videos and 3D models by simply describing what you want to create.",
       welcomeBack: "Welcome back!",
-      accountCreated: "Account created successfully!"
+      accountCreated: "Account created successfully!",
+      forgotPassword: "Forgot password?"
+    },
+    forgotPassword: {
+      title: "Forgot your password?",
+      subtitle: "Enter your email and we'll send you a link to reset your password.",
+      sendLink: "Send reset link",
+      emailSent: "Email sent successfully!",
+      emailSentDesc: "We've sent a password reset link to your email. Check your inbox and spam folder.",
+      checkEmail: "Check your email",
+      backToLogin: "Back to login",
+      rememberPassword: "Remember your password?",
+      error: "An error occurred. Please try again.",
+      brandTitle: "Recover your",
+      brandHighlight: "account access",
+      brandDescription: "We'll help you regain access to your account quickly and securely."
+    },
+    resetPassword: {
+      title: "Create new password",
+      subtitle: "Enter a new password for",
+      newPassword: "New password",
+      confirmPassword: "Confirm password",
+      resetButton: "Reset password",
+      success: "Password reset successfully!",
+      successTitle: "Password changed!",
+      successDesc: "Your password has been updated. Redirecting to login...",
+      passwordsNoMatch: "Passwords don't match",
+      passwordTooShort: "Password must be at least 6 characters",
+      error: "An error occurred. Please try again.",
+      invalidToken: "Invalid or expired link",
+      invalidTokenDesc: "This password reset link is invalid or has expired. Please request a new one.",
+      requestNewLink: "Request new link",
+      verifying: "Verifying link...",
+      brandTitle: "Create a new",
+      brandHighlight: "secure password",
+      brandDescription: "Choose a strong password to keep your account safe."
     },
     dashboard: {
       hello: "Hello",
