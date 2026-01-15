@@ -71,7 +71,9 @@ export const translations = {
       brandDescription: "Generate websites, applications, games, images, videos and 3D models by simply describing what you want to create.",
       welcomeBack: "Welcome back!",
       accountCreated: "Account created successfully!",
-      forgotPassword: "Forgot password?"
+      forgotPassword: "Forgot password?",
+      continueWithGoogle: "Continue with Google",
+      orContinueWith: "or continue with email"
     },
     forgotPassword: {
       title: "Forgot your password?",
