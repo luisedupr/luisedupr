@@ -1,12 +1,60 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Bot, Code, Gamepad2, Globe, Sparkles, ArrowRight, Zap, Shield, Cpu, Users, CreditCard, HelpCircle } from "lucide-react";
+import { Bot, Code, Gamepad2, Globe, Sparkles, ArrowRight, Zap, Shield, Cpu, Users, CreditCard, HelpCircle, Download, Smartphone } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
 
 export default function LandingPage({ user }) {
   const { t } = useTranslation();
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [showInstallModal, setShowInstallModal] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(false);
+
+  useEffect(() => {
+    // Check if already installed
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      setIsInstalled(true);
+      return;
+    }
+
+    // Check if iOS
+    const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    setIsIOS(isIOSDevice);
+
+    // Listen for install prompt (Android/Desktop)
+    const handleBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (isIOS) {
+      setShowInstallModal(true);
+      return;
+    }
+
+    if (installPrompt) {
+      installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setIsInstalled(true);
+      }
+      setInstallPrompt(null);
+    } else {
+      // Show instructions modal for other browsers
+      setShowInstallModal(true);
+    }
+  };
 
   const features = [
     { icon: Bot, ...t("landing.features.chat", { returnObjects: true }) },
