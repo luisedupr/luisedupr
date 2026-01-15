@@ -1124,30 +1124,21 @@ async def perform_web_search(query: str) -> str:
     try:
         async with httpx.AsyncClient(timeout=15.0, headers=headers, follow_redirects=True) as client:
             
-            # Check for crypto price queries - use CoinGecko API
+            # Check for crypto price queries - use Blockchain.info API (no rate limits)
             crypto_keywords = ["bitcoin", "btc", "ethereum", "eth", "crypto", "criptomoneda", "precio"]
             if any(kw in query_lower for kw in crypto_keywords):
                 try:
-                    # CoinGecko free API for crypto prices
-                    crypto_response = await client.get(
-                        "https://api.coingecko.com/api/v3/simple/price",
-                        params={
-                            "ids": "bitcoin,ethereum",
-                            "vs_currencies": "usd,eur,mxn",
-                            "include_24hr_change": "true"
-                        }
-                    )
-                    if crypto_response.status_code == 200:
-                        crypto_data = crypto_response.json()
-                        if "bitcoin" in crypto_data:
-                            btc = crypto_data["bitcoin"]
-                            results.append(f"💰 **Bitcoin (BTC) - Precio en tiempo real:**\n• USD: ${btc.get('usd', 'N/A'):,.2f} ({btc.get('usd_24h_change', 0):+.2f}%)\n• EUR: €{btc.get('eur', 'N/A'):,.2f}\n• MXN: ${btc.get('mxn', 'N/A'):,.2f}")
-                        if "ethereum" in crypto_data:
-                            eth = crypto_data["ethereum"]
-                            results.append(f"💎 **Ethereum (ETH) - Precio en tiempo real:**\n• USD: ${eth.get('usd', 'N/A'):,.2f} ({eth.get('usd_24h_change', 0):+.2f}%)\n• EUR: €{eth.get('eur', 'N/A'):,.2f}\n• MXN: ${eth.get('mxn', 'N/A'):,.2f}")
-                        results.append("📊 *Fuente: CoinGecko API*")
+                    # Blockchain.info API for Bitcoin prices - reliable and no rate limits
+                    btc_response = await client.get("https://blockchain.info/ticker")
+                    if btc_response.status_code == 200:
+                        btc_data = btc_response.json()
+                        usd_price = btc_data.get("USD", {}).get("last", 0)
+                        eur_price = btc_data.get("EUR", {}).get("last", 0)
+                        mxn_price = btc_data.get("MXN", {}).get("last", 0)
+                        
+                        results.append(f"💰 **Bitcoin (BTC) - Precio en tiempo real:**\n• USD: ${usd_price:,.2f}\n• EUR: €{eur_price:,.2f}\n• MXN: ${mxn_price:,.2f}\n📊 *Fuente: Blockchain.info*")
                 except Exception as e:
-                    logger.warning(f"CoinGecko API failed: {e}")
+                    logger.warning(f"Blockchain.info API failed: {e}")
             
             # Method 1: DuckDuckGo Instant Answer API
             try:
