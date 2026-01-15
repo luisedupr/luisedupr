@@ -315,6 +315,94 @@ export default function LandingPage({ user }) {
           </p>
         </div>
       </footer>
+
+      {/* Install Instructions Modal */}
+      {showInstallModal && (
+        <div 
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setShowInstallModal(false)}
+        >
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="glass rounded-2xl p-6 md:p-8 max-w-md w-full border border-green-500/30"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
+                <Smartphone className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-white">
+                {isIOS ? "Instalar en iPhone/iPad" : "Instalar Robotica-AI"}
+              </h3>
+            </div>
+
+            {isIOS ? (
+              <div className="space-y-4 text-gray-300">
+                <div className="flex items-start gap-3">
+                  <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">1</span>
+                  <div>
+                    <p className="font-medium text-white">Abre en Safari</p>
+                    <p className="text-sm text-gray-400">Esta página debe estar abierta en Safari (no Chrome ni otras apps)</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">2</span>
+                  <div>
+                    <p className="font-medium text-white">Toca "Compartir"</p>
+                    <p className="text-sm text-gray-400">El ícono con la flecha hacia arriba ↑ en la barra de Safari</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">3</span>
+                  <div>
+                    <p className="font-medium text-white">"Añadir a pantalla de inicio"</p>
+                    <p className="text-sm text-gray-400">Desplázate y selecciona esta opción</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">4</span>
+                  <div>
+                    <p className="font-medium text-white">Toca "Añadir"</p>
+                    <p className="text-sm text-gray-400">¡Listo! La app aparecerá en tu pantalla de inicio</p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4 text-gray-300">
+                <div className="flex items-start gap-3">
+                  <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">1</span>
+                  <div>
+                    <p className="font-medium text-white">Abre en Chrome</p>
+                    <p className="text-sm text-gray-400">Asegúrate de usar Google Chrome</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">2</span>
+                  <div>
+                    <p className="font-medium text-white">Menú de Chrome (⋮)</p>
+                    <p className="text-sm text-gray-400">Toca los tres puntos en la esquina superior</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-7 h-7 rounded-full bg-green-500 flex items-center justify-center text-white text-sm flex-shrink-0 font-bold">3</span>
+                  <div>
+                    <p className="font-medium text-white">"Instalar aplicación" o "Añadir a inicio"</p>
+                    <p className="text-sm text-gray-400">Selecciona esta opción del menú</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <Button 
+              onClick={() => setShowInstallModal(false)}
+              className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white mt-6"
+            >
+              Entendido
+            </Button>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }
