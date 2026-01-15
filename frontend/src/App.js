@@ -196,6 +196,7 @@ function AppContent() {
           />
         </Routes>
       </BrowserRouter>
+      <InstallPWA />
     </>
   );
 }
