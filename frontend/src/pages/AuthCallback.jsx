@@ -19,16 +19,20 @@ export default function AuthCallback({ login }) {
     const processAuth = async () => {
       try {
         // Extract session_id from URL hash
-        const hash = location.hash;
+        const hash = location.hash || window.location.hash;
+        console.log("AuthCallback - Full URL:", window.location.href);
+        console.log("AuthCallback - Hash:", hash);
+        
         const sessionIdMatch = hash.match(/session_id=([^&]+)/);
         
         if (!sessionIdMatch) {
-          console.error("No session_id found in URL");
+          console.error("No session_id found in URL hash:", hash);
           navigate("/auth", { replace: true });
           return;
         }
 
         const sessionId = sessionIdMatch[1];
+        console.log("AuthCallback - Session ID found:", sessionId.substring(0, 10) + "...");
 
         // Exchange session_id for user data
         const response = await fetch(`${API}/auth/google/callback`, {
@@ -38,11 +42,16 @@ export default function AuthCallback({ login }) {
           body: JSON.stringify({ session_id: sessionId })
         });
 
+        console.log("AuthCallback - Response status:", response.status);
+
         if (!response.ok) {
-          throw new Error("Authentication failed");
+          const errorData = await response.json();
+          console.error("AuthCallback - Error response:", errorData);
+          throw new Error(errorData.detail || "Authentication failed");
         }
 
         const data = await response.json();
+        console.log("AuthCallback - Success, user:", data.user?.email);
 
         // Store token and login
         if (data.token && data.user) {
@@ -56,7 +65,7 @@ export default function AuthCallback({ login }) {
         }
       } catch (error) {
         console.error("Auth callback error:", error);
-        navigate("/auth", { replace: true, state: { error: "Error al autenticar con Google" } });
+        navigate("/auth", { replace: true, state: { error: "Error al autenticar con Google: " + error.message } });
       }
     };
 
