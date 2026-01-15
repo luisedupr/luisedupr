@@ -538,7 +538,7 @@ async def register(data: UserCreate, referral_code: Optional[str] = None):
         user=UserResponse(id=user_id, email=data.email, name=data.name, created_at=now)
     )
 
-@api_router.post("/auth/login", response_model=TokenResponse)
+@api_router.post("/auth/login")
 async def login(data: UserLogin):
     user = await db.users.find_one({"email": data.email}, {"_id": 0})
     
@@ -547,6 +547,22 @@ async def login(data: UserLogin):
     
     if not user or not password_field or not verify_password(data.password, password_field):
         raise HTTPException(status_code=401, detail="Credenciales inválidas")
+    
+    # Check if MFA is enabled
+    if user.get("mfa_enabled"):
+        # Create temporary token for MFA verification
+        temp_payload = {
+            "user_id": user["id"],
+            "type": "mfa_pending",
+            "exp": datetime.now(timezone.utc).timestamp() + 300  # 5 minutes
+        }
+        temp_token = jwt.encode(temp_payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+        
+        return {
+            "mfa_required": True,
+            "temp_token": temp_token,
+            "message": "Se requiere verificación MFA"
+        }
     
     token = create_token(user["id"])
     return TokenResponse(
