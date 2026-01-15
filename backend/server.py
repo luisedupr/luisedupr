@@ -1119,9 +1119,36 @@ async def perform_web_search(query: str) -> str:
     }
     
     results = []
+    query_lower = query.lower()
     
     try:
         async with httpx.AsyncClient(timeout=15.0, headers=headers, follow_redirects=True) as client:
+            
+            # Check for crypto price queries - use CoinGecko API
+            crypto_keywords = ["bitcoin", "btc", "ethereum", "eth", "crypto", "criptomoneda", "precio"]
+            if any(kw in query_lower for kw in crypto_keywords):
+                try:
+                    # CoinGecko free API for crypto prices
+                    crypto_response = await client.get(
+                        "https://api.coingecko.com/api/v3/simple/price",
+                        params={
+                            "ids": "bitcoin,ethereum",
+                            "vs_currencies": "usd,eur,mxn",
+                            "include_24hr_change": "true"
+                        }
+                    )
+                    if crypto_response.status_code == 200:
+                        crypto_data = crypto_response.json()
+                        if "bitcoin" in crypto_data:
+                            btc = crypto_data["bitcoin"]
+                            results.append(f"💰 **Bitcoin (BTC) - Precio en tiempo real:**\n• USD: ${btc.get('usd', 'N/A'):,.2f} ({btc.get('usd_24h_change', 0):+.2f}%)\n• EUR: €{btc.get('eur', 'N/A'):,.2f}\n• MXN: ${btc.get('mxn', 'N/A'):,.2f}")
+                        if "ethereum" in crypto_data:
+                            eth = crypto_data["ethereum"]
+                            results.append(f"💎 **Ethereum (ETH) - Precio en tiempo real:**\n• USD: ${eth.get('usd', 'N/A'):,.2f} ({eth.get('usd_24h_change', 0):+.2f}%)\n• EUR: €{eth.get('eur', 'N/A'):,.2f}\n• MXN: ${eth.get('mxn', 'N/A'):,.2f}")
+                        results.append("📊 *Fuente: CoinGecko API*")
+                except Exception as e:
+                    logger.warning(f"CoinGecko API failed: {e}")
+            
             # Method 1: DuckDuckGo Instant Answer API
             try:
                 ddg_response = await client.get(
@@ -1156,7 +1183,7 @@ async def perform_web_search(query: str) -> str:
                 import urllib.parse
                 
                 # Clean query for Wikipedia
-                wiki_query = regex.sub(r'(busca|buscar|información|actual|sobre|qué es|what is|noticias|news)', '', query, flags=regex.IGNORECASE).strip()
+                wiki_query = regex.sub(r'(busca|buscar|información|actual|sobre|qué es|what is|noticias|news|precio|price)', '', query, flags=regex.IGNORECASE).strip()
                 
                 # First search Wikipedia for relevant articles
                 wiki_search_params = {
