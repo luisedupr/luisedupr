@@ -557,6 +557,121 @@ async def login(data: UserLogin):
         )
     )
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
+@api_router.post("/auth/forgot-password")
+async def forgot_password(data: ForgotPasswordRequest):
+    """Send password reset email"""
+    user = await db.users.find_one({"email": data.email}, {"_id": 0})
+    
+    # Always return success to prevent email enumeration
+    if not user:
+        return {"message": "Si el email existe, recibirás un enlace para restablecer tu contraseña"}
+    
+    # Generate reset token
+    import secrets
+    reset_token = secrets.token_urlsafe(32)
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    
+    # Store reset token
+    await db.password_resets.delete_many({"user_id": user["id"]})  # Remove old tokens
+    await db.password_resets.insert_one({
+        "user_id": user["id"],
+        "email": data.email,
+        "token": reset_token,
+        "expires_at": expires_at.isoformat(),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    # Build reset URL
+    reset_url = f"https://robotica-aitech.com/reset-password?token={reset_token}"
+    
+    # Try to send email via Resend
+    if RESEND_API_KEY:
+        try:
+            resend.api_key = RESEND_API_KEY
+            resend.Emails.send({
+                "from": RESEND_FROM_EMAIL,
+                "to": data.email,
+                "subject": "Restablecer contraseña - Robotica-AI",
+                "html": f"""
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                    <h2 style="color: #7c3aed;">Restablecer Contraseña</h2>
+                    <p>Hola {user.get('name', 'Usuario')},</p>
+                    <p>Recibimos una solicitud para restablecer tu contraseña en Robotica-AI.</p>
+                    <p>Haz clic en el siguiente enlace para crear una nueva contraseña:</p>
+                    <p style="margin: 20px 0;">
+                        <a href="{reset_url}" style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;">
+                            Restablecer Contraseña
+                        </a>
+                    </p>
+                    <p style="color: #666; font-size: 14px;">Este enlace expirará en 1 hora.</p>
+                    <p style="color: #666; font-size: 14px;">Si no solicitaste este cambio, ignora este email.</p>
+                    <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                    <p style="color: #999; font-size: 12px;">© 2024 Robotica-AI</p>
+                </div>
+                """
+            })
+            logger.info(f"Password reset email sent to {data.email}")
+        except Exception as e:
+            logger.error(f"Failed to send reset email: {e}")
+            # Log the reset URL for debugging when email fails
+            logger.info(f"Reset URL (email failed): {reset_url}")
+    else:
+        # Log reset URL when Resend is not configured
+        logger.info(f"Reset URL (Resend not configured): {reset_url}")
+        logger.info(f"Email: {data.email}, Token: {reset_token}")
+    
+    return {"message": "Si el email existe, recibirás un enlace para restablecer tu contraseña"}
+
+@api_router.post("/auth/reset-password")
+async def reset_password(data: ResetPasswordRequest):
+    """Reset password using token"""
+    # Find valid reset token
+    reset_record = await db.password_resets.find_one({"token": data.token}, {"_id": 0})
+    
+    if not reset_record:
+        raise HTTPException(status_code=400, detail="Token inválido o expirado")
+    
+    # Check expiration
+    expires_at = datetime.fromisoformat(reset_record["expires_at"].replace("Z", "+00:00"))
+    if datetime.now(timezone.utc) > expires_at:
+        await db.password_resets.delete_one({"token": data.token})
+        raise HTTPException(status_code=400, detail="Token expirado. Solicita uno nuevo.")
+    
+    # Update password
+    new_password_hash = hash_password(data.new_password)
+    await db.users.update_one(
+        {"id": reset_record["user_id"]},
+        {"$set": {"password": new_password_hash}}
+    )
+    
+    # Delete used token
+    await db.password_resets.delete_one({"token": data.token})
+    
+    logger.info(f"Password reset successful for user {reset_record['user_id']}")
+    
+    return {"message": "Contraseña actualizada exitosamente"}
+
+@api_router.get("/auth/verify-reset-token")
+async def verify_reset_token(token: str):
+    """Verify if a reset token is valid"""
+    reset_record = await db.password_resets.find_one({"token": token}, {"_id": 0})
+    
+    if not reset_record:
+        raise HTTPException(status_code=400, detail="Token inválido")
+    
+    expires_at = datetime.fromisoformat(reset_record["expires_at"].replace("Z", "+00:00"))
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=400, detail="Token expirado")
+    
+    return {"valid": True, "email": reset_record["email"]}
+
 @api_router.get("/auth/me", response_model=UserResponse)
 async def get_me(user: dict = Depends(get_current_user)):
     return UserResponse(
