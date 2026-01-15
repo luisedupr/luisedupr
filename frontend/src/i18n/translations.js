@@ -788,7 +788,15 @@ export const translations = {
       askChatbot: "Pregunta al Chatbot",
       contactUs: "Contáctanos",
       fillAllFields: "Por favor completa todos los campos",
-      errorSending: "Error al enviar el mensaje. Intenta de nuevo."
+      errorSending: "Error al enviar el mensaje. Intenta de nuevo.",
+      faq1Question: "¿Cómo funcionan los créditos?",
+      faq1Answer: "Los créditos se usan para cada generación de contenido. Chat usa 1 crédito, imágenes 5, videos 50, audio 3 y 3D 25 créditos.",
+      faq2Question: "¿Los créditos extra expiran?",
+      faq2Answer: "¡No! Los créditos que compras por separado nunca expiran y se suman a tu plan mensual.",
+      faq3Question: "¿Puedo cancelar mi suscripción?",
+      faq3Answer: "Sí, puedes cancelar en cualquier momento. Mantendrás acceso hasta el final del período pagado.",
+      faq4Question: "¿Qué métodos de pago aceptan?",
+      faq4Answer: "Aceptamos tarjetas de crédito/débito, PayPal y criptomonedas (USDC)."
     },
     profile: {
       title: "Perfil",
