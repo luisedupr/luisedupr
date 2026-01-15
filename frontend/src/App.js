@@ -131,8 +131,11 @@ function AppRouter({ login, user }) {
   const location = useLocation();
   
   // Check URL fragment for session_id (Google Auth callback)
-  // This must be synchronous during render to prevent race conditions
-  if (location.hash?.includes('session_id=')) {
+  // This must be checked BEFORE any protected routes to prevent redirect loops
+  // The hash contains the session_id after Google auth redirect
+  const hashParams = location.hash;
+  if (hashParams && hashParams.includes('session_id=')) {
+    // Always show AuthCallback when we have a session_id, regardless of user state
     return <AuthCallback login={login} />;
   }
 
