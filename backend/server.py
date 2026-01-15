@@ -43,6 +43,9 @@ JWT_ALGORITHM = "HS256"
 # LLM Config
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 
+# NewsAPI.ai Config
+NEWSAPI_AI_KEY = os.environ.get('NEWSAPI_AI_KEY')
+
 # Stripe Config
 STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
 
