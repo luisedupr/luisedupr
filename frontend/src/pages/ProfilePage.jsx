@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { 
   Cpu, User, Mail, Calendar, Copy, Check, Gift, TrendingUp,
   ArrowLeft, LogOut, CreditCard, Settings, BarChart3, Heart,
-  Edit2, Save, X
+  Edit2, Save, X, Shield
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -12,6 +12,7 @@ import { Textarea } from "../components/ui/textarea";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { NotificationBell } from "../components/NotificationBell";
 import { CreditsDisplay } from "../components/CreditsDisplay";
+import { MFASetup } from "../components/MFASetup";
 import { useAuth } from "../App";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
