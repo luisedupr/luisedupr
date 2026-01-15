@@ -365,7 +365,8 @@ export const translations = {
       amount: "Amount",
       status: "Status",
       date: "Date",
-      logout: "Log out"
+      logout: "Log out",
+      security: "Security"
     },
     admin: {
       title: "Admin Panel",
