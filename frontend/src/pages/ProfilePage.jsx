@@ -357,7 +357,7 @@ export default function ProfilePage() {
                       </div>
                       <div>
                         <h3 className="text-xl font-bold text-white">{t("profile.inviteFriends")}</h3>
-                        <p className="text-gray-400">{t("profile.earnCredits")}</p>
+                        <p className="text-gray-400">{t("profile.earnCreditsWhenPay") || "Earn 25 credits when your referral pays for a plan"}</p>
                       </div>
                     </div>
 
@@ -372,10 +372,14 @@ export default function ProfilePage() {
                       </Button>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4 mt-6">
+                    <div className="grid grid-cols-4 gap-4 mt-6">
                       <div className="text-center p-4 bg-[#1e1e24] rounded-lg">
                         <p className="text-2xl font-bold text-white">{referrals.referrals_count}</p>
-                        <p className="text-gray-500 text-sm">{t("profile.referralsCount")}</p>
+                        <p className="text-gray-500 text-sm">{t("profile.totalReferrals") || "Total Referrals"}</p>
+                      </div>
+                      <div className="text-center p-4 bg-[#1e1e24] rounded-lg">
+                        <p className="text-2xl font-bold text-blue-400">{referrals.paid_referrals_count || 0}</p>
+                        <p className="text-gray-500 text-sm">{t("profile.paidReferrals") || "Paid Plans"}</p>
                       </div>
                       <div className="text-center p-4 bg-[#1e1e24] rounded-lg">
                         <p className="text-2xl font-bold text-green-400">{referrals.credits_earned}</p>
@@ -394,7 +398,18 @@ export default function ProfilePage() {
                       <div className="space-y-3">
                         {referrals.referrals.map(ref => (
                           <div key={ref.id} className="flex items-center justify-between py-2 border-b border-[#27272a] last:border-0">
-                            <span className="text-white">{ref.name}</span>
+                            <div className="flex items-center gap-3">
+                              <span className="text-white">{ref.name}</span>
+                              {ref.has_paid ? (
+                                <span className="px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 text-xs">
+                                  ✓ {t("profile.paid") || "Paid"}
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-400 text-xs">
+                                  {t("profile.pending") || "Pending"}
+                                </span>
+                              )}
+                            </div>
                             <span className="text-gray-500 text-sm">{formatDate(ref.created_at)}</span>
                           </div>
                         ))}
